@@ -1,8 +1,8 @@
 package com.github.ycyz.starrocks.datagrip.database;
 
 import com.intellij.database.dataSource.DatabaseConnectionCore;
-import com.intellij.database.dialects.base.introspector.jdbc.wrappers.ClosableIt;
-import com.intellij.database.dialects.base.introspector.jdbc.wrappers.DatabaseMetaDataWrapper;
+import com.intellij.database.jdbc.wrappers.ClosableIt;
+import com.intellij.database.jdbc.wrappers.DatabaseMetaDataWrapper;
 import com.intellij.database.model.DasRoutine;
 import com.intellij.database.remote.jdbc.RemoteDatabaseMetaData;
 import com.intellij.database.remote.jdbc.RemoteResultSet;

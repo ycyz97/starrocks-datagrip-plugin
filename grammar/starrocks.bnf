@@ -459,7 +459,7 @@ private drop_statement ::= drop_materialized_view_guarded
   | drop_principal_guarded
 
 private drop_materialized_view_guarded ::= &("DROP" "MATERIALIZED" "VIEW") drop_materialized_view_statement
-private drop_table_guarded ::= &("DROP" "TABLE") drop_table_statement
+private drop_table_guarded ::= &("DROP" "TEMPORARY"? "TABLE") drop_table_statement
 private drop_view_guarded ::= &("DROP" "VIEW") drop_view_statement
 private drop_catalog_guarded ::= &("DROP" "CATALOG") drop_catalog_statement
 private drop_resource_guarded ::= &("DROP" "RESOURCE") drop_resource_statement
@@ -468,7 +468,7 @@ private drop_schema_guarded ::= &("DROP" ("DATABASE" | "SCHEMA")) drop_schema_st
 private drop_index_guarded ::= &("DROP" "INDEX") drop_index_statement
 private drop_principal_guarded ::= &("DROP" ("USER" | "ROLE")) drop_principal_statement
 
-drop_table_statement ::= "DROP" "TABLE" if_exists? table_reference {
+drop_table_statement ::= "DROP" "TEMPORARY"? "TABLE" if_exists? table_reference {
   pin=2
   recoverWhile=statement_recover
 }

@@ -21,7 +21,7 @@ val generatedKeywordCatalog = keywordRegistryGeneratedRoot.map {
     it.file("com/github/ycyz/starrocks/datagrip/lang/StarRocksKeywordCatalog.java")
 }
 val localIntellijPlatformPath = providers.gradleProperty("intellijPlatformLocalPath").orNull
-val intellijPlatformVersion = providers.gradleProperty("intellijPlatformVersion").orElse("2026.1.4")
+val intellijPlatformVersion = providers.gradleProperty("intellijPlatformVersion").orElse("2026.2.6.1")
 val starRocksFunctionHelpSource = layout.projectDirectory.dir("src/main/functionHelp")
 val starRocksFunctionHelpZip = tasks.register<org.gradle.api.tasks.bundling.Zip>("packageStarRocksFunctionHelp") {
     group = "build"
@@ -101,8 +101,7 @@ dependencies {
 intellijPlatform {
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = "261"
-            untilBuild = "262.*"
+            sinceBuild = "262"
         }
     }
     pluginVerification {

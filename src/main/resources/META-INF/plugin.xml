@@ -32,6 +32,7 @@
 
     <change-notes><![CDATA[
         <ul>
+            <li>Updated DataGrip 2026.2 metadata API compatibility for StarRocks introspection.</li>
             <li>Added table-level metadata refresh for StarRocks DDL, including catalog-qualified table names.</li>
             <li>Skipped automatic metadata synchronization for session-scoped temporary table creation.</li>
             <li>Added built-in function quick documentation for the StarRocks function catalog, including parameters, return values, usage notes, and SQL examples.</li>

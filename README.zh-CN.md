@@ -86,9 +86,9 @@ src/testData/sql/             SQL 验收与回归场景
 
 - JDK 17
 - 使用项目自带的 Gradle Wrapper，当前版本为 Gradle 9.6.1
-- 运行环境为 DataGrip 2026.1 或更高版本（`sinceBuild = 261`）
-- 默认开发、测试和插件验证平台为 DataGrip 2026.1.4
-  （`261.26222.86`）；可通过
+- 运行环境为 DataGrip 2026.2 或更高版本（`sinceBuild = 262`）
+- 默认开发、测试和插件验证平台为 DataGrip 2026.2.6.1
+  （`262.11879.103`）；可通过
   `intellijPlatformVersion` 或 `intellijPlatformLocalPath` 覆盖
 
 ## 构建与验证

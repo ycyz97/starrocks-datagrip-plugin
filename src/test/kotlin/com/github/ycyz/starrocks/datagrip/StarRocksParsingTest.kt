@@ -340,6 +340,14 @@ class StarRocksParsingTest : BasePlatformTestCase() {
         )
     }
 
+    fun testDropTemporaryTableParsesWithoutPsiErrors() {
+        listOf(
+            "DROP TABLE work_temp.temp_table;",
+            "DROP TEMPORARY TABLE work_temp.temp_table;",
+            "DROP TEMPORARY TABLE IF EXISTS work_temp.temp_table;"
+        ).forEach(::assertParsesWithoutPsiErrors)
+    }
+
     fun testOfficialAlterTableActionsParseWithoutPsiErrors() {
         listOf(
             "ALTER TABLE sales RENAME sales_v2;",

@@ -8,9 +8,9 @@ import com.intellij.database.dataSource.LocalDataSource
 import com.intellij.database.dataSource.connection.ConnectionRequestor
 import com.intellij.database.dataSource.connection.audit.AdvancedAuditService
 import com.intellij.database.dataSource.connection.audit.AuditService
-import com.intellij.database.dialects.base.introspector.jdbc.wrappers.DatabaseMetaDataWrapper
-import com.intellij.database.dialects.base.introspector.jdbc.wrappers.DatabaseMetaDataWrapper.Schema
-import com.intellij.database.dialects.base.introspector.jdbc.wrappers.DatabaseMetaDataWrapper.Table
+import com.intellij.database.jdbc.wrappers.DatabaseMetaDataWrapper
+import com.intellij.database.jdbc.wrappers.DatabaseMetaDataWrapper.Schema
+import com.intellij.database.jdbc.wrappers.DatabaseMetaDataWrapper.Table
 import com.intellij.database.dialects.base.introspector.jdbc.JdbcIntrospector
 import com.intellij.database.introspection.DBIntrospectionContext
 import com.intellij.database.introspection.DBIntrospectionOptions
@@ -200,7 +200,7 @@ class StarRocksMetadataWrapperTest : BasePlatformTestCase() {
         val tables = wrapper.tables(schema, null, wrapper.allTableTypes).use { it.asSequence().toList() }
         assertEquals(listOf("TABLE", "VIEW", "VIEW"), tables.map { it.type })
         assertTrue(tables.all { it.schema === schema })
-        wrapper.tableColumns(schema, null, listOf("orders")).use { groups ->
+        wrapper.tableColumns(schema, listOf("orders")).use { groups ->
             assertTrue(groups.hasNext())
             assertEquals("orders", groups.next().name)
             val columns = groups.groupIt().asSequence().map {
@@ -279,7 +279,8 @@ class StarRocksMetadataWrapperTest : BasePlatformTestCase() {
             }
         }
         val tables = mutableListOf<String>()
-        wrapper.tableColumns(schema, "order%", null).use { groups ->
+        val visibleTables = wrapper.tables(schema, "order%", wrapper.allTableTypes).use { it.asSequence().toList() }
+        wrapper.tableColumns(schema, visibleTables.map { it.name }).use { groups ->
             while (groups.hasNext()) {
                 tables += groups.next().name
                 val columns = groups.groupIt()
@@ -294,7 +295,7 @@ class StarRocksMetadataWrapperTest : BasePlatformTestCase() {
 
     fun testEmptyExpectedTablesDoNotQueryTheDatabase() {
         val wrapper = wrapper { error("Unexpected SQL: $it") }
-        wrapper.tableColumns(Schema("sales", "paimon_catalog_fs"), null, emptyList()).use {
+        wrapper.tableColumns(Schema("sales", "paimon_catalog_fs"), emptyList()).use {
             assertFalse(it.hasNext())
         }
         assertTrue(queries.isEmpty())

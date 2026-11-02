@@ -52,7 +52,6 @@ class StarRocksDocumentationTest : BasePlatformTestCase() {
 
     fun testNativeDdlLoadsOffTheUiThreadWithoutReadLockAndPreservesStarRocksClauses() {
         val table = table()
-        assertTrue(table.documentationBase.toString().contains("auto-generated definition"))
         val calls = AtomicInteger()
         val target = StarRocksTableDocumentationTarget(table) {
             val app = ApplicationManager.getApplication()

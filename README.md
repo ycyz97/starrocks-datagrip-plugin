@@ -124,8 +124,8 @@ src/testData/sql/             SQL acceptance and regression scenarios
 
 - JDK 17
 - The bundled Gradle Wrapper, currently Gradle 9.6.1
-- DataGrip 2026.1 or later at runtime (`sinceBuild = 261`)
-- DataGrip 2026.1.4 (`261.26222.86`) is the default development, test, and
+- DataGrip 2026.2 or later at runtime (`sinceBuild = 262`)
+- DataGrip 2026.2.6.1 (`262.11879.103`) is the default development, test, and
   plugin-verification platform; it can be
   overridden with `intellijPlatformVersion` or `intellijPlatformLocalPath`
 
