@@ -102,6 +102,16 @@ class StarRocksDialect private constructor() : SqlLanguageDialectBase("StarRocks
         state: ResolveState,
         reference: PsiReference
     ): Boolean {
+        // Platform issue in DataGrip 2026.2.6.1 (DB-262.11879.103): JOIN prediction
+        // can mistake a derived SELECT-list comma for a table-list comma. Native
+        // MySQL/PostgreSQL models reproduce it (StarRocksNativeJoinPredictionTest).
+        // An attempted guard here was removed on 2026-11-09: real IDE traces still
+        // took ~2.83 s because NameBasedRelationProvider precomputes relations in
+        // SqlJoinSmartCompletionProvider.collectTablesForJoin() BEFORE this hook,
+        // twice via the binary-expression and reference completion providers.
+        // Even two source-table queries can scan an entire schema. Do not restore
+        // that guard based only on small-model timing or fewer relation calls;
+        // wait for an upstream query-boundary fix or an earlier supported hook.
         if (PsiTreeUtil.getParentOfType(reference.element, SqlQueryExpression::class.java) == null) {
             return super.processUnqualifiedResolve(processor, state, reference)
         }

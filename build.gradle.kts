@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.github.ycyz.starrocks.datagrip"
-version = "2.1.2"
+version = "2.1.3"
 
 val grammarKitGeneratedRoot = layout.buildDirectory.dir("generated/src/main/java")
 val generatedParserGrammar = layout.buildDirectory.file("generated/grammar/starrocks.bnf")
@@ -89,9 +89,18 @@ dependencies {
 
         // DatabaseTools declares these as bundled runtime dependencies. They are
         // required for loading its extension descriptors in platform tests.
+        // DataGrip 2026.2 moved required modules into separate bundled plugins;
+        // without their descriptors Database Tools (and SQL PSI) is disabled.
         bundledPlugin("com.intellij.modules.json")
         bundledPlugin("com.intellij.platform.images")
         bundledModule("intellij.charts")
+        bundledPlugin("intellij.libraries.misc.plugin")
+        bundledPlugin("intellij.grid.core.plugin")
+        bundledPlugin("intellij.execution.serviceView.plugin")
+        bundledPlugin("intellij.structureView.plugin")
+        bundledPlugin("intellij.structuralSearch.plugin")
+        bundledPlugin("intellij.testRunner.plugin")
+        bundledPlugin("intellij.navbar.plugin")
         bundledPlugin("intellij.grid.plugin")
         bundledPlugin("com.intellij.database")
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)

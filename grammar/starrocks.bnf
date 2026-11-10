@@ -594,13 +594,11 @@ with_clause ::= "WITH" "RECURSIVE"? named_query_definition ("," named_query_defi
   elementType="SQL_WITH_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
-  recoverWhile=query_recover
 }
 named_query_definition ::= identifier_reference column_alias_list? "AS" "(" query_expression ")" {
   elementType="SQL_NAMED_QUERY_DEFINITION"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=3
-  recoverWhile=query_recover
 }
 parenthesized_query_expression ::= "(" query_expression ")" {
   elementType="SQL_PARENTHESIZED_QUERY_EXPRESSION"
@@ -620,11 +618,12 @@ intersect_expression ::= sql_query_expression intersect_operator sql_query_expre
 private union_operator ::= ("UNION" "ALL"?) | "EXCEPT" | "MINUS"
 private intersect_operator ::= "INTERSECT"
 
+// Let the enclosing statement recover after all clause and set-operator
+// alternatives have contributed completion variants for a partial next keyword.
 simple_query_expression ::= select_clause query_table_expression? order_by_clause_guarded? limit_clause_guarded? {
   elementType="SQL_QUERY_EXPRESSION"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
-  recoverWhile=query_recover
 }
 query_table_expression ::= from_clause_guarded? where_clause_guarded? group_by_clause_guarded? having_clause_guarded? qualify_clause_guarded? window_clause_guarded? {
   elementType="SQL_TABLE_EXPRESSION"
@@ -638,15 +637,18 @@ private qualify_clause_guarded ::= &"QUALIFY" qualify_clause
 private window_clause_guarded ::= &"WINDOW" window_clause
 private order_by_clause_guarded ::= &"ORDER" order_by_clause
 private limit_clause_guarded ::= &"LIMIT" limit_clause
-select_clause ::= "SELECT" select_modifier* select_item ("," select_item)* {
+select_clause ::= "SELECT" select_modifier* select_item select_item_tail* {
   elementType="SQL_SELECT_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
-  recoverWhile=select_recover
 }
 private select_modifier ::= "ALL" | "DISTINCT"
-private select_recover ::= !(";" | ")" | "FROM" | "WHERE" | "GROUP" | "HAVING" | "QUALIFY" | "WINDOW" | "ORDER" | "LIMIT" | "UNION" | "INTERSECT" | "EXCEPT" | "MINUS")
 private select_item ::= select_all | select_target
+// Keep the comma committed while the next expression is being typed, and reset
+// parser variants at the new SELECT item boundary (as the MySQL parser does).
+private select_item_tail ::= "," <<clearVariants>> select_item {
+  pin=1
+}
 private select_target ::= value_expression select_alias_definition?
 select_all ::= (qualified_column_prefix ".")? "*" {
   elementType="SQL_COLUMN_REFERENCE"
@@ -666,11 +668,8 @@ from_clause ::= "FROM" table_source {
   elementType="SQL_FROM_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
-  recoverWhile=from_recover
 }
-private from_recover ::= !(";" | "," | ")" | "JOIN" | "STRAIGHT_JOIN" | "INNER" | "LEFT" | "RIGHT" | "FULL" | "CROSS" | "NATURAL" | "SEMI" | "ANTI" | "WHERE" | "GROUP" | "HAVING" | "QUALIFY" | "WINDOW" | "ORDER" | "LIMIT" | "UNION" | "INTERSECT" | "EXCEPT" | "MINUS")
-private table_source ::= &joined_table_start join_expression | table_factor
-private joined_table_start ::= table_factor &join_expression_tail_start
+private table_source ::= join_expression | table_factor
 private table_factor ::= table_as_expression | table_factor_base
 table_as_expression ::= table_factor_base table_alias_clause {
   elementType="SQL_AS_EXPRESSION"
@@ -691,7 +690,6 @@ left join_expression_tail_guarded ::= &join_expression_tail_start join_expressio
   elementType="SQL_JOIN_EXPRESSION"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
-  recoverWhile=from_recover
 }
 private join_expression_tail_start ::= join_operator_start | ","
 private join_operator_start ::= "JOIN" | "STRAIGHT_JOIN" | "INNER" | "LEFT" | "RIGHT" | "FULL" | "CROSS" | "NATURAL" | "SEMI" | "ANTI"
@@ -733,7 +731,6 @@ group_by_clause ::= "GROUP" "BY" grouping_item ("," grouping_item)* {
   elementType="SQL_GROUP_BY_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=2
-  recoverWhile=query_recover
 }
 private grouping_item ::= grouping_sets_clause | value_expression
 grouping_sets_clause ::= ("GROUPING" "SETS" | "ROLLUP" | "CUBE") "(" grouping_set ("," grouping_set)* ")"
@@ -755,7 +752,6 @@ window_clause ::= "WINDOW" window_definition ("," window_definition)* {
   elementType="SQL_WINDOW_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
-  recoverWhile=query_recover
 }
 window_definition ::= window_reference "AS" "(" window_specification ")" {
   elementType="SQL_GENERIC_DEFINITION"
@@ -770,14 +766,12 @@ order_by_clause ::= "ORDER" "BY" ordering_item ("," ordering_item)* {
   elementType="SQL_ORDER_BY_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=2
-  recoverWhile=query_recover
 }
 ordering_item ::= value_expression ("ASC" | "DESC")? ("NULLS" ("FIRST" | "LAST"))?
 limit_clause ::= "LIMIT" limit_expression ("," limit_expression)? {
   elementType="SQL_LIMIT_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
-  recoverWhile=query_recover
 }
 limit_expression ::= value_expression {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
@@ -788,7 +782,6 @@ values_clause ::= "VALUES" values_row ("," values_row)* {
   elementType="SQL_VALUES_EXPRESSION"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
-  recoverWhile=query_recover
 }
 values_row ::= "(" value_expression ("," value_expression)* ")"
 
@@ -1227,9 +1220,14 @@ identifier_reference ::= identifier | delimited_identifier | quoted_identifier {
   elementType="SQL_IDENTIFIER"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
 }
-column_reference ::= (qualified_column_prefix ".")? column_reference_name {
+column_reference ::= qualified_column_reference | column_reference_name {
   elementType="SQL_COLUMN_REFERENCE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
+}
+// A typed qualifier and dot commit a column reference even before its name is
+// entered, so the following FROM remains available without clause-wide recovery.
+private qualified_column_reference ::= qualified_column_prefix "." column_reference_name {
+  pin=2
 }
 qualified_column_prefix ::= identifier_reference "." identifier_reference &"." | identifier_reference &"." {
   elementType="SQL_REFERENCE"

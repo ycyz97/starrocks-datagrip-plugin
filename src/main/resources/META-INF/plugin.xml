@@ -32,14 +32,16 @@
 
     <change-notes><![CDATA[
         <ul>
-            <li>Updated DataGrip 2026.2 metadata API compatibility for StarRocks introspection.</li>
-            <li>Added table-level metadata refresh for StarRocks DDL, including catalog-qualified table names.</li>
-            <li>Skipped automatic metadata synchronization for session-scoped temporary table creation.</li>
-            <li>Added built-in function quick documentation for the StarRocks function catalog, including parameters, return values, usage notes, and SQL examples.</li>
+            <li>Fixed missing clause keyword completion, including WHERE, GROUP BY, ORDER BY, JOIN, and UNION.</li>
+            <li>Improved incomplete query recovery while preserving source tables and subsequent statements.</li>
+            <li>Added optional completion diagnostics under Settings | Tools | StarRocks, including timing, cancellation, lookup events, and bounded slow-task thread samples.</li>
         </ul>
     ]]></change-notes>
 
     <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable parentId="tools" id="settings.starrocks" displayName="StarRocks"
+                                 instance="com.github.ycyz.starrocks.datagrip.settings.StarRocksConfigurable"/>
+        <completion.contributor language="any" order="first" implementationClass="com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionDiagnostics"/>
         <sql.dialect dbms="STARROCKS" implementationClass="com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect"/>
         <sql.dialectCodeStyleProvider implementation="com.github.ycyz.starrocks.datagrip.format.StarRocksCodeStyleProvider"/>
         <lang.parserDefinition language="StarRocks" implementationClass="com.github.ycyz.starrocks.datagrip.lang.StarRocksParserDefinition"/>
@@ -48,6 +50,11 @@
         <completion.contributor language="StarRocks" implementationClass="com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionContributor"/>
         <platform.backend.documentation.psiTargetProvider order="first" implementation="com.github.ycyz.starrocks.datagrip.documentation.StarRocksDocumentationTargetProvider"/>
     </extensions>
+
+    <projectListeners>
+        <listener class="com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionLookupDiagnostics"
+                  topic="com.intellij.codeInsight.lookup.LookupManagerListener"/>
+    </projectListeners>
 
     <extensions defaultExtensionNs="com.intellij.database">
         <dbms id="STARROCKS" instance="com.github.ycyz.starrocks.datagrip.database.StarRocksDbms.INSTANCE"/>
