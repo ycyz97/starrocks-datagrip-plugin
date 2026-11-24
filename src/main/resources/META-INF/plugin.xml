@@ -33,8 +33,10 @@
     <change-notes><![CDATA[
         <ul>
             <li>Fixed missing clause keyword completion, including WHERE, GROUP BY, ORDER BY, JOIN, and UNION.</li>
+            <li>Completion now inserts complete keyword phrases such as GROUP BY, ORDER BY, and PARTITION BY in window specifications, without duplicating existing trailing keywords.</li>
             <li>Improved incomplete query recovery while preserving source tables and subsequent statements.</li>
-            <li>Added optional completion diagnostics under Settings | Tools | StarRocks, including timing, cancellation, lookup events, and bounded slow-task thread samples.</li>
+            <li>Added optional completion diagnostics under Settings | Tools | StarRocks to help investigate slow or missing suggestions.</li>
+            <li>Replaced deprecated thread ID API calls in completion diagnostics.</li>
         </ul>
     ]]></change-notes>
 
@@ -42,6 +44,7 @@
         <applicationConfigurable parentId="tools" id="settings.starrocks" displayName="StarRocks"
                                  instance="com.github.ycyz.starrocks.datagrip.settings.StarRocksConfigurable"/>
         <completion.contributor language="any" order="first" implementationClass="com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionDiagnostics"/>
+        <completion.contributor language="StarRocks" order="first" implementationClass="com.github.ycyz.starrocks.datagrip.completion.StarRocksKeywordCompletionContributor"/>
         <sql.dialect dbms="STARROCKS" implementationClass="com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect"/>
         <sql.dialectCodeStyleProvider implementation="com.github.ycyz.starrocks.datagrip.format.StarRocksCodeStyleProvider"/>
         <lang.parserDefinition language="StarRocks" implementationClass="com.github.ycyz.starrocks.datagrip.lang.StarRocksParserDefinition"/>

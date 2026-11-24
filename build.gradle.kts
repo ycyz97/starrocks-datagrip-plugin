@@ -110,7 +110,7 @@ dependencies {
 intellijPlatform {
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = "262"
+            sinceBuild = "262.11879.100"
         }
     }
     pluginVerification {

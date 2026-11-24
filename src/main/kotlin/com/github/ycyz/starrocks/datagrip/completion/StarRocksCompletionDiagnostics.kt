@@ -54,14 +54,13 @@ class StarRocksCompletionDiagnostics : CompletionContributor(), DumbAware {
             if (!finished.get() && sampleCount.incrementAndGet() <= 4) {
                 // Platform providers can run in parallel. Include their SQL/lookup
                 // workers, not just the caller waiting for the parallel pipeline.
-                @Suppress("DEPRECATION")
                 val threads = ManagementFactory.getThreadMXBean().dumpAllThreads(false, false, 60)
-                    .filter { info -> info.threadId == worker.id || info.stackTrace.any {
+                    .filter { info -> info.threadId == worker.threadId() || info.stackTrace.any {
                         it.className.startsWith("com.intellij.sql.") ||
                             it.className.startsWith("com.intellij.codeInsight.completion.") ||
                             it.className.startsWith("com.intellij.codeInsight.lookup.")
                     } }
-                    .sortedBy { if (it.threadId == worker.id) 0 else 1 }.take(6)
+                    .sortedBy { if (it.threadId == worker.threadId()) 0 else 1 }.take(6)
                 if (!finished.get()) {
                     for (info in threads) {
                         log("slow id=$id elapsedMs=${elapsed(start)} phase=${phase.get()} " +

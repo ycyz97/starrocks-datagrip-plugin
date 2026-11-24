@@ -12,6 +12,55 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.FileContentUtil
 
 class StarRocksKeywordCompletionTest : BasePlatformTestCase() {
+    fun testCompoundKeywordsInsertCompletePhrases() {
+        for ((sql, phrase) in listOf(
+            "SELECT id FROM inner_table t gr<caret>" to "GROUP BY",
+            "SELECT id FROM inner_table t ord<caret>" to "ORDER BY",
+            "SELECT id FROM inner_table t GROUP BY id ord<caret>" to "ORDER BY",
+            "SELECT row_number() OVER (ord<caret>) FROM inner_table" to "ORDER BY",
+            "SELECT row_number() OVER (part<caret>) FROM inner_table" to "PARTITION BY",
+            "SELECT sum(id) OVER (ORDER BY id ROWS curr<caret>) FROM inner_table" to "CURRENT ROW",
+            "SELECT first_value(id) ign<caret> OVER () FROM inner_table" to "IGNORE NULLS",
+            "SELECT first_value(id) resp<caret> OVER () FROM inner_table" to "RESPECT NULLS",
+            "CREATE USER u ident<caret>" to "IDENTIFIED BY",
+            "SELECT id FROM inner_table t gr<caret> BY id" to "GROUP BY",
+            "SELECT id FROM inner_table t ord<caret> by id" to "ORDER BY"
+        )) {
+            configureSql(sql)
+            val items = myFixture.completeBasic()
+            if (!items.isNullOrEmpty()) {
+                val item = items.firstOrNull { it.lookupString.equals(phrase, ignoreCase = true) }
+                assertNotNull("Missing $phrase for $sql: ${items.map { it.lookupString }}", item)
+                com.intellij.codeInsight.lookup.LookupManager.getActiveLookup(myFixture.editor)!!.currentItem = item
+                myFixture.finishLookup(com.intellij.codeInsight.lookup.Lookup.NORMAL_SELECT_CHAR)
+            }
+            val text = myFixture.editor.document.text
+            assertTrue("Incomplete insertion for $sql: $text", text.contains(phrase, ignoreCase = true))
+            assertFalse("Duplicate suffix for $sql: $text", Regex("(?i)\\b(BY|KEY)\\s+\\1\\b").containsMatchIn(text))
+            val offset = myFixture.editor.caretModel.offset
+            assertTrue("Caret must follow the complete phrase for $sql: $text",
+                text.substring(0, offset).trimEnd().endsWith(phrase, ignoreCase = true))
+        }
+    }
+
+    fun testKeywordNamedColumnsKeepTheirInsertion() {
+        configureSql("SELECT t.ord<caret> FROM (SELECT 1 AS `order_value`) t")
+        val items = myFixture.completeBasic()
+        if (!items.isNullOrEmpty()) {
+            val item = items.first { it.lookupString.contains("order_value", ignoreCase = true) }
+            com.intellij.codeInsight.lookup.LookupManager.getActiveLookup(myFixture.editor)!!.currentItem = item
+            myFixture.finishLookup(com.intellij.codeInsight.lookup.Lookup.NORMAL_SELECT_CHAR)
+        }
+        assertTrue(myFixture.editor.document.text.contains("order_value"))
+        assertFalse(myFixture.editor.document.text.contains("ORDER BY", ignoreCase = true))
+    }
+
+    private fun configureSql(sql: String) {
+        myFixture.configureByText(SqlFileType.INSTANCE, sql)
+        SqlDialectMappings.getInstance(project).setMapping(myFixture.file.virtualFile, StarRocksDialect.INSTANCE)
+        FileContentUtil.reparseFiles(project, listOf(myFixture.file.virtualFile), true)
+    }
+
     fun testKeywordsAfterAliasedFromAndJoin() {
         assertCompletions(listOf(
             Triple("SELECT store_id FROM inner_table t ", "wh", "where"),
@@ -87,8 +136,7 @@ class StarRocksKeywordCompletionTest : BasePlatformTestCase() {
             val inserted = myFixture.editor.document.text.substring(offset).trimStart()
             val insertedSnippet = com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionCatalog.SNIPPETS
                 .any { inserted.startsWith(it.insertText, ignoreCase = true) }
-            // The platform can offer GROUP/ORDER first, with BY as the next token.
-            val keywordPattern = Regex("(?i)^" + Regex.escape(keyword.substringBefore(' ')) + "(?:\\s|$)")
+            val keywordPattern = Regex("(?i)^" + Regex.escape(keyword) + "(?:\\s|$)")
             if (lookups.none { keywordPattern.containsMatchIn(it) } &&
                 (insertedSnippet || !keywordPattern.containsMatchIn(inserted))) {
                 failures += "$before$prefix -> expected $keyword; candidates=$lookups; inserted=$inserted"
