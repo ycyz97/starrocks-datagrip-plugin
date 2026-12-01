@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>json_length</title></head><body>
+<h2>json_length</h2>
+<p>返回 JSON 文档的长度。如果指定了路径，该函数返回路径所标识的值的长度。</p>
+<p>所有的 JSON 函数和操作符都列在导航栏和<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">概览页面</a>上</p>
+<p>通过<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/generated_columns.md">生成列</a>加速查询</p>
+<p>文档的长度根据以下规则确定：</p>
+<ul>
+<li><p>标量值的长度为 1。例如，<code>1</code>、<code>&quot;a&quot;</code>、<code>true</code>、<code>false</code> 和 <code>null</code> 的长度为 1。</p>
+</li>
+<li><p>数组的长度是数组元素的数量。例如，<code>[1, 2]</code> 的长度为 2。</p>
+</li>
+<li><p>对象的长度是对象成员的数量。例如，<code>{&quot;a&quot;: 1}</code> 的长度为 1。</p>
+</li>
+<li><p>嵌套数组或对象的长度不计算在内。例如，<code>{&quot;a&quot;: [1, 2]}</code> 的长度为 1，因为嵌套数组 <code>[1, 2]</code> 不计入长度。</p>
+</li>
+</ul>
+<h2>语法</h2>
+<pre><code>json_length(json_doc[, path])
+</code></pre>
+<h2>参数</h2>
+<p><code>json_doc</code>：必需，返回其长度的 JSON 文档。</p>
+<p><code>path</code>：可选。用于返回文档中某个值的长度。路径通常以 <code>$</code> 开始，并使用 <code>.</code> 作为路径分隔符。<code>[]</code> 用作数组下标，从 0 开始。</p>
+<h2>返回值</h2>
+<p>返回 INT 类型的值。</p>
+<p>如果 JSON 文档不是有效文档，则返回错误。</p>
+<p>在以下任一情况下返回 0：</p>
+<ul>
+<li><p><strong><code>path</code></strong> 未标识文档中的值。</p>
+</li>
+<li><p>路径不是有效的路径表达式。</p>
+</li>
+<li><p>路径包含 <code>*</code> 或 <code>**</code> 通配符。</p>
+</li>
+</ul>
+<h2>示例</h2>
+<p>示例 1：返回标量值的长度。</p>
+<pre><code>select json_length(&#39;1&#39;);
++------------------+
+| json_length(&#39;1&#39;) |
++------------------+
+|                1 |
++------------------+
+</code></pre>
+<p>示例 2：返回空对象的长度。</p>
+<pre><code>select json_length(&#39;{}&#39;);
++-------------------+
+| json_length(&#39;{}&#39;) |
++-------------------+
+|                 0 |
++-------------------+
+</code></pre>
+<p>示例 3：返回有数据的对象的长度。</p>
+<pre><code>select json_length(&#39;{&quot;Name&quot;: &quot;Homer&quot;}&#39;);
++----------------------------------+
+| json_length(&#39;{&quot;Name&quot;: &quot;Homer&quot;}&#39;) |
++----------------------------------+
+|                                1 |
++----------------------------------+
+</code></pre>
+<p>示例 4：返回 JSON 数组的长度。</p>
+<pre><code>select json_length(&#39;[1, 2, 3]&#39;);
++--------------------------+
+| json_length(&#39;[1, 2, 3]&#39;) |
++--------------------------+
+|                        3 |
++--------------------------+
+</code></pre>
+<p>示例 5：返回包含嵌套数组的 JSON 数组的长度。</p>
+<p>嵌套数组 <code>[3, 4]</code> 不计入长度。</p>
+<pre><code>select json_length(&#39;[1, 2, [3, 4]]&#39;);
++-------------------------------+
+| json_length(&#39;[1, 2, [3, 4]]&#39;) |
++-------------------------------+
+|                             3 |
++-------------------------------+
+</code></pre>
+<p>示例 6：返回由路径 <code>$.Person</code> 指定的对象的长度。</p>
+<pre><code>SET @file = &#39;{
+    &quot;Person&quot;: {
+       &quot;Name&quot;: &quot;Homer&quot;,
+       &quot;Age&quot;: 39,
+       &quot;Hobbies&quot;: [&quot;Eating&quot;, &quot;Sleeping&quot;]
+    }
+ }&#39;;
+select json_length(@file, &#39;$.Person&#39;) &#39;Result&#39;;
+</code></pre>
+<p>示例 7：返回由路径 <code>$.y</code> 指定的值的长度。</p>
+<pre><code>select json_length(&#39;{&quot;x&quot;: 1, &quot;y&quot;: [1, 2]}&#39;, &#39;$.y&#39;);
++---------------------------------------------+
+| json_length(&#39;{&quot;x&quot;: 1, &quot;y&quot;: [1, 2]}&#39;, &#39;$.y&#39;) |
++---------------------------------------------+
+|                                           2 |
++---------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/json_length.md">StarRocks 官方中文文档</a></p>
+</body></html>

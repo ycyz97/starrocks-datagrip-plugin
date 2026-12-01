@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_difference</title></head><body>
+<h2>array_difference</h2>
+<p>对于数值型数组，返回相邻两个元素的差(从后者中减去前者)构成的数组。</p>
+<h2>语法</h2>
+<pre><code>output array_difference(input)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li>input：数值型数组。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回一个与输入数组长度相同的数组。返回元素类型根据输入元素类型确定，具体映射如下：</p>
+<table>
+<thead>
+<tr>
+<th>输入元素类型</th>
+<th>返回元素类型</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BOOLEAN</code>、<code>TINYINT</code>、<code>SMALLINT</code>、<code>INT</code> 或 <code>BIGINT</code></td>
+<td><code>BIGINT</code></td>
+</tr>
+<tr>
+<td><code>LARGEINT</code></td>
+<td><code>LARGEINT</code></td>
+</tr>
+<tr>
+<td><code>FLOAT</code> 或 <code>DOUBLE</code></td>
+<td><code>DOUBLE</code></td>
+</tr>
+<tr>
+<td><code>DECIMAL(P, S)</code>，其中 <code>P &lt;= 38</code></td>
+<td><code>DECIMAL(min(P + 1, 38), S)</code></td>
+</tr>
+</tbody></table>
+<p>目前不支持 <code>ARRAY&lt;DECIMAL256&gt;</code>（<code>P &gt; 38</code>）。</p>
+<h2>示例</h2>
+<p><strong>示例一</strong>:</p>
+<pre><code>mysql&gt; SELECT array_difference([342, 32423, 213, 23432]);
++-----------------------------------------+
+| array_difference([342,32423,213,23432]) |
++-----------------------------------------+
+| [0,32081,-32210,23219]                  |
++-----------------------------------------+
+</code></pre>
+<p><strong>示例二</strong>:</p>
+<pre><code>mysql&gt; SELECT array_difference([342, 32423, 213, null, 23432]);
++----------------------------------------------+
+| array_difference([342,32423,213,NULL,23432]) |
++----------------------------------------------+
+| [0,32081,-32210,null,null]                   |
++----------------------------------------------+
+</code></pre>
+<p><strong>示例三</strong>:</p>
+<pre><code>mysql&gt; SELECT array_difference([1.2, 2.3, 3.2, 4324242.55]);
++--------------------------------------------+
+| array_difference([1.2,2.3,3.2,4324242.55]) |
++--------------------------------------------+
+| [0,1.1,0.9,4324239.35]                     |
++--------------------------------------------+
+</code></pre>
+<p><strong>示例四</strong>:</p>
+<pre><code>mysql&gt; SELECT array_difference([false, true, false]);
++----------------------------------------+
+| array_difference([FALSE, TRUE, FALSE]) |
++----------------------------------------+
+| [0,1,-1]                               |
++----------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_difference.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>uuid_v7</title></head><body>
+<h2>uuid_v7</h2>
+<p>返回一个按时间有序的 UUID v7，数据类型为 VARCHAR。UUID v7 定义于 RFC 9562。与随机生成的 UUID v4 相比，UUID v7 具有时间有序特性，因此在数据库中能够提供更好的性能表现，例如提升索引局部性并减少数据碎片。</p>
+<p>生成的 UUID 长度为 36 个字符，由 5 组十六进制数字组成，并通过 4 个连字符连接，格式为：<code>xxxxxxxx-xxxx-7xxx-xxxx-xxxxxxxxxxxx</code>，其中版本号字段固定为 <code>7</code>。</p>
+<p>该函数为<strong>非确定性函数</strong>，每次调用都会生成不同的 UUID。</p>
+<h2>语法</h2>
+<pre><code>uuid_v7()
+</code></pre>
+<h2>返回值</h2>
+<p>返回一个 VARCHAR 类型的值。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; SELECT uuid_v7();
++--------------------------------------+
+| uuid_v7()                            |
++--------------------------------------+
+| 019ba290-15ce-7f13-86b4-ebc97d2f72c0 |
++--------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<h2>UUID v7 格式说明</h2>
+<p>UUID v7 遵循 RFC 9562 规范，其结构如下：</p>
+<ul>
+<li><strong>48 位</strong>：Unix 毫秒级时间戳（时间有序部分）</li>
+<li><strong>4 位</strong>：版本号字段，固定为 <code>7</code></li>
+<li><strong>12 位</strong>：随机数据</li>
+<li><strong>2 位</strong>：变体字段（RFC 4122）</li>
+<li><strong>62 位</strong>：随机数据</li>
+</ul>
+<p>该结构保证后生成的 UUID 在排序时位于先生成的 UUID 之后，从而提升索引性能。</p>
+<h2>优势</h2>
+<ol>
+<li><strong>时间有序</strong>：后生成的 UUID 值大于先生成的值。</li>
+<li><strong>更优的索引性能</strong>：在 B-tree 索引中具有更好的局部性。</li>
+<li><strong>减少碎片</strong>：顺序插入可减少页分裂。</li>
+<li><strong>全局唯一</strong>：随机位确保即使在同一毫秒内生成的 UUID 也不会重复。</li>
+</ol>
+<h2>与 UUID v4 的对比</h2>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>uuid_numeric() (v4)</th>
+<th>uuid_v7_numeric() (v7)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顺序性</td>
+<td>随机</td>
+<td>按时间有序</td>
+</tr>
+<tr>
+<td>索引性能</td>
+<td>较差</td>
+<td>较好</td>
+</tr>
+<tr>
+<td>碎片情况</td>
+<td>高</td>
+<td>低</td>
+</tr>
+<tr>
+<td>是否包含时间信息</td>
+<td>否</td>
+<td>是（48 位毫秒时间戳）</td>
+</tr>
+</tbody></table>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/uuidv7.md">StarRocks 官方中文文档</a></p>
+</body></html>

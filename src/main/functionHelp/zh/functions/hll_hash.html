@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>hll_hash</title></head><body>
+<h2>hll_hash</h2>
+<p>将一个数值转换为 HLL 类型。通常用于导入中，将源数据中的数值映射到 StarRocks 表中的 HLL 列类型。</p>
+<h2>语法</h2>
+<pre><code>HLL_HASH(column_name)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>column_name</code>: 生成的新的 HLL 列名。</p>
+<h2>返回值说明</h2>
+<p>返回 HLL 类型的值。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select hll_cardinality(hll_hash(&quot;a&quot;));
++--------------------------------+
+| hll_cardinality(hll_hash(&#39;a&#39;)) |
++--------------------------------+
+|                              1 |
++--------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/scalar-functions/hll_hash.md">StarRocks 官方中文文档</a></p>
+</body></html>

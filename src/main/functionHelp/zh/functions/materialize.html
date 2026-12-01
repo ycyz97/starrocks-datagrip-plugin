@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>materialize</title></head><body>
+<h2>materialize</h2>
+<h2>功能</h2>
+<p>返回输入值本身，但作为 FE（前端）优化器的优化屏障。将表达式包裹在 <code>materialize()</code> 中可以阻止优化器对该表达式执行常量折叠、分区裁剪等优化。</p>
+<p>该函数主要用于测试和调试查询执行行为。例如，您可以使用它来验证在不依赖分区裁剪的情况下查询是否返回正确的结果。</p>
+<h2>语法</h2>
+<pre><code>materialize(x);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>：需要透传的表达式。支持的数据类型包括 BOOLEAN、TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、VARCHAR、DATE、DATETIME、DECIMALV2、DECIMAL32、DECIMAL64、DECIMAL128、DECIMAL256、JSON 和 VARBINARY。</p>
+<h2>返回值说明</h2>
+<p>返回与输入相同的值和类型。</p>
+<h2>示例</h2>
+<p>阻止分区裁剪：</p>
+<pre><code>-- 不使用 materialize：分区裁剪生效
+SELECT * FROM sales WHERE dt &gt;= &#39;2024-01-01&#39;;
+
+-- 使用 materialize：阻止对 dt 的分区裁剪
+SELECT * FROM sales WHERE materialize(dt) &gt;= &#39;2024-01-01&#39;;
+</code></pre>
+<p>阻止常量折叠：</p>
+<pre><code>SELECT materialize(1 + 2);
++-------------------+
+| materialize(1 + 2)|
++-------------------+
+|                 3 |
++-------------------+
+</code></pre>
+<h2>关键字</h2>
+<p>MATERIALIZE, materialize</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/materialize.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>asin</title></head><body>
+<h2>asin</h2>
+<p>返回 <code>x</code> 的反正弦值（单位为弧度）。<code>x</code> 为 DOUBLE 类型的数值。</p>
+<h2>语法</h2>
+<pre><code>ASIN(x);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 支持的数据类型为 DOUBLE。取值范围[-1,1]。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DOUBLE。如果输入值为 NULL 或者 <code>x</code> 超出 [-1,1] 的范围，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select asin(0.25);
++---------------------+
+| asin(0.25)          |
++---------------------+
+| 0.25268025514207865 |
++---------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/asin.md">StarRocks 官方中文文档</a></p>
+</body></html>

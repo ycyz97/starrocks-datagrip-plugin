@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>hll_union</title></head><body>
+<h2>hll_union</h2>
+<p>返回一组 HLL 值的并集。</p>
+<h2>语法</h2>
+<pre><code>hll_union(hll)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>hll</code>: 通过其它列或者导入数据里面的数据生成的 hll 列。</p>
+<h2>返回值说明</h2>
+<p>返回值为 hll 类型。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select k1, hll_cardinality(hll_union(v1)) from tbl group by k1;
++------+----------------------------------+
+| k1   | hll_cardinality(hll_union(`v1`)) |
++------+----------------------------------+
+|    2 |                                4 |
+|    1 |                                3 |
++------+----------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/hll_union.md">StarRocks 官方中文文档</a></p>
+</body></html>

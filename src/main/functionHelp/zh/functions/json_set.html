@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>json_set</title></head><body>
+<h2>json_set</h2>
+<p>在指定的一个或多个 JSON 路径插入或更新值，返回修改后的 JSON 文档。路径存在时替换旧值，不存在时插入新值；路径和值按从左到右的顺序处理。</p>
+<h2>语法</h2>
+<pre><code>json_set(json_object_expr, json_path, value[, json_path, value] ...)
+</code></pre>
+<h2>参数和注意事项</h2>
+<ul>
+<li><code>json_object_expr</code>：JSON 列或 PARSE_JSON 等函数生成的 JSON 对象。</li>
+<li><code>json_path</code>：字符串形式的目标路径。不支持通配符 <code>*</code>、<code>**</code> 和数组切片（如 <code>[1:3]</code>），包含这些语法的路径更新会被忽略。</li>
+<li><code>value</code>：字符串、数字、布尔值、JSON null 或 JSON 对象。</li>
+</ul>
+<p>任一参数为 SQL NULL 时返回 NULL。要写入 JSON null，应使用 <code>parse_json(&#39;null&#39;)</code>。数组索引超过数组长度时追加到末尾。仅插入或仅更新可分别使用 <code>json_insert</code> 或 <code>json_replace</code>。</p>
+<h2>示例</h2>
+<pre><code>SELECT json_set(&#39;{&quot;a&quot;: 1}&#39;, &#39;$.a&#39;, 10, &#39;$.b&#39;, 2);
+-- {&quot;a&quot;: 10, &quot;b&quot;: 2}
+SELECT json_set(&#39;{&quot;a&quot;: 1}&#39;, &#39;$.b&#39;, parse_json(&#39;null&#39;));
+</code></pre>
+
+<h3>语法及完整示例</h3>
+<pre><code>json_set(json_object_expr, json_path, value[, json_path, value] ...)</code></pre>
+<pre><code>mysql&gt; SELECT json_set('{&quot;a&quot;: 1}', '$.b', 2);
+       -&gt; {&quot;a&quot;: 1, &quot;b&quot;: 2}</code></pre>
+<pre><code>mysql&gt; SELECT json_set('{&quot;a&quot;: 1}', '$.a', 10);
+       -&gt; {&quot;a&quot;: 10}</code></pre>
+<pre><code>mysql&gt; SELECT json_set('{&quot;a&quot;: 1, &quot;b&quot;: 2}', '$.a', 10, '$.c', 3);
+       -&gt; {&quot;a&quot;: 10, &quot;b&quot;: 2, &quot;c&quot;: 3}</code></pre>
+<pre><code>
+mysql&gt; SELECT json_set('{&quot;a&quot;: {&quot;x&quot;: 1, &quot;y&quot;: 2}}', '$.a.x', 100);
+       -&gt; {&quot;a&quot;: {&quot;x&quot;: 100, &quot;y&quot;: 2}}</code></pre>
+<pre><code>mysql&gt; SELECT json_set('{&quot;arr&quot;: [10, 20, 30]}', '$.arr[1]', 99);
+       -&gt; {&quot;arr&quot;: [10, 99, 30]}</code></pre>
+<pre><code>mysql&gt; SELECT json_set('{&quot;arr&quot;: [10, 20]}', '$.arr[5]', 30);
+       -&gt; {&quot;arr&quot;: [10, 20, 30]}</code></pre>
+<pre><code>mysql&gt; SELECT json_set('{&quot;a&quot;: 1}', '$.b', true, '$.c', parse_json('null'));
+       -&gt; {&quot;a&quot;: 1, &quot;b&quot;: true, &quot;c&quot;: null}</code></pre>
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/json_set.md">StarRocks 官方文档（中文整理）</a></p>
+</body></html>

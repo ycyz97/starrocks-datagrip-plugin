@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_append</title></head><body>
+<h2>array_append</h2>
+<p>在数组末尾添加一个新的元素。返回 ARRAY 类型的值。</p>
+<h2>语法</h2>
+<pre><code>array_append(any_array, any_element)
+</code></pre>
+<h2>示例</h2>
+<pre><code>mysql&gt; select array_append([1, 2], 3);
++------------------------+
+| array_append([1,2], 3) |
++------------------------+
+| [1,2,3]                |
++------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+<p>可以向数组中添加 NULL。</p>
+<pre><code>mysql&gt; select array_append([1, 2], NULL);
++---------------------------+
+| array_append([1,2], NULL) |
++---------------------------+
+| [1,2,NULL]                |
++---------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_append.md">StarRocks 官方中文文档</a></p>
+</body></html>

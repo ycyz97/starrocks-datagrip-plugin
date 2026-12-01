@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>to_base64</title></head><body>
+<h2>to_base64</h2>
+<p>将字符串 <code>str</code> 进行 Base64 编码。反向函数为 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/crytographic-functions/from_base64.md">from_base64</a>。</p>
+<h2>语法</h2>
+<pre><code>to_base64(str);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 要编码的字符串，支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。如果输入为 NULL，则返回 NULL。如果输入为空，则返回报错。</p>
+<p>该函数仅接收一个字符串，如果输入多个字符串，会返回报错。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select to_base64(&quot;starrocks&quot;);
++------------------------+
+| to_base64(&#39;starrocks&#39;) |
++------------------------+
+| c3RhcnJvY2tz           |
++------------------------+
+1 row in set (0.00 sec)
+
+mysql&gt; select to_base64(123);
++----------------+
+| to_base64(123) |
++----------------+
+| MTIz           |
++----------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/crytographic-functions/to_base64.md">StarRocks 官方中文文档</a></p>
+</body></html>

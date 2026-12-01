@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bitmap_union</title></head><body>
+<h2>bitmap_union</h2>
+<p>输入一组 bitmap 值，求这一组 bitmap 值的并集。</p>
+<h2>语法</h2>
+<pre><code>BITMAP_UNION(value)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>value</code>: 支持的数据类型为 BITMAP。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BITMAP。</p>
+<h2>示例</h2>
+<pre><code>select page_id, bitmap_union(user_id)
+from table
+group by page_id;
+</code></pre>
+<p>和 bitmap_count 函数组合使用可以求得网页的 UV 数据。</p>
+<pre><code>select page_id, bitmap_count(bitmap_union(user_id))
+from table
+group by page_id;
+</code></pre>
+<p>当 <code>user_id</code> 字段为 INT 时，上面查询语义等同于如下语句：</p>
+<pre><code>select page_id, count(distinct user_id)
+from table
+group by page_id;
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/bitmap_union.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>to_tera_date</title></head><body>
+<h2>to_tera_date</h2>
+<p>根据指定的格式解析输入的时间日期字符串，并转换为日期。</p>
+<h2>语法</h2>
+<pre><code>DATE to_tera_date(VARCHAR str, VARCHAR format)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>str</code>：待转换的时间表达式，取值必须是 VARCHAR 类型。</p>
+</li>
+<li><p><code>format</code>：日期格式，用于解析和转换输入的字符串。<code>format</code> 必须与 <code>str</code> 匹配。否则返回 NULL。如果 <code>format</code> 为无效值，返回报错。</p>
+<p>有关格式中各元素的含义介绍，参见下表。</p>
+<table>
+<thead>
+<tr>
+<th><strong>Element</strong></th>
+<th><strong>Description</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>[ \r \n \t - / , . ;]</td>
+<td>标点类符号，忽略。</td>
+</tr>
+<tr>
+<td>dd</td>
+<td>代表日期 （1 - 31）</td>
+</tr>
+<tr>
+<td>hh</td>
+<td>代表小时，采用十二小时制 （1 - 12）</td>
+</tr>
+<tr>
+<td>hh24</td>
+<td>代表小时，采用二十四小时制 （0 - 23）</td>
+</tr>
+<tr>
+<td>mi</td>
+<td>代表分钟 （0 - 59）</td>
+</tr>
+<tr>
+<td>mm</td>
+<td>代表月份 （01 - 12）</td>
+</tr>
+<tr>
+<td>ss</td>
+<td>代表秒 （0 - 59）</td>
+</tr>
+<tr>
+<td>yyyy</td>
+<td>代表四位数的年份。</td>
+</tr>
+<tr>
+<td>yy</td>
+<td>代表两位数的年份。</td>
+</tr>
+<tr>
+<td>am</td>
+<td>代表十二小时制里的上午。</td>
+</tr>
+<tr>
+<td>pm</td>
+<td>代表十二小时制里的下午。</td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回一个日期。如果输入值为 NULL，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>select to_tera_date(&quot;1988/04/08&quot;,&quot;yyyy/mm/dd&quot;);
++------------------------------------------+
+| to_tera_date(&#39;1988/04/08&#39;, &#39;yyyy/mm/dd&#39;) |
++------------------------------------------+
+| 1988-04-08                               |
++------------------------------------------+
+
+select to_tera_date(&quot;04-08-1988&quot;,&quot;mm-dd-yyyy&quot;);
++------------------------------------------+
+| to_tera_date(&#39;04-08-1988&#39;, &#39;mm-dd-yyyy&#39;) |
++------------------------------------------+
+| 1988-04-08                               |
++------------------------------------------+
+
+select to_tera_date(&quot;;198804:08&quot;,&quot;;yyyymm:dd&quot;);
++------------------------------------------+
+| to_tera_date(&#39;;198804:08&#39;, &#39;;yyyymm:dd&#39;) |
++------------------------------------------+
+| 1988-04-08                               |
++------------------------------------------+
+
+select to_tera_date(&quot;2020-02-02 00:00:00&quot;, &quot;yyyy-mm-dd&quot;);
++---------------------------------------------------+
+| to_tera_date(&#39;2020-02-02 00:00:00&#39;, &#39;yyyy-mm-dd&#39;) |
++---------------------------------------------------+
+| 2020-02-02                                        |
++---------------------------------------------------+
+
+-- 输入值为年份，不包含日期，则默认返回当年第一天。
+select to_tera_date(&quot;1988&quot;,&quot;yyyy&quot;);
++------------------------------+
+| to_tera_date(&#39;1988&#39;, &#39;yyyy&#39;) |
++------------------------------+
+| 1988-01-01                   |
++------------------------------+
+</code></pre>
+<h2>关键字</h2>
+<p>TO_TERA_DATE</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/to_tera_date.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>week</title></head><body>
+<h2>week</h2>
+<p>计算指定日期属于一年中的第几周。该函数与 MySQL 中的 WEEK 函数语义相同。该函数从 2.3 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>INT WEEK(DATETIME/DATE date, INT mode)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>date</code>: 支持的数据类型为 DATETIME 和 DATE。</li>
+<li><code>mode</code>: 可选，支持的数据类型为 INT。用于确定周数计算逻辑，即一周起始于周日还是周一，以及返回值的范围是 0 到 53 还是 1 到 53。该参数取值范围 0~7，默认值为 <code>0</code>。如果未指定该参数，默认按照模式 <code>0</code> 对应的规则计算。具体的语义如下：</li>
+</ul>
+<pre><code>Mode    First day of week    Range    Week 1 is the first week …
+0       Sunday               0-53     with a Sunday in this year
+1       Monday               0-53     with 4 or more days this year
+2       Sunday               1-53     with a Sunday in this year
+3       Monday               1-53     with 4 or more days this year
+4       Sunday               0-53     with 4 or more days this year
+5       Monday               0-53     with a Monday in this year
+6       Sunday               1-53     with 4 or more days this year
+7       Monday               1-53     with a Monday in this year
+</code></pre>
+<h2>返回值说明</h2>
+<p>返回 INT 类型的值。取值范围 0~53，具体的范围由 <code>mode</code> 参数决定。 如果 <code>date</code> 取值类型不合法或输入为空，则返回 NULL。</p>
+<h2>示例</h2>
+<p>查询 <code>2007-01-01</code> 所在的周，<code>2007-01-01</code> 在日历上是周一。</p>
+<ul>
+<li><code>mode</code> 设置为 <code>0</code>，返回结果为 0。此时周日作为一周的第一天，<code>2007-01-01</code> 不能作为第一周，因此返回 <code>0</code>。</li>
+</ul>
+<pre><code>SELECT WEEK(&#39;2007-01-01&#39;, 0);
++-----------------------+
+| week(&#39;2007-01-01&#39;, 0) |
++-----------------------+
+|                     0 |
++-----------------------+
+1 row in set (0.02 sec)
+</code></pre>
+<ul>
+<li><code>mode</code> 设置为 <code>1</code>，返回结果为 <code>1</code>。此时周一作为一周的第一天。</li>
+</ul>
+<pre><code>SELECT WEEK(&#39;2007-01-01&#39;, 1);
++-----------------------+
+| week(&#39;2007-01-01&#39;, 1) |
++-----------------------+
+|                     1 |
++-----------------------+
+1 row in set (0.02 sec)
+</code></pre>
+<ul>
+<li><code>mode</code> 设置为 <code>2</code>，返回结果 <code>53</code>。此时周日作为一周的第一天，但是取值范围是 1~53，所以返回 53，表示这是上一年的最后一周。</li>
+</ul>
+<pre><code>SELECT WEEK(&#39;2007-01-01&#39;, 2);
++-----------------------+
+| week(&#39;2007-01-01&#39;, 2) |
++-----------------------+
+|                    53 |
++-----------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/week.md">StarRocks 官方中文文档</a></p>
+</body></html>

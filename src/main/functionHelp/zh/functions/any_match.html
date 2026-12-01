@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>any_match</title></head><body>
+<h2>any_match</h2>
+<p>判断数组中是否有元素匹配谓词中 (predicate) 指定的条件。</p>
+<ul>
+<li><p>如果有一个或多个元素匹配，则返回 True (1)。</p>
+</li>
+<li><p>如果没有任何元素匹配或数组为空，则返回 False (0)。</p>
+</li>
+<li><p>如果数组中有元素为 NULL，而其他元素都不匹配，则返回 NULL。</p>
+</li>
+</ul>
+<p>该函数从 3.0.6 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>any_match(lambda_function, arr1, arr2...)
+</code></pre>
+<p>判断数组中是否有元素匹配 Lambda 表达式中指定的条件。</p>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>arr</code>: 进行判断的数组。</p>
+</li>
+<li><p><code>lambda_function</code>: 作为匹配条件的 Lambda 表达式。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回 BOOLEAN 类型的值。</p>
+<h2>使用说明</h2>
+<ul>
+<li>关于 Lambda 表达式的使用注意事项，参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_map.md">array_map()</a>。</li>
+<li>如果输入的数组为 NULL 或者 Lambda 表达式的结果为 NULL，则返回 NULL。</li>
+<li>如果第一个数组为空，则返回 <code>false</code>。</li>
+<li>如果要将该函数应用在 MAP 上，可以将 <code>any_match((k,v)-&gt;k&gt;v,map)</code> 改写为 <code>any_match(map_values(transform_values((k,v)-&gt;k&gt;v, map)))</code>。例如，<code>select any_match(map_values(transform_values((k,v)-&gt;k&gt;v, map{2:1})));</code> 返回 1。</li>
+</ul>
+<h2>示例</h2>
+<p>判断数组 <code>x</code> 中是否有元素小于数组 <code>y</code> 中的元素。</p>
+<pre><code>select any_match((x,y) -&gt; x &lt; y, [1,2,8], [4,5,6]);
++--------------------------------------------------+
+| any_match((x, y) -&gt; x &lt; y, [1, 2, 8], [4, 5, 6]) |
++--------------------------------------------------+
+|                                                1 |
++--------------------------------------------------+
+
+select any_match((x,y) -&gt; x &lt; y, [11,12,8], [4,5,6]);
++----------------------------------------------------+
+| any_match((x, y) -&gt; x &lt; y, [11, 12, 8], [4, 5, 6]) |
++----------------------------------------------------+
+|                                                  0 |
++----------------------------------------------------+
+
+select any_match((x,y) -&gt; x &lt; y, [11,12,null], [4,5,6]);
++-------------------------------------------------------+
+| any_match((x, y) -&gt; x &lt; y, [11, 12, NULL], [4, 5, 6]) |
++-------------------------------------------------------+
+|                                                  NULL |
++-------------------------------------------------------+
+
+select any_match((x,y) -&gt; x &lt; y, [], []);
++------------------------------------+
+| any_match((x, y) -&gt; x &lt; y, [], []) |
++------------------------------------+
+|                                  0 |
++------------------------------------+
+
+select any_match((x,y) -&gt; x &lt; y, null, [4,5,6]);
++---------------------------------------------+
+| any_match((x, y) -&gt; x &lt; y, NULL, [4, 5, 6]) |
++---------------------------------------------+
+|                                        NULL |
++---------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/any_match.md">StarRocks 官方中文文档</a></p>
+</body></html>

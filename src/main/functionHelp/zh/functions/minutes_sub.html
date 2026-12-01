@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>minutes_sub</title></head><body>
+<h2>minutes_sub</h2>
+<p>从指定的日期时间或日期中减去指定的分钟数。</p>
+<h2>语法</h2>
+<pre><code>DATETIME minutes_sub(DATETIME|DATE date, INT minutes);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>date</code>: 指定的时间，支持的数据类型为 DATETIME 或者 DATE。</p>
+<p><code>minutes</code>: 减少的分钟数，支持的数据类型为 INT。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DATETIME。</p>
+<p>如果 <code>date</code> 或 <code>minutes</code> 任意一者为 NULL，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>select minutes_sub(&#39;2022-01-01 01:03:01&#39;, 2);
++---------------------------------------+
+| minutes_sub(&#39;2022-01-01 01:03:01&#39;, 2) |
++---------------------------------------+
+| 2022-01-01 01:01:01                   |
++---------------------------------------+
+
+select minutes_sub(&#39;2022-01-01 01:01:01&#39;, -1);
++----------------------------------------+
+| minutes_sub(&#39;2022-01-01 01:01:01&#39;, -1) |
++----------------------------------------+
+| 2022-01-01 01:02:01                    |
++----------------------------------------+
+
+select minutes_sub(&#39;2022-01-01&#39;, 1);
++------------------------------+
+| minutes_sub(&#39;2022-01-01&#39;, 1) |
++------------------------------+
+| 2021-12-31 23:59:00          |
++------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/minutes_sub.md">StarRocks 官方中文文档</a></p>
+</body></html>

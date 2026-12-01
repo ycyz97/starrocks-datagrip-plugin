@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>divide</title></head><body>
+<h2>divide</h2>
+<p>除法函数，返回 <code>x</code> 除以 <code>y</code> 的结果，如果 <code>y</code> 为 0，则返回null。</p>
+<h2>语法</h2>
+<pre><code>divide(x, y);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 支持的数据类型为 DOUBLE、FLOAT、LARGEINT、BIGINT、INT、SMALLINT、TINYINT、DECIMALV2、DECIMAL32、DECIMAL64、DECIMAL128。</p>
+<p><code>y</code>: 支持的数据类型为 DOUBLE、FLOAT、LARGEINT、BIGINT、INT、SMALLINT、TINYINT、DECIMALV2、DECIMAL32、DECIMAL64、DECIMAL128。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DOUBLE。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select divide(3, 2);
++--------------+
+| divide(3, 2) |
++--------------+
+|          1.5 |
++--------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/divide.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bitmap_count</title></head><body>
+<h2>bitmap_count</h2>
+<p>统计 bitmap 中不重复值的个数。</p>
+<h2>语法</h2>
+<pre><code>INT BITMAP_COUNT(any_bitmap)
+</code></pre>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 INT。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select bitmap_count(bitmap_from_string(&quot;1,2,4&quot;));
++-------------------------------------------+
+| bitmap_count(bitmap_from_string(&#39;1,2,4&#39;)) |
++-------------------------------------------+
+|                                         3 |
++-------------------------------------------+
+
+MySQL &gt; select bitmap_count(NULL);
++--------------------+
+| bitmap_count(NULL) |
++--------------------+
+|                  0 |
++--------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/bitmap_count.md">StarRocks 官方中文文档</a></p>
+</body></html>

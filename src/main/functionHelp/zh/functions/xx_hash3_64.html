@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>xx_hash3_64</title></head><body>
+<h2>xx_hash3_64</h2>
+<p>返回输入字符串的 64 位 xxhash3 hash 值。xx_hash3_64 使用 AVX2 指令集，提供比 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/hash-functions/murmur_hash3_32.md">murmur_hash3_32</a> 更快的速度和更优的性能。</p>
+<p>该函数从 3.2.0 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>BIGINT XX_HASH3_64(VARCHAR input, ...)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>input</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BIGINT。如果输入值为 NULL，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select xx_hash3_64(null);
++-------------------+
+| xx_hash3_64(NULL) |
++-------------------+
+|              NULL |
++-------------------+
+
+MySQL &gt; select xx_hash3_64(&quot;hello&quot;);
++----------------------+
+| xx_hash3_64(&#39;hello&#39;) |
++----------------------+
+| -7685981735718036227 |
++----------------------+
+
+MySQL &gt; select xx_hash3_64(&quot;hello&quot;, &quot;world&quot;);
++-------------------------------+
+| xx_hash3_64(&#39;hello&#39;, &#39;world&#39;) |
++-------------------------------+
+|           7001965798170371843 |
++-------------------------------+
+</code></pre>
+<h2>keyword</h2>
+<p>XX_HASH3_64,HASH,xxHash3</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/hash-functions/xx_hash3_64.md">StarRocks 官方中文文档</a></p>
+</body></html>

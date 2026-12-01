@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>unix_timestamp</title></head><body>
+<h2>unix_timestamp</h2>
+<p>将 DATE 或 DATETIME 类型的值转化为 UNIX 时间戳。</p>
+<p>如果未指定参数，则将当前的时间转化为 UNIX 时间戳。</p>
+<p>对于在 1970-01-01 00:00:00 之前或 2038-01-19 11:14:07 之后的时间，该函数将返回 0。</p>
+<p><code>fmt</code> 的格式请参阅 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/date_format.md">date_format</a> 函数的格式说明。</p>
+<p>该函数受时区影响，具体参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/administration/management/timezone.md">设置时区</a>。</p>
+<h2>语法</h2>
+<pre><code>INT UNIX_TIMESTAMP()
+INT UNIX_TIMESTAMP(DATETIME date)
+INT UNIX_TIMESTAMP(DATETIME date, STRING fmt)
+</code></pre>
+<h2>参数说明</h2>
+<p>参数必须是 DATE 或 DATETIME 类型。</p>
+<h2>示例</h2>
+<pre><code>select unix_timestamp();
++------------------+
+| unix_timestamp() |
++------------------+
+|       1558589570 |
++------------------+
+
+select unix_timestamp(&#39;2007-11-30 10:30:19&#39;);
++---------------------------------------+
+| unix_timestamp(&#39;2007-11-30 10:30:19&#39;) |
++---------------------------------------+
+|                            1196389819 |
++---------------------------------------+
+
+select unix_timestamp(&#39;2007-11-30 10:30-19&#39;, &#39;%Y-%m-%d %H:%i-%s&#39;);
++---------------------------------------+
+| unix_timestamp(&#39;2007-11-30 10:30-19&#39;) |
++---------------------------------------+
+|                            1196389819 |
++---------------------------------------+
+
+select unix_timestamp(&#39;2007-11-30 10:30%3A19&#39;, &#39;%Y-%m-%d %H:%i%%3A%s&#39;);
++---------------------------------------+
+|unix_timestamp(&#39;2007-11-30 10:30%3A19&#39;)|
++---------------------------------------+
+|                            1196389819 |
++---------------------------------------+
+
+select unix_timestamp(&#39;1969-01-01 00:00:00&#39;);
++---------------------------------------+
+| unix_timestamp(&#39;1969-01-01 00:00:00&#39;) |
++---------------------------------------+
+|                                     0 |
++---------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/unix_timestamp.md">StarRocks 官方中文文档</a></p>
+</body></html>

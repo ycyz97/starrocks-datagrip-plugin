@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>tokenize</title></head><body>
+<h2>tokenize</h2>
+<p>根据指定的分词器将文本拆分并解析为标记。</p>
+<h2>语法</h2>
+<pre><code>ARRRY&lt;VARCHAR&gt; tokenize(VARCHAR tokenizer_name, VARCHAR content);
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><p><code>tokenizer_name</code>：要使用的分词器。有效值：<code>english</code>、<code>standard</code> 和 <code>chinese</code>。</p>
+</li>
+<li><p><code>content</code>：要进行分词的文本。此项可以是常量字符串或列名。如果指定为列，则必须是 STRING 或 VARCHAR 类型。</p>
+</li>
+</ul>
+<h2>返回值</h2>
+<p>返回一个 VARCHAR 数组。</p>
+<h2>示例</h2>
+<pre><code>MYSQL &gt; SELECT tokenize(&#39;english&#39;, &#39;Today is saturday&#39;);
++------------------------------------------+
+| tokenize(&#39;english&#39;, &#39;Today is saturday&#39;) |
++------------------------------------------+
+| [&quot;today&quot;,&quot;is&quot;,&quot;saturday&quot;]                |
++------------------------------------------+
+</code></pre>
+<h2>Keyword</h2>
+<p>TOKENIZE</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/tokenize.md">StarRocks 官方中文文档</a></p>
+</body></html>

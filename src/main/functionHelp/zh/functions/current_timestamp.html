@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>current_timestamp</title></head><body>
+<h2>current_timestamp</h2>
+<p>获取当前时间，以 DATETIME 类型返回。</p>
+<p>该函数和 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/now.md">now</a> 功能相同。</p>
+<h2>语法</h2>
+<pre><code>DATETIME CURRENT_TIMESTAMP()
+DATETIME CURRENT_TIMESTAMP(INT p)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>p</code>：可选，指定的时间精度位数，支持的数据类型为 INT。最大支持返回微秒级时间（最多 6 位）。<code>select current_timestamp(0)</code> 等同于 <code>select current_timestamp()</code>。</p>
+<h2>返回值说明</h2>
+<ul>
+<li>如果不指定 <code>p</code>，则返回秒级精度的时间。</li>
+<li>如果指定了 <code>p</code>，则返回指定精度的时间。</li>
+</ul>
+<h2>示例</h2>
+<p>示例一：返回当前时间。</p>
+<pre><code>select current_timestamp();
++---------------------+
+| current_timestamp() |
++---------------------+
+| 2019-05-27 15:59:33 |
++---------------------+
+</code></pre>
+<p>示例二：建表时，可以给某列使用该函数，将当前时间作为该列的默认值。</p>
+<pre><code>CREATE TABLE IF NOT EXISTS sr_member (
+    sr_id            INT,
+    name             STRING,
+    city_code        INT,
+    reg_date         DATETIME DEFAULT current_timestamp,
+    verified         BOOLEAN
+);
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/current_timestamp.md">StarRocks 官方中文文档</a></p>
+</body></html>

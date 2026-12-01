@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>current_date</title></head><body>
+<h2>current_date</h2>
+<p>获取当前的日期，以 DATE 类型返回。</p>
+<h2>语法</h2>
+<pre><code>DATE current_date()
+</code></pre>
+<h2>示例</h2>
+<pre><code>mysql&gt; SELECT current_date();
++------------+
+| current_date()  |
++------------+
+| 2024-03-27 |
++------------+
+
+mysql&gt; SELECT CURRENT_DATE();
++----------------+
+| current_date() |
++----------------+
+| 2024-03-27     |
++----------------+
+
+mysql&gt; SELECT current_date() + 0;
++-----------------+
+| (current_date()) + 0 |
++-----------------+
+|        20240327 |
++-----------------+
+
+mysql&gt; SELECT current_date() +2;
++-----------------+
+| (current_date()) + 2 |
++-----------------+
+|        20240329 |
++-----------------+
+
+mysql&gt; SELECT current_date() - INTERVAL 5 DAY;
++----------------------------+
+| current_date() - INTERVAL 5 DAY |
++----------------------------+
+| 2024-03-22 00:00:00        |
++----------------------------+
+
+mysql&gt; SELECT QUARTER(current_date());
++--------------------+
+| quarter(current_date()) |
++--------------------+
+|                  1 |
++--------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/curdate.md">StarRocks 官方中文文档</a></p>
+</body></html>

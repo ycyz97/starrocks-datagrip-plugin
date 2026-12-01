@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>row</title></head><body>
+<h2>row</h2>
+<p>根据给定的一个或多个值来构建 STRUCT。该函数支持 unnamed struct，使用该函数时无需指定字段名，StarRocks 会自动生成字段名，例如 <code>col1, col2,...</code>。</p>
+<p>该函数从 3.1 版本开始支持。struct() 是 row() 的别名。</p>
+<h2>语法</h2>
+<pre><code>STRUCT row(ANY val, ...)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>val</code>: 支持任意类型。必须至少传入一个参数。取值可以为 NULL。多个取值以逗号分隔。</p>
+<h2>返回值说明</h2>
+<p>返回一个包含所有输入值的 STRUCT。</p>
+<h2>示例</h2>
+<pre><code>select row(1,&quot;Apple&quot;,&quot;Pear&quot;);
++-----------------------------------------+
+| row(1, &#39;Apple&#39;, &#39;Pear&#39;)                 |
++-----------------------------------------+
+| {&quot;col1&quot;:1,&quot;col2&quot;:&quot;Apple&quot;,&quot;col3&quot;:&quot;Pear&quot;} |
++-----------------------------------------+
+
+select row(&quot;Apple&quot;, NULL);
++------------------------------+
+| row(&#39;Apple&#39;, NULL)           |
++------------------------------+
+| {&quot;col1&quot;:&quot;Apple&quot;,&quot;col2&quot;:null} |
++------------------------------+
+
+select struct(1,2,3);
++------------------------------+
+| row(1, 2, 3)                 |
++------------------------------+
+| {&quot;col1&quot;:1,&quot;col2&quot;:2,&quot;col3&quot;:3} |
++------------------------------+
+</code></pre>
+<h2>相关文档</h2>
+<ul>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/data-types/semi_structured/STRUCT.md">STRUCT 数据类型</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/struct-functions/named_struct.md">named_struct</a></li>
+</ul>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/struct-functions/row.md">StarRocks 官方中文文档</a></p>
+</body></html>

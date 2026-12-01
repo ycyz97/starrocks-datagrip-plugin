@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>json_array</title></head><body>
+<h2>json_array</h2>
+<p>将 SQL 数组的每个元素转换为 JSON 值，并返回由这些 JSON 值组成的 JSON 数组。</p>
+<p>所有的 JSON 函数和运算符都列在导航栏和<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">概述页面</a>上</p>
+<p>通过<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/generated_columns.md">生成列</a>加速查询</p>
+<h2>语法</h2>
+<pre><code>json_array(value, ...)
+</code></pre>
+<h2>参数</h2>
+<p><code>value</code>：SQL 数组中的一个元素。仅支持 <code>NULL</code> 值和以下数据类型：STRING、VARCHAR、CHAR、JSON、TINYINT、SMALLINT、INT、BIGINT、LARGEINT、DOUBLE、FLOAT 和 BOOLEAN。</p>
+<h2>返回值</h2>
+<p>返回一个 JSON 数组。</p>
+<h2>示例</h2>
+<p>示例 1：构造一个由不同数据类型的值组成的 JSON 数组。</p>
+<pre><code>mysql&gt; SELECT json_array(1, true, &#39;starrocks&#39;, 1.1);
+
+       -&gt; [1, true, &quot;starrocks&quot;, 1.1]
+</code></pre>
+<p>示例 2：构造一个空的 JSON 数组。</p>
+<pre><code>mysql&gt; SELECT json_array();
+
+       -&gt; []
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-constructor-functions/json_array.md">StarRocks 官方中文文档</a></p>
+</body></html>

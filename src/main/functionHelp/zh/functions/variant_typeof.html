@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>variant_typeof</title></head><body>
+<h2>variant_typeof</h2>
+<p>以字符串形式返回 VARIANT 值的类型名称。</p>
+<p>此函数检查 VARIANT 值并以字符串形式返回其类型。这对于理解 VARIANT 数据的结构或基于数据类型进行条件处理非常有用。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR variant_typeof(variant_expr)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>variant_expr</code>:表示 VARIANT 对象的表达式。通常是来自 Iceberg 表的 VARIANT 列或由 <code>variant_query</code> 返回的 VARIANT 值。</li>
+</ul>
+<h2>返回值</h2>
+<p>返回表示类型名称的 VARCHAR 值。</p>
+<p>可能的返回值包括:</p>
+<ul>
+<li><code>&quot;Null&quot;</code> - 对于 VARIANT null（例如 JSON null）。对于 SQL NULL（包括路径不存在时 <code>variant_query</code> 的返回值），函数返回 NULL。如需判断 VARIANT null，请使用 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/variant-functions/is_variant_null.md">is_variant_null</a>。</li>
+<li><code>&quot;Boolean(true)&quot;</code> - 对于布尔值 true</li>
+<li><code>&quot;Boolean(false)&quot;</code> - 对于布尔值 false</li>
+<li><code>&quot;Int8&quot;</code>, <code>&quot;Int16&quot;</code>, <code>&quot;Int32&quot;</code>, <code>&quot;Int64&quot;</code> - 对于整数值</li>
+<li><code>&quot;Float&quot;</code>, <code>&quot;Double&quot;</code> - 对于浮点值</li>
+<li><code>&quot;Decimal4&quot;</code>, <code>&quot;Decimal8&quot;</code>, <code>&quot;Decimal16&quot;</code> - 对于不同精度的十进制值</li>
+<li><code>&quot;String&quot;</code> - 对于字符串值</li>
+<li><code>&quot;Binary&quot;</code> - 对于二进制数据</li>
+<li><code>&quot;Date&quot;</code> - 对于日期值</li>
+<li><code>&quot;TimestampTz&quot;</code>, <code>&quot;TimestampNtz&quot;</code> - 对于带时区或不带时区的时间戳值</li>
+<li><code>&quot;TimestampTzNanos&quot;</code>, <code>&quot;TimestampNtzNanos&quot;</code> - 对于纳秒精度的时间戳值</li>
+<li><code>&quot;TimeNtz&quot;</code> - 对于不带时区的时间值</li>
+<li><code>&quot;Uuid&quot;</code> - 对于 UUID 值</li>
+<li><code>&quot;Object&quot;</code> - 对于结构体或映射值</li>
+<li><code>&quot;Array&quot;</code> - 对于数组值</li>
+</ul>
+<h2>示例</h2>
+<p>示例 1:获取根级别 VARIANT 值的类型。</p>
+<pre><code>SELECT variant_typeof(data) AS type
+FROM bluesky
+LIMIT 1;
+</code></pre>
+<pre><code>+--------+
+| type   |
++--------+
+| Object |
++--------+
+</code></pre>
+<p>示例 2:获取嵌套字段的类型。</p>
+<pre><code>SELECT
+    variant_typeof(variant_query(data, &#39;$.kind&#39;)) AS kind_type,
+    variant_typeof(variant_query(data, &#39;$.did&#39;)) AS did_type,
+    variant_typeof(variant_query(data, &#39;$.commit&#39;)) AS commit_type
+FROM bluesky
+LIMIT 1;
+</code></pre>
+<pre><code>+-----------+----------+-------------+
+| kind_type | did_type | commit_type |
++-----------+----------+-------------+
+| String    | String   | Object      |
++-----------+----------+-------------+
+</code></pre>
+<p>示例 3:检查多个字段的类型。</p>
+<pre><code>SELECT
+    variant_typeof(variant_query(data, &#39;$.commit&#39;)) AS commit_type,
+    variant_typeof(variant_query(data, &#39;$.time_us&#39;)) AS time_type
+FROM bluesky
+LIMIT 1;
+</code></pre>
+<pre><code>+-------------+-----------+
+| commit_type | time_type |
++-------------+-----------+
+| Object      | Int64     |
++-------------+-----------+
+</code></pre>
+<p>示例 4:在条件逻辑中使用以处理不同类型。</p>
+<pre><code>SELECT
+    CASE variant_typeof(variant_query(data, &#39;$.time_us&#39;))
+        WHEN &#39;Int64&#39; THEN get_variant_int(data, &#39;$.time_us&#39;)
+        ELSE NULL
+    END AS timestamp_value
+FROM bluesky
+LIMIT 3;
+</code></pre>
+<pre><code>+------------------+
+| timestamp_value  |
++------------------+
+| 1733267476040329 |
+| 1733267476040803 |
+| 1733267476041472 |
++------------------+
+</code></pre>
+<p>示例 5:根据类型过滤行。</p>
+<pre><code>SELECT COUNT(*) AS object_count
+FROM bluesky
+WHERE variant_typeof(variant_query(data, &#39;$.commit&#39;)) = &#39;Object&#39;;
+</code></pre>
+<pre><code>+--------------+
+| object_count |
++--------------+
+| 9960624      |
++--------------+
+</code></pre>
+<h2>keyword</h2>
+<p>VARIANT_TYPEOF,VARIANT</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/variant-functions/variant_typeof.md">StarRocks 官方中文文档</a></p>
+</body></html>

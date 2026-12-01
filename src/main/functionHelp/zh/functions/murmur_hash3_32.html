@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>murmur_hash3_32</title></head><body>
+<h2>murmur_hash3_32</h2>
+<p>返回输入字符串的 32 位 murmur3 hash 值。</p>
+<h2>语法</h2>
+<pre><code>MURMUR_HASH3_32(input, ...)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>input</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 INT。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select murmur_hash3_32(null);
++-----------------------+
+| murmur_hash3_32(NULL) |
++-----------------------+
+|                  NULL |
++-----------------------+
+
+MySQL &gt; select murmur_hash3_32(&quot;hello&quot;);
++--------------------------+
+| murmur_hash3_32(&#39;hello&#39;) |
++--------------------------+
+|               1321743225 |
++--------------------------+
+
+MySQL &gt; select murmur_hash3_32(&quot;hello&quot;, &quot;world&quot;);
++-----------------------------------+
+| murmur_hash3_32(&#39;hello&#39;, &#39;world&#39;) |
++-----------------------------------+
+|                         984713481 |
++-----------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/hash-functions/murmur_hash3_32.md">StarRocks 官方中文文档</a></p>
+</body></html>

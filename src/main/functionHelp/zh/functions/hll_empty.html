@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>hll_empty</title></head><body>
+<h2>hll_empty</h2>
+<p>生成空 HLL 列，用于 INSERT 或导入数据时补充默认值。</p>
+<h2>语法</h2>
+<pre><code>HLL_EMPTY()
+</code></pre>
+<h2>参数说明</h2>
+<p>无</p>
+<h2>返回值说明</h2>
+<p>返回值为空的 HLL。</p>
+<h2>示例</h2>
+<p>示例一：INSERT 时补充默认值。</p>
+<pre><code>insert into hllDemo(k1,v1) values(10,hll_empty());
+</code></pre>
+<p>示例二：导入数据时补充默认值。</p>
+<pre><code>curl --location-trusted -u &lt;username&gt;:&lt;password&gt; \
+    -H &quot;columns: temp1, temp2, col1=hll_hash(temp1), col2=hll_empty()&quot; \
+    -T example7.csv -XPUT \
+    http://&lt;fe_host&gt;:&lt;fe_http_port&gt;/api/test_db/table7/_stream_load
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/scalar-functions/hll_empty.md">StarRocks 官方中文文档</a></p>
+</body></html>

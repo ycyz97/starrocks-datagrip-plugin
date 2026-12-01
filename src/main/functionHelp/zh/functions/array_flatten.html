@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_flatten</title></head><body>
+<h2>array_flatten</h2>
+<h2>功能</h2>
+<p>将嵌套数组展平一层</p>
+<h2>语法</h2>
+<pre><code>array_flatten(param)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>param</code>：需要展平的嵌套数组，只支持嵌套数组，可以是多层嵌套数组，数组元素可以是StarRocks支持的所有数据类型。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为展平一层后的数组类型。</p>
+<h2>示例</h2>
+<p><strong>示例一：2层嵌套数组展平。</strong></p>
+<pre><code>mysql&gt; SELECT array_flatten([[1, 2], [1, 4]]) as res;
++-----------+
+| res       |
++-----------+
+| [1,2,1,4] |
++-----------+
+</code></pre>
+<p><strong>示例二：3层嵌套数组展平。</strong></p>
+<pre><code>mysql&gt; SELECT array_flatten([[[1],[2]], [[3],[4]]]) as res;
++-------------------+
+| res               |
++-------------------+
+| [[1],[2],[3],[4]] |
++-------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_flatten.md">StarRocks 官方中文文档</a></p>
+</body></html>

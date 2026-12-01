@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>ds_theta_count_distinct</title></head><body>
+<h2>ds_theta_count_distinct</h2>
+<p>返回类似于 <code>COUNT(DISTINCT col)</code> 结果的聚合函数的近似值。<code>ds_theta_count_distinct</code> 比 <code>COUNT(DISTINCT col)</code> 更快，并且在处理高基数列时使用更少的内存。</p>
+<p><code>ds_theta_count_distinct</code> 类似于 <code>APPROX_COUNT_DISTINCT(expr)</code> 和 <code>DS_HLL_COUNT_DISTINCT(expr)</code>，但由于采用了 Apache DataSketches，因此精度不同。更多信息请参见 <a href="https://datasketches.apache.org/docs/Theta/InverseEstimate.html">Theta Sketches</a>。</p>
+<p>相对误差为 3.125%（95% 置信度）。更多信息请参见 <a href="https://datasketches.apache.org/docs/Theta/ThetaErrorTable.html">relative error table</a>。</p>
+<h2>语法</h2>
+<pre><code>BIGINT ds_theta_count_distinct(expr)
+</code></pre>
+<ul>
+<li><code>expr</code>: 要计算近似 COUNT DISTINCT 值的列。</li>
+</ul>
+<h2>示例</h2>
+<pre><code>mysql&gt; CREATE TABLE t1 (
+    -&gt;   id BIGINT NOT NULL,
+    -&gt;   province VARCHAR(64),
+    -&gt;   age SMALLINT,
+    -&gt;   dt VARCHAR(10) NOT NULL
+    -&gt; )
+    -&gt; DUPLICATE KEY(id)
+    -&gt; DISTRIBUTED BY HASH(id) BUCKETS 4;
+Query OK, 0 rows affected (0.02 sec)
+mysql&gt; insert into t1 select generate_series, generate_series, generate_series % 100, &quot;2024-07-24&quot; from table(generate_series(1, 100000));
+Query OK, 100000 rows affected (0.29 sec)
+mysql&gt; select ds_theta_count_distinct(id), ds_theta_count_distinct(province), ds_theta_count_distinct(age), ds_theta_count_distinct(dt) from t1 order by 1, 2;
++-----------------------------+-----------------------------------+------------------------------+-----------------------------+
+| ds_theta_count_distinct(id) | ds_theta_count_distinct(province) | ds_theta_count_distinct(age) | ds_theta_count_distinct(dt) |
++-----------------------------+-----------------------------------+------------------------------+-----------------------------+
+|                      100215 |                            100846 |                          100 |                           1 |
++-----------------------------+-----------------------------------+------------------------------+-----------------------------+
+1 row in set (0.62 sec)
+</code></pre>
+<h2>关键词</h2>
+<p>DS_THETA_COUNT_DISTINCT,DS_HLL_COUNT_DISTINCT,APPROX_COUNT_DISTINCT</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/ds_theta_count_distinct.md">StarRocks 官方中文文档</a></p>
+</body></html>

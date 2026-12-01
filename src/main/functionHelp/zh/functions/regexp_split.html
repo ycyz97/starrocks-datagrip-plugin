@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>regexp_split</title></head><body>
+<h2>regexp_split</h2>
+<p>根据正则表达式 <code>pattern</code> 对 <code>str</code> 字符串进行拆分，保留最多 <code>max_split</code> 个元素，拆分后的所有字符串将以 <code>ARRAY&lt;VARCHAR&gt;</code> 的格式返回。</p>
+<h2>语法</h2>
+<pre><code>regexp_split(str, pattern[, max_split])
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 需要拆分的字符串，支持的数据类型为 <code>VARCHAR</code>。</p>
+<p><code>pattern</code>: 拆分字符串使用到的正则表达式，支持的数据类型为 <code>VARCHAR</code>。</p>
+<p><code>max_split</code>: 可选，拆分后最多保留的元素数量，支持的数据类型为 <code>INT</code>。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 <code>ARRAY&lt;VARCHAR&gt;</code>。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select regexp_split(&#39;StarRocks&#39;, &#39;&#39;);
++---------------------------------------+
+| regexp_split(&#39;StarRocks&#39;, &#39;&#39;)         |
++---------------------------------------+
+| [&quot;S&quot;,&quot;t&quot;,&quot;a&quot;,&quot;r&quot;,&quot;R&quot;,&quot;o&quot;,&quot;c&quot;,&quot;k&quot;,&quot;s&quot;] |
++---------------------------------------+
+
+mysql&gt; select regexp_split(&#39;StarRocks&#39;, &#39;[SR]&#39;);
++-----------------------------------+
+| regexp_split(&#39;StarRocks&#39;, &#39;[SR]&#39;) |
++-----------------------------------+
+| [&quot;&quot;,&quot;tar&quot;,&quot;ocks&quot;]                 |
++-----------------------------------+
+
+mysql&gt; select regexp_split(&#39;StarRocks&#39;, &#39;[SR]&#39;, 1);
++--------------------------------------+
+| regexp_split(&#39;StarRocks&#39;, &#39;[SR]&#39;, 1) |
++--------------------------------------+
+| [&quot;StarRocks&quot;]                        |
++--------------------------------------+
+
+mysql&gt; select regexp_split(&#39;StarRocks&#39;, &#39;[SR]&#39;, 2);
++--------------------------------------+
+| regexp_split(&#39;StarRocks&#39;, &#39;[SR]&#39;, 1) |
++--------------------------------------+
+| [&quot;&quot;,&quot;tarRocks&quot;]                      |
++--------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/regexp_split.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bitmap_hash64</title></head><body>
+<h2>bitmap_hash64</h2>
+<p>对任意类型的输入计算 64 位的哈希值，返回包含该哈希值的 Bitmap。</p>
+<p>主要用于通过 Stream Load 将非整型数据导入到 StarRocks 表的 BITMAP 字段中。</p>
+<pre><code>cat data | curl --location-trusted -u user:passwd -T - \
+    -H &quot;columns: dt,page,device_id, device_id=bitmap_hash64(device_id)&quot; \
+    http://&lt;fe_host&gt;:8030/api/test_db/tbl1/_stream_load
+</code></pre>
+<h2>语法</h2>
+<pre><code>BITMAP_HASH64(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 输入可以是任意数据类型。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BITMAP。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select bitmap_count(bitmap_hash64(&#39;hello&#39;));
++--------------------------------------+
+| bitmap_count(bitmap_hash64(&#39;hello&#39;)) |
++--------------------------------------+
+|                                    1 |
++--------------------------------------+
+
+select bitmap_to_string(bitmap_hash64(&#39;hello&#39;));
++------------------------------------------+
+| bitmap_to_string(bitmap_hash64(&#39;hello&#39;)) |
++------------------------------------------+
+| 10760762337991515389                     |
++------------------------------------------+
+</code></pre>
+<h2>关键词</h2>
+<p>BITMAP_HASH64,BITMAP</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/bitmap_hash64.md">StarRocks 官方中文文档</a></p>
+</body></html>

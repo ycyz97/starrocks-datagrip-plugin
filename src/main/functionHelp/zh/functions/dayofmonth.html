@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>dayofmonth</title></head><body>
+<h2>dayofmonth</h2>
+<p>获得日期中的天信息，返回值范围 1~31。</p>
+<p>参数为 DATE 或者 DATETIME 类型。</p>
+<h2>语法</h2>
+<pre><code>INT DAYOFMONTH(DATETIME date)
+</code></pre>
+<h2>示例</h2>
+<pre><code>select dayofmonth(&#39;1987-01-31&#39;);
++-----------------------------------+
+| dayofmonth(&#39;1987-01-31 00:00:00&#39;) |
++-----------------------------------+
+|                                31 |
++-----------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/dayofmonth.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>adddate</title></head><body>
+<h2>adddate</h2>
+<p>向日期或日期时间添加指定的时间间隔或天数，返回计算后的日期或日期时间。ADDDATE 是 DATE_ADD 的别名。</p>
+<h2>语法</h2>
+<pre><code>ADDDATE(date, INTERVAL value unit)
+ADDDATE(date, days)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>date</code>：输入的日期或日期时间。</li>
+<li><code>value</code>、<code>unit</code>：需要添加的间隔数值和时间单位。</li>
+<li><code>days</code>：需要添加的整数天数。</li>
+</ul>
+<h2>返回值</h2>
+<p>添加间隔后的日期或日期时间。</p>
+<h2>示例</h2>
+<pre><code>SELECT ADDDATE(&#39;2024-01-01&#39;, INTERVAL 1 MONTH);
+SELECT ADDDATE(&#39;2024-01-01&#39;, 7);
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/adddate.md">StarRocks 官方文档（中文整理）</a></p>
+</body></html>

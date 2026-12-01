@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>catalog</title></head><body>
+<h2>catalog</h2>
+<p>查询当前会话所在的 Catalog。可以是 Internal Catalog 或 External Catalog。有关 Catalog 的详细信息，参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/data_source/catalog/catalog_overview.md"></a>。</p>
+<p>如果未选定 Catalog，默认显示 StarRocks 系统内 Internal Catalog <code>default_catalog</code>。</p>
+<h2>语法</h2>
+<pre><code>catalog()
+</code></pre>
+<h2>参数说明</h2>
+<p>该函数不需要传入参数。</p>
+<h2>返回值说明</h2>
+<p>返回当前会话所在的 Catalog 名称。</p>
+<h2>示例</h2>
+<p>示例一：当前 Catalog 为 StarRocks 系统内 Internal Catalog。</p>
+<pre><code>select catalog();
++-----------------+
+| CATALOG()       |
++-----------------+
+| default_catalog |
++-----------------+
+1 row in set (0.01 sec)
+</code></pre>
+<p>示例二：当前 Catalog 为 External Catalog <code>hudi_catalog</code>。</p>
+<pre><code>-- 切换到目标 External Catalog。
+set catalog hudi_catalog;
+
+-- 返回当前 Catalog 名称。
+select catalog();
++--------------+
+| CATALOG()    |
++--------------+
+| hudi_catalog |
++--------------+
+</code></pre>
+<h2>相关 SQL</h2>
+<p><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/Catalog/SET_CATALOG.md">SET CATALOG</a>：切换到指定 Catalog。</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/catalog.md">StarRocks 官方中文文档</a></p>
+</body></html>

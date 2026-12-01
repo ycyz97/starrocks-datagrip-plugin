@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>current_version</title></head><body>
+<h2>current_version</h2>
+<p>获取当前 StarRocks 的版本，当前为了兼容不同的客户端，提供两种语法。</p>
+<h2>语法</h2>
+<pre><code>current_version();
+
+@@version_comment;
+</code></pre>
+<h2>参数说明</h2>
+<p>无</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select current_version();
++-------------------+
+| current_version() |
++-------------------+
+| 2.1.2 0782ad7     |
++-------------------+
+1 row in set (0.00 sec)
+
+mysql&gt; select @@version_comment;
++-------------------------+
+| @@version_comment       |
++-------------------------+
+| StarRocks version 2.1.2 |
++-------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/current_version.md">StarRocks 官方中文文档</a></p>
+</body></html>

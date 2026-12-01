@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>str2date</title></head><body>
+<h2>str2date</h2>
+<p>按照 <code>format</code> 指定的格式将 <code>str</code> 转换为 DATE 类型的值。如果转换结果不对，返回 NULL。</p>
+<p>该函数与 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/str_to_date.md">str_to_date</a> 函数功能相同，只是返回值数据类型不同。</p>
+<h2>语法</h2>
+<pre><code>DATE str2date(VARCHAR str, VARCHAR format);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 要转换的时间字符串，支持的数据类型为 VARCHAR。</p>
+<p><code>format</code>: 指定的时间格式，支持的数据类型为 VARCHAR。支持的时间格式与 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/date_format.md">date_format</a> 函数一致。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DATE，精确到年-月-日。</p>
+<h2>示例</h2>
+<pre><code>select str2date(&#39;2010-11-30 23:59:59&#39;, &#39;%Y-%m-%d %H:%i:%s&#39;);
++------------------------------------------------------+
+| str2date(&#39;2010-11-30 23:59:59&#39;, &#39;%Y-%m-%d %H:%i:%s&#39;) |
++------------------------------------------------------+
+| 2010-11-30                                           |
++------------------------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/str2date.md">StarRocks 官方中文文档</a></p>
+</body></html>

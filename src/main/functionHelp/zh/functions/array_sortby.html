@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_sortby</title></head><body>
+<h2>array_sortby</h2>
+<p>对数组中的元素根据另外一个键值数组元素或者 Lambda 函数生成的键值数组元素进行升序排列。有关 Lambda 表达式的详细信息，参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/Lambda_expression.md">Lambda expression</a>。该函数从 2.5 版本开始支持。</p>
+<p>举例，有两个数组 a = [3,1,4]，b = [7,5,6]。将 <code>b</code> 作为排序键，对 <code>a</code> 里的元素进行排序。</p>
+<p>根据键值对关系，<code>b</code> 的元素 [7,5,6] 一一对应 <code>a</code> 的 元素[3,1,4]。</p>
+<p>转换前：</p>
+<table>
+<thead>
+<tr>
+<th>数组</th>
+<th>第一个元素</th>
+<th>第二个元素</th>
+<th>第三个元素</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>a</td>
+<td>3</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>b</td>
+<td>7</td>
+<td>5</td>
+<td>6</td>
+</tr>
+</tbody></table>
+<p>转换后，b 按照升序排列为 [5,6,7]，对应 a 的元素位置也进行相应调整，变为 [1,4,3]。</p>
+<table>
+<thead>
+<tr>
+<th>数组</th>
+<th>第一个元素</th>
+<th>第二个元素</th>
+<th>第三个元素</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>a</td>
+<td>1</td>
+<td>4</td>
+<td>3</td>
+</tr>
+<tr>
+<td>b</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+</tr>
+</tbody></table>
+<p>当参与排序的数组大于2个时候，该函数的作用是根据多个数组列（如 array1、array2、array3 等）的值对 array0 进行升序排列。排序规则如下：</p>
+<ol>
+<li>首先比较 array1 的对应元素；</li>
+<li>如果相同，则比较 array2 的对应元素；</li>
+<li>依此类推，直到最后一个数组列。</li>
+</ol>
+<p>注意：</p>
+<ul>
+<li>参与排序的数组元素必须是可排序类型或者 JSON 类型。</li>
+<li>所有参与排序的数组元素大小必须与原始数组保持一致（NULL 除外）。</li>
+</ul>
+<p>示例说明：</p>
+<p>给定以下四个数组：</p>
+<pre><code>array0 = [1, 2, 3, 4, 5]
+array1 = [6, 5, 5, 5, 4]
+array2 = [&quot;d&quot;, &quot;b&quot;, &quot;a&quot;, &quot;b&quot;, &quot;4&quot;]
+array3 = [&quot;2023-01-01&quot;, &quot;2023-01-04&quot;, &quot;2023-01-03&quot;, &quot;2023-01-05&quot;, &quot;2023-01-02&quot;]
+</code></pre>
+<p>排序步骤：</p>
+<ol>
+<li>比较 array1：</li>
+</ol>
+<ul>
+<li>array1 排序后的索引顺序是 [4, 2, 3, 1, 0]，因为 4 &lt; 5 &lt; 5 &lt; 5 &lt; 6。</li>
+</ul>
+<ol start="2">
+<li>对于 array1 中相同的元素 [5, 5, 5]，比较 array2：</li>
+</ol>
+<ul>
+<li>array2 中 [a, b, b] 排序后的顺序是 [2, 3, 4]，因为 a &lt; b = b。</li>
+</ul>
+<ol start="3">
+<li>对于 array1 和 array2 中相同的元素 [b, b]，比较 array3：</li>
+</ol>
+<ul>
+<li>array3 中 [2023-01-04, 2023-01-05] 排序后的顺序是 [2, 4]，因为 2023-01-04 &lt; 2023-01-05。</li>
+</ul>
+<p>最终对数值array0的排序结果</p>
+<pre><code>array0：[5, 3, 2, 4, 1]
+</code></pre>
+<h2>语法</h2>
+<pre><code>array_sortby(array0, array1)
+array_sortby(&lt;lambda function&gt;, array0 [, array1...])
+array_sortby(array0, array1, [array2, array3...])
+</code></pre>
+<ul>
+<li><p><code>array_sortby(array0, array1)</code></p>
+<p>根据 <code>array1</code> 的键值数组元素对 <code>array0</code> 进行升序排序。</p>
+</li>
+<li><p><code>array_sortby(&lt;lambda_function&gt;, array0 [, array1...])</code></p>
+<p>根据 <code>lambda_function</code> 生成的键值数组元素，对 <code>array0</code> 进行升序排序。</p>
+</li>
+<li><p><code>array_sortby(array0, array1, [array2, array3...])</code></p>
+<p>根据多个数组列（array1、array2、array3 等）的值对 array0 进行升序排序。排序规则是：首先比较 array1 的对应元素，如果相同则比较 array2 的对应元素，依此类推，直到最后一个数组列</p>
+</li>
+</ul>
+<h2>参数说明</h2>
+<ul>
+<li><code>array0</code>：需要排序的数组，支持的数据类型为 ARRAY，或者 <code>null</code>。数组中的元素必须为可排序的元素。</li>
+<li><code>array1</code>：用于排序的键值数组，支持的数据类型为 ARRAY，或者 <code>null</code>。</li>
+<li><code>lambda_function</code>：lambda 函数，用于生成排序键值数组。</li>
+<li><code>array1, [array2, array3...]</code>：用于排序的键值数组，支持的数据类型为 ARRAY，或者 <code>null</code>。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回的数据类型为 ARRAY。</p>
+<h2>注意事项</h2>
+<ul>
+<li>只支持升序排序。</li>
+<li>如果需要降序排列，可以对排序后的结果，调用 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/reverse.md">reverse()</a> 函数。</li>
+<li><code>null</code> 值会排在最前面。</li>
+<li>返回数组中的元素类型和输入数组中的元素类型一致，<code>null</code> 属性一致。</li>
+<li>如果用于排序的键值数组或表达式为 <code>null</code>，数据保持不变。</li>
+<li>排序涉及的所有数组的元素个数必须一致，否则返回报错。</li>
+</ul>
+<h2>示例</h2>
+<p>下面的示例使用如下数据表。</p>
+<pre><code>CREATE TABLE `test_array` (
+  `c1` int(11) NULL COMMENT &quot;&quot;,
+  `c2` ARRAY&lt;int(11)&gt; NULL COMMENT &quot;&quot;,
+  `c3` ARRAY&lt;int(11)&gt; NULL COMMENT &quot;&quot;
+) ENGINE=OLAP
+DUPLICATE KEY(`c1`)
+COMMENT &quot;OLAP&quot;
+DISTRIBUTED BY HASH(`c1`)
+PROPERTIES (
+&quot;replication_num&quot; = &quot;3&quot;,
+&quot;storage_format&quot; = &quot;DEFAULT&quot;,
+&quot;enable_persistent_index&quot; = &quot;true&quot;,
+&quot;compression&quot; = &quot;LZ4&quot;
+);
+
+insert into test_array values
+(1,[4,3,5],[82,1,4]),
+(2,null,[23]),
+(3,[4,2],[6,5]),
+(4,null,null),
+(5,[],[]),
+(6,NULL,[]),
+(7,[],null),
+(8,[null,null],[3,6]),
+(9,[432,21,23],[5,4,null]);
+
+select * from test_array order by c1;
++------+-------------+------------+
+| c1   | c2          | c3         |
++------+-------------+------------+
+|    1 | [4,3,5]     | [82,1,4]   |
+|    2 | NULL        | [23]       |
+|    3 | [4,2]       | [6,5]      |
+|    4 | NULL        | NULL       |
+|    5 | []          | []         |
+|    6 | NULL        | []         |
+|    7 | []          | NULL       |
+|    8 | [null,null] | [3,6]      |
+|    9 | [432,21,23] | [5,4,null] |
++------+-------------+------------+
+9 rows in set (0.00 sec)
+</code></pre>
+<p>示例一：将数组 <code>c3</code> 按照 <code>c2</code> 的值进行升序排序。</p>
+<pre><code>select c1, c3, c2, array_sort(c2), array_sortby(c3,c2)
+from test_array order by c1;
++------+------------+-------------+----------------+----------------------+
+| c1   | c3         | c2          | array_sort(c2) | array_sortby(c3, c2) |
++------+------------+-------------+----------------+----------------------+
+|    1 | [82,1,4]   | [4,3,5]     | [3,4,5]        | [1,82,4]             |
+|    2 | [23]       | NULL        | NULL           | [23]                 |
+|    3 | [6,5]      | [4,2]       | [2,4]          | [5,6]                |
+|    4 | NULL       | NULL        | NULL           | NULL                 |
+|    5 | []         | []          | []             | []                   |
+|    6 | []         | NULL        | NULL           | []                   |
+|    7 | NULL       | []          | []             | NULL                 |
+|    8 | [3,6]      | [null,null] | [null,null]    | [3,6]                |
+|    9 | [5,4,null] | [432,21,23] | [21,23,432]    | [4,null,5]           |
++------+------------+-------------+----------------+----------------------+
+</code></pre>
+<p>示例二：将数组 <code>c3</code> 按照 Lambda 表达式生成的键值数组进行升序排序。该函数与上个示例功能对等。</p>
+<pre><code>select
+    c1,
+    c3,
+    c2,
+    array_sort(c2) as sorted_c2_asc,
+    array_sortby((x,y) -&gt; y, c3, c2) as sorted_c3_by_c2
+from test_array order by c1;
++------+------------+-------------+---------------+-----------------+
+| c1   | c3         | c2          | sorted_c2_asc | sorted_c3_by_c2 |
++------+------------+-------------+---------------+-----------------+
+|    1 | [82,1,4]   | [4,3,5]     | [3,4,5]       | [1,82,4]        |
+|    2 | [23]       | NULL        | NULL          | [23]            |
+|    3 | [6,5]      | [4,2]       | [2,4]         | [5,6]           |
+|    4 | NULL       | NULL        | NULL          | NULL            |
+|    5 | []         | []          | []            | []              |
+|    6 | []         | NULL        | NULL          | []              |
+|    7 | NULL       | []          | []            | NULL            |
+|    8 | [3,6]      | [null,null] | [null,null]   | [3,6]           |
+|    9 | [5,4,null] | [432,21,23] | [21,23,432]   | [4,null,5]      |
++------+------------+-------------+---------------+-----------------+
+</code></pre>
+<p>示例三：将数组 <code>c3</code> 按照按照 c2+c3 的和的升序排序。</p>
+<pre><code>select
+    c3,
+    c2,
+    array_map((x,y)-&gt; x+y,c3,c2) as sum,
+    array_sort(array_map((x,y)-&gt; x+y,c3,c2)) as sorted_sum,
+    array_sortby((x,y) -&gt; x+y , c3,c2) as sorted_c3_by_sum
+from test_array where c1=1;
++----------+---------+----------+------------+------------------+
+| c3       | c2      | sum      | sorted_sum | sorted_c3_by_sum |
++----------+---------+----------+------------+------------------+
+| [82,1,4] | [4,3,5] | [86,4,9] | [4,9,86]   | [1,4,82]         |
++----------+---------+----------+------------+------------------+
+</code></pre>
+<pre><code>CREATE TABLE test_array_sortby_muliti (
+    id INT(11) not null,
+    array_col1 ARRAY&lt;INT&gt;,
+    array_col2 ARRAY&lt;DOUBLE&gt;,
+    array_col3 ARRAY&lt;VARCHAR(20)&gt;,
+    array_col4 ARRAY&lt;DATE&gt;
+) ENGINE=OLAP
+DUPLICATE KEY(id)
+COMMENT &quot;OLAP&quot;
+DISTRIBUTED BY HASH(id)
+PROPERTIES (
+    &quot;replication_num&quot; = &quot;1&quot;,
+    &quot;storage_format&quot; = &quot;DEFAULT&quot;,
+    &quot;enable_persistent_index&quot; = &quot;true&quot;,
+    &quot;compression&quot; = &quot;LZ4&quot;
+);
+
+INSERT INTO test_array_sortby_multi VALUES
+(1, [4, 3, 5], [1.1, 2.2, 2.2], [&#39;a&#39;, &#39;b&#39;, &#39;c&#39;], [&#39;2023-01-01&#39;, &#39;2023-01-02&#39;, &#39;2023-01-03&#39;]),
+(2, [6, 7, 8], [6.6, 5.5, 6.6], [&#39;d&#39;, &#39;e&#39;, &#39;d&#39;], [&#39;2023-01-04&#39;, &#39;2023-01-05&#39;, &#39;2023-01-06&#39;]),
+(3, NULL, [7.7, 8.8, 8.8], [&#39;g&#39;, &#39;h&#39;, &#39;h&#39;], [&#39;2023-01-07&#39;, &#39;2023-01-08&#39;, &#39;2023-01-09&#39;]),
+(4, [9, 10, 11], NULL, [&#39;k&#39;, &#39;k&#39;, &#39;j&#39;], [&#39;2023-01-10&#39;, &#39;2023-01-12&#39;, &#39;2023-01-11&#39;]),
+(5, [12, 13, 14], [10.10, 11.11, 11.11], NULL, [&#39;2023-01-13&#39;, &#39;2023-01-14&#39;, &#39;2023-01-15&#39;]),
+(6, [15, 16, 17], [14.14, 13.13, 14.14], [&#39;m&#39;, &#39;o&#39;, &#39;o&#39;], NULL),
+(7, [18, 19, 20], [16.16, 16.16, 18.18], [&#39;p&#39;, &#39;p&#39;, &#39;r&#39;], [&#39;2023-01-16&#39;, NULL, &#39;2023-01-18&#39;]),
+(8, [21, 22, 23], [19.19, 20.20, 19.19], [&#39;a&#39;, &#39;t&#39;, &#39;a&#39;], [&#39;2023-01-19&#39;, &#39;2023-01-20&#39;, &#39;2023-01-21&#39;]),
+(9, [24, 25, 26], NULL, [&#39;y&#39;, &#39;y&#39;, &#39;z&#39;], [&#39;2023-01-25&#39;, &#39;2023-01-24&#39;, &#39;2023-01-26&#39;]),
+(10, [24, 25, 26], NULL, [&#39;y&#39;, &#39;y&#39;, &#39;z&#39;], [&#39;2023-01-25&#39;, NULL, &#39;2023-01-26&#39;]);
+
+
+select * from test_array_sortby_multi order by id asc;
++------+------------+---------------------+---------------+------------------------------------------+
+| id   | array_col1 | array_col2          | array_col3    | array_col4                               |
++------+------------+---------------------+---------------+------------------------------------------+
+|    1 | [4,3,5]    | [1.1,2.2,2.2]       | [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;] | [&quot;2023-01-01&quot;,&quot;2023-01-02&quot;,&quot;2023-01-03&quot;] |
+|    2 | [6,7,8]    | [6.6,5.5,6.6]       | [&quot;d&quot;,&quot;e&quot;,&quot;d&quot;] | [&quot;2023-01-04&quot;,&quot;2023-01-05&quot;,&quot;2023-01-06&quot;] |
+|    3 | NULL       | [7.7,8.8,8.8]       | [&quot;g&quot;,&quot;h&quot;,&quot;h&quot;] | [&quot;2023-01-07&quot;,&quot;2023-01-08&quot;,&quot;2023-01-09&quot;] |
+|    4 | [9,10,11]  | NULL                | [&quot;k&quot;,&quot;k&quot;,&quot;j&quot;] | [&quot;2023-01-10&quot;,&quot;2023-01-12&quot;,&quot;2023-01-11&quot;] |
+|    5 | [12,13,14] | [10.1,11.11,11.11]  | NULL          | [&quot;2023-01-13&quot;,&quot;2023-01-14&quot;,&quot;2023-01-15&quot;] |
+|    6 | [15,16,17] | [14.14,13.13,14.14] | [&quot;m&quot;,&quot;o&quot;,&quot;o&quot;] | NULL                                     |
+|    7 | [18,19,20] | [16.16,16.16,18.18] | [&quot;p&quot;,&quot;p&quot;,&quot;r&quot;] | [&quot;2023-01-16&quot;,null,&quot;2023-01-18&quot;]         |
+|    8 | [21,22,23] | [19.19,20.2,19.19]  | [&quot;a&quot;,&quot;t&quot;,&quot;a&quot;] | [&quot;2023-01-19&quot;,&quot;2023-01-20&quot;,&quot;2023-01-21&quot;] |
+|    9 | [24,25,26] | NULL                | [&quot;y&quot;,&quot;y&quot;,&quot;z&quot;] | [&quot;2023-01-25&quot;,&quot;2023-01-24&quot;,&quot;2023-01-26&quot;] |
+|   10 | [24,25,26] | NULL                | [&quot;y&quot;,&quot;y&quot;,&quot;z&quot;] | [&quot;2023-01-25&quot;,null,&quot;2023-01-26&quot;]         |
++------+------------+---------------------+---------------+------------------------------------------+
+</code></pre>
+<p>示例一：将数组 <code>array_col1</code> 按照 <code>array_col2</code> , <code>array_col3</code>的值进行升序排序。</p>
+<pre><code>select id, array_col1, array_col2, array_col3, array_sortby(array_col1, array_col2, array_col3) from test_array_sortby_multi order by id asc;
++------+------------+---------------------+---------------+--------------------------------------------------------+
+| id   | array_col1 | array_col2          | array_col3    | array_sortby(array_col1, array_col2, array_col3)       |
++------+------------+---------------------+---------------+--------------------------------------------------------+
+|    1 | [4,3,5]    | [1.1,2.2,2.2]       | [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;] | [4,3,5]                                                |
+|    2 | [6,7,8]    | [6.6,5.5,6.6]       | [&quot;d&quot;,&quot;e&quot;,&quot;d&quot;] | [7,6,8]                                                |
+|    3 | NULL       | [7.7,8.8,8.8]       | [&quot;g&quot;,&quot;h&quot;,&quot;h&quot;] | NULL                                                   |
+|    4 | [9,10,11]  | NULL                | [&quot;k&quot;,&quot;k&quot;,&quot;j&quot;] | [11,9,10]                                              |
+|    5 | [12,13,14] | [10.1,11.11,11.11]  | NULL          | [12,13,14]                                             |
+|    6 | [15,16,17] | [14.14,13.13,14.14] | [&quot;m&quot;,&quot;o&quot;,&quot;o&quot;] | [16,15,17]                                             |
+|    7 | [18,19,20] | [16.16,16.16,18.18] | [&quot;p&quot;,&quot;p&quot;,&quot;r&quot;] | [18,19,20]                                             |
+|    8 | [21,22,23] | [19.19,20.2,19.19]  | [&quot;a&quot;,&quot;t&quot;,&quot;a&quot;] | [21,23,22]                                             |
+|    9 | [24,25,26] | NULL                | [&quot;y&quot;,&quot;y&quot;,&quot;z&quot;] | [24,25,26]                                             |
+|   10 | [24,25,26] | NULL                | [&quot;y&quot;,&quot;y&quot;,&quot;z&quot;] | [24,25,26]                                             |
++------+------------+---------------------+---------------+--------------------------------------------------------+
+</code></pre>
+<p>示例二：将数组 <code>array_col1</code> 按照 <code>array_col2</code> , <code>array_col3</code>, <code>array_col4</code>的值进行升序排序。</p>
+<pre><code>select id, array_col1, array_col2, array_col3, array_col4, array_sortby(array_col1, array_col2, array_col3, array_col4) from test_array_sortby_multi order by id asc;
++------+------------+---------------------+---------------+------------------------------------------+--------------------------------------------------------------------+
+| id   | array_col1 | array_col2          | array_col3    | array_col4                               | array_sortby(array_col1, array_col2, array_col3, array_col4)       |
++------+------------+---------------------+---------------+------------------------------------------+--------------------------------------------------------------------+
+|    1 | [4,3,5]    | [1.1,2.2,2.2]       | [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;] | [&quot;2023-01-01&quot;,&quot;2023-01-02&quot;,&quot;2023-01-03&quot;] | [4,3,5]                                                            |
+|    2 | [6,7,8]    | [6.6,5.5,6.6]       | [&quot;d&quot;,&quot;e&quot;,&quot;d&quot;] | [&quot;2023-01-04&quot;,&quot;2023-01-05&quot;,&quot;2023-01-06&quot;] | [7,6,8]                                                            |
+|    3 | NULL       | [7.7,8.8,8.8]       | [&quot;g&quot;,&quot;h&quot;,&quot;h&quot;] | [&quot;2023-01-07&quot;,&quot;2023-01-08&quot;,&quot;2023-01-09&quot;] | NULL                                                               |
+|    4 | [9,10,11]  | NULL                | [&quot;k&quot;,&quot;k&quot;,&quot;j&quot;] | [&quot;2023-01-10&quot;,&quot;2023-01-12&quot;,&quot;2023-01-11&quot;] | [11,9,10]                                                          |
+|    5 | [12,13,14] | [10.1,11.11,11.11]  | NULL          | [&quot;2023-01-13&quot;,&quot;2023-01-14&quot;,&quot;2023-01-15&quot;] | [12,13,14]                                                         |
+|    6 | [15,16,17] | [14.14,13.13,14.14] | [&quot;m&quot;,&quot;o&quot;,&quot;o&quot;] | NULL                                     | [16,15,17]                                                         |
+|    7 | [18,19,20] | [16.16,16.16,18.18] | [&quot;p&quot;,&quot;p&quot;,&quot;r&quot;] | [&quot;2023-01-16&quot;,null,&quot;2023-01-18&quot;]         | [19,18,20]                                                         |
+|    8 | [21,22,23] | [19.19,20.2,19.19]  | [&quot;a&quot;,&quot;t&quot;,&quot;a&quot;] | [&quot;2023-01-19&quot;,&quot;2023-01-20&quot;,&quot;2023-01-21&quot;] | [21,23,22]                                                         |
+|    9 | [24,25,26] | NULL                | [&quot;y&quot;,&quot;y&quot;,&quot;z&quot;] | [&quot;2023-01-25&quot;,&quot;2023-01-24&quot;,&quot;2023-01-26&quot;] | [25,24,26]                                                         |
+|   10 | [24,25,26] | NULL                | [&quot;y&quot;,&quot;y&quot;,&quot;z&quot;] | [&quot;2023-01-25&quot;,null,&quot;2023-01-26&quot;]         | [25,24,26]                                                         |
++------+------------+---------------------+---------------+------------------------------------------+--------------------------------------------------------------------+
+</code></pre>
+<h2>相关文档</h2>
+<p><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_sort.md">array_sort</a></p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_sortby.md">StarRocks 官方中文文档</a></p>
+</body></html>

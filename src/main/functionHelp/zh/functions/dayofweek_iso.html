@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>dayofweek_iso</title></head><body>
+<h2>dayofweek_iso</h2>
+<p>根据 ISO 标准，计算某一个日期对应的是一周内的星期几，并返回一个整数值，范围在 <code>1</code> 到 <code>7</code> 之间。其中，<code>1</code> 代表星期一，<code>7</code> 代表星期日。</p>
+<h2>语法</h2>
+<pre><code>INT DAY_OF_WEEK_ISO(DATETIME date)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>date</code>：待计算转换的日期，取值必须是 DATE 或 DATETIME 数据类型。</p>
+<h2>示例</h2>
+<p>根据 ISO 标准，计算并返回日期 <code>2023-01-01</code> 对应的是一周内的星期几：</p>
+<pre><code>MySQL &gt; select dayofweek_iso(&#39;2023-01-01&#39;);
++-----------------------------+
+| dayofweek_iso(&#39;2023-01-01&#39;) |
++-----------------------------+
+|                           7 |
++-----------------------------+
+</code></pre>
+<h2>关键字</h2>
+<p>DAY_OF_WEEK_ISO</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/day_of_week_iso.md">StarRocks 官方中文文档</a></p>
+</body></html>

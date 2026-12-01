@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>dayofyear</title></head><body>
+<h2>dayofyear</h2>
+<p>计算指定日期为对应年中的哪一天。</p>
+<p>参数为 DATE 或 DATETIME 类型。</p>
+<h2>语法</h2>
+<pre><code>INT DAYOFYEAR(DATETIME date)
+</code></pre>
+<h2>示例</h2>
+<pre><code>select dayofyear(&#39;2007-02-03 00:00:00&#39;);
++----------------------------------+
+| dayofyear(&#39;2007-02-03 00:00:00&#39;) |
++----------------------------------+
+|                               34 |
++----------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/dayofyear.md">StarRocks 官方中文文档</a></p>
+</body></html>

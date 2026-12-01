@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>column_compressed_size</title></head><body>
+<h2>column_compressed_size</h2>
+<p>这些函数返回表列的大小信息，用于存储分析和优化。两个函数都与 <code>[_META_]</code> 提示一起使用来检查 Segment 文件元数据。</p>
+<h2>column_size</h2>
+<p>返回列的未压缩大小（以字节为单位）。</p>
+<h3>语法</h3>
+<pre><code>-- 请勿省略 Hint 中的括号[]。
+SELECT column_size(column_name) FROM table_name [_META_];
+</code></pre>
+<h3>参数</h3>
+<ul>
+<li><code>column_name</code>: 要获取未压缩大小的列名。</li>
+</ul>
+<h3>返回值</h3>
+<p>返回 BIGINT 值，代表列的未压缩大小（以字节为单位）。</p>
+<h2>column_compressed_size</h2>
+<p>返回列的压缩大小（以字节为单位）。</p>
+<h3>语法</h3>
+<pre><code>-- 请勿省略 Hint 中的括号[]。
+SELECT column_compressed_size(column_name) FROM table_name [_META_];
+</code></pre>
+<h3>参数</h3>
+<ul>
+<li><code>column_name</code>: 要获取压缩大小的列名。</li>
+</ul>
+<h3>返回值</h3>
+<p>返回 BIGINT 值，代表列的压缩大小（以字节为单位）。</p>
+<h2>使用说明</h2>
+<ul>
+<li>两个函数都必须与 <code>[_META_]</code> 提示一起使用才能访问元数据信息。</li>
+<li>这些函数使用 META_SCAN 操作符扫描底层段文件的元数据。</li>
+<li>对于复杂数据类型（JSON、ARRAY、MAP、STRUCT），这些函数递归计算所有子列的大小。</li>
+<li><code>column_size</code> 返回未压缩的列大小。</li>
+<li><code>column_compressed_size</code> 返回压缩的磁盘大小。</li>
+</ul>
+<h2>示例</h2>
+<pre><code>-- 获取列的未压缩和压缩大小
+SELECT
+    column_size(name) as name_decompressed_size,
+    column_compressed_size(name) as name_compressed_size,
+    column_size(description) as desc_decompressed_size,
+    column_compressed_size(description) as desc_compressed_size
+FROM products [_META_];
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/column_size_functions.md">StarRocks 官方中文文档</a></p>
+</body></html>

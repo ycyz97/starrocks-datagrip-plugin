@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>blake3</title></head><body>
+<h2>blake3</h2>
+<p>使用 BLAKE3 摘要算法将字符串哈希为一个 256 位的十六进制字符串。</p>
+<p>BLAKE3 是一种现代加密哈希函数，其速度显著快于 MD5、SHA-1、SHA-2 和 SHA-3，同时提供强大的安全保证。它生成一个 256 位（32 字节）的摘要。</p>
+<h2>语法</h2>
+<pre><code>BLAKE3(str);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 待哈希的字符串，支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。如果输入为 NULL，返回结果为 NULL。空字符串输入返回长度为零的消息的 BLAKE3 摘要 (<code>af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262</code>)。</p>
+<p>该函数只接受一个字符串。如果输入多个字符串，则会报错。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select blake3(&#39;l&#39;);
++------------------------------------------------------------------+
+| blake3(&#39;l&#39;)                                                      |
++------------------------------------------------------------------+
+| b9f63c83975dadee9b4dc3faeeb669ddef34bbe12e3a0626183166982681d81c |
++------------------------------------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/crytographic-functions/blake3.md">StarRocks 官方中文文档</a></p>
+</body></html>

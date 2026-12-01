@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_contains</title></head><body>
+<h2>array_contains</h2>
+<p>检查数组中是否包含某个元素，是的话返回 1，否则返回 0。</p>
+<h2>语法</h2>
+<pre><code>array_contains(any_array, any_element)
+</code></pre>
+<h2>示例</h2>
+<pre><code>mysql&gt; select array_contains([&quot;apple&quot;,&quot;orange&quot;,&quot;pear&quot;], &quot;orange&quot;);
++-----------------------------------------------------+
+| array_contains([&#39;apple&#39;,&#39;orange&#39;,&#39;pear&#39;], &#39;orange&#39;) |
++-----------------------------------------------------+
+|                                                   1 |
++-----------------------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<p>也可以检查数组中是否包含 NULL。</p>
+<pre><code>mysql&gt; select array_contains([1, NULL], NULL);
++--------------------------------+
+| array_contains([1,NULL], NULL) |
++--------------------------------+
+|                              1 |
++--------------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+<p>可以检查多维数组中是否包含某个子数组，此时要求子数组元素完全匹配，包括元素排列顺序</p>
+<pre><code>mysql&gt; select array_contains([[1,2,3], [4,5,6]], [4,5,6]);
++--------------------------------------------+
+| array_contains([[1,2,3],[4,5,6]], [4,5,6]) |
++--------------------------------------------+
+|                                          1 |
++--------------------------------------------+
+1 row in set (0.00 sec)
+
+mysql&gt; select array_contains([[1,2,3], [4,5,6]], [4,6,5]);
++--------------------------------------------+
+| array_contains([[1,2,3],[4,5,6]], [4,6,5]) |
++--------------------------------------------+
+|                                          0 |
++--------------------------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_contains.md">StarRocks 官方中文文档</a></p>
+</body></html>

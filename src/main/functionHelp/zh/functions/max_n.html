@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>max_n</title></head><body>
+<h2>max_n</h2>
+<p>返回表达式中最大的 n 个值，以数组形式返回。自 v4.0 起支持。</p>
+<h2>语法</h2>
+<pre><code>MAX_N(expr, n)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>expr</code>：可排序类型的表达式，支持 STRING、BOOLEAN、DATE、DATETIME 和数值类型。</li>
+<li><code>n</code>：大于 0 的 INTEGER 字面量，最大为 10000。</li>
+</ul>
+<h2>返回值</h2>
+<p>数组元素类型与输入表达式类型相同。忽略 NULL；所有值均为 NULL 时返回空数组。可用值少于 n 个时返回全部值。</p>
+<h2>示例</h2>
+<pre><code>SELECT MAX_N(score, 3) FROM scores;
+SELECT subject, MAX_N(score, 2) FROM scores GROUP BY subject;
+SELECT MAX_N(name, 3) FROM products;
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/aggregate-functions/min_n_max_n.md">StarRocks 官方文档（中文整理）</a></p>
+</body></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>weekofyear</title></head><body>
+<h2>weekofyear</h2>
+<p>计算指定时间为一年中的第几周。</p>
+<h2>语法</h2>
+<pre><code>INT WEEKOFYEAR(DATETIME date)
+</code></pre>
+<h2>参数说明</h2>
+<p>参数为 DATE 或者 DATETIME 类型。</p>
+<h2>返回值说明</h2>
+<p> 返回 INT 类型的值。</p>
+<h2>示例</h2>
+<pre><code>select weekofyear(&#39;2008-02-20 00:00:00&#39;);
++-----------------------------------+
+| weekofyear(&#39;2008-02-20 00:00:00&#39;) |
++-----------------------------------+
+|                                 8 |
++-----------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/weekofyear.md">StarRocks 官方中文文档</a></p>
+</body></html>

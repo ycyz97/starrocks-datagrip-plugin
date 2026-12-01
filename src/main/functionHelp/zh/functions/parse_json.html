@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>parse_json</title></head><body>
+<h2>parse_json</h2>
+<p>将字符串转换为 JSON 值。</p>
+<p>所有的 JSON 函数和运算符都列在导航栏和<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">概述页面</a></p>
+<p>通过<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/generated_columns.md">生成列</a>加速查询</p>
+<h2>语法</h2>
+<pre><code>parse_json(string_expr)
+</code></pre>
+<h2>参数</h2>
+<p><code>string_expr</code>：表示字符串的表达式。仅支持 STRING、VARCHAR 和 CHAR 数据类型。</p>
+<h2>返回值</h2>
+<p>返回一个 JSON 值。</p>
+<blockquote>
+<p>注意：如果字符串无法解析为标准 JSON 值，PARSE_JSON 函数将返回 <code>NULL</code>（参见示例 5）。有关 JSON 规范的信息，请参见 <a href="https://tools.ietf.org/html/rfc7159?spm=a2c63.p38356.0.0.14d26b9fcp7fcf#page-4">RFC 7159</a>。</p>
+</blockquote>
+<h2>示例</h2>
+<p>示例 1：将 STRING 值 <code>1</code> 转换为 JSON 值 <code>1</code>。</p>
+<pre><code>mysql&gt; SELECT parse_json(&#39;1&#39;);
++-----------------+
+| parse_json(&#39;1&#39;) |
++-----------------+
+| &quot;1&quot;             |
++-----------------+
+</code></pre>
+<p>示例 2：将 STRING 数据类型的数组转换为 JSON 数组。</p>
+<pre><code>mysql&gt; SELECT parse_json(&#39;[1,2,3]&#39;);
++-----------------------+
+| parse_json(&#39;[1,2,3]&#39;) |
++-----------------------+
+| [1, 2, 3]             |
++-----------------------+
+</code></pre>
+<p>示例 3：将 STRING 数据类型的对象转换为 JSON 对象。</p>
+<pre><code>mysql&gt; SELECT parse_json(&#39;{&quot;star&quot;: &quot;rocks&quot;}&#39;);
++---------------------------------+
+| parse_json(&#39;{&quot;star&quot;: &quot;rocks&quot;}&#39;) |
++---------------------------------+
+| {&quot;star&quot;: &quot;rocks&quot;}               |
++---------------------------------+
+</code></pre>
+<p>示例 4：构造一个 JSON 值 <code>NULL</code>。</p>
+<pre><code>mysql&gt; SELECT parse_json(&#39;null&#39;);
++--------------------+
+| parse_json(&#39;null&#39;) |
++--------------------+
+| &quot;null&quot;             |
++--------------------+
+</code></pre>
+<p>示例 5：如果字符串无法解析为标准 JSON 值，PARSE_JSON 函数将返回 <code>NULL</code>。在此示例中，<code>star</code> 未用双引号（&quot;）括起来。因此，PARSE_JSON 函数返回 <code>NULL</code>。</p>
+<pre><code>mysql&gt; SELECT parse_json(&#39;{star: &quot;rocks&quot;}&#39;);
++-------------------------------+
+| parse_json(&#39;{star: &quot;rocks&quot;}&#39;) |
++-------------------------------+
+| NULL                          |
++-------------------------------+
+</code></pre>
+<p>示例 6：如果 JSON 键包含 &#39;.&#39;，例如 &#39;a.1&#39;，则必须用 &#39;\&#39; 转义，或者需要将整个键值连同双引号一起用单引号括起来。</p>
+<pre><code>mysql&gt; select parse_json(&#39;{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}&#39;)-&gt;&quot;a\\.1&quot;;
++--------------------------------------------+
+| parse_json(&#39;{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}&#39;)-&gt;&#39;a\\.1&#39; |
++--------------------------------------------+
+| &quot;1&quot;                                        |
++--------------------------------------------+
+mysql&gt; select parse_json(&#39;{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}&#39;)-&gt;&#39;&quot;a.1&quot;&#39;;
++--------------------------------------------+
+| parse_json(&#39;{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}&#39;)-&gt;&#39;&quot;a.1&quot;&#39; |
++--------------------------------------------+
+| &quot;1&quot;                                        |
++--------------------------------------------+
+</code></pre>
+<h2>关键词</h2>
+<p>parse_json, parse json</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-constructor-functions/parse_json.md">StarRocks 官方中文文档</a></p>
+</body></html>

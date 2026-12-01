@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>append_trailing_char_if_absent</title></head><body>
+<h2>append_trailing_char_if_absent</h2>
+<p>如果 str 字符串非空并且末尾不包含 trailing_char 字符，则将 trailing_char 字符附加到末尾。</p>
+<h2>语法</h2>
+<pre><code>append_trailing_char_if_absent(str, trailing_char)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 给定字符串，支持的数据类型为 VARCHAR。</p>
+<p><code>trailing_char</code>: 给定字符，支持的数据类型为 VARCHAR，trailing_char 只能包含一个字符，若包含多个字符，将返回 NULL。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>MySQL [test]&gt; select append_trailing_char_if_absent(&#39;a&#39;,&#39;c&#39;);
++------------------------------------------+
+|append_trailing_char_if_absent(&#39;a&#39;, &#39;c&#39;)  |
++------------------------------------------+
+| ac                                       |
++------------------------------------------+
+1 row in set (0.02 sec)
+
+MySQL [test]&gt; select append_trailing_char_if_absent(&#39;ac&#39;,&#39;c&#39;);
++-------------------------------------------+
+|append_trailing_char_if_absent(&#39;ac&#39;, &#39;c&#39;)  |
++-------------------------------------------+
+| ac                                        |
++-------------------------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/append_trailing_char_if_absent.md">StarRocks 官方中文文档</a></p>
+</body></html>

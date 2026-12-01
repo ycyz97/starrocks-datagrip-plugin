@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>equiwidth_bucket</title></head><body>
+<h2>equiwidth_bucket</h2>
+<p>计算等宽直方图的桶。</p>
+<h2>语法</h2>
+<pre><code>equiwidth_bucket(value, min, max, buckets)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>value</code>: 行值，必须在 <code>[min, max]</code> 之间</li>
+<li><code>min</code>: 直方图的最小值</li>
+<li><code>max</code>: 直方图的最大值</li>
+<li><code>buckets</code>: 直方图的桶数</li>
+</ul>
+<h2>示例</h2>
+<pre><code>select r, equiwidth_bucket(r, 0, 10, 20) as x from table(generate_series(0, 10)) as s(r);
+</code></pre>
+<pre><code>0	0
+1	1
+2	2
+3	3
+4	4
+5	5
+6	6
+7	7
+8	8
+9	9
+10	10
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/equiwidth_bucket.md">StarRocks 官方中文文档</a></p>
+</body></html>

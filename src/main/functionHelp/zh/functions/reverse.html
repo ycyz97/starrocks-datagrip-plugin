@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>reverse</title></head><body>
+<h2>reverse</h2>
+<p>将字符串或数组反转，返回的字符串或数组的顺序和源字符串或数组的顺序相反。</p>
+<h2>语法</h2>
+<pre><code>reverse(param)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>param</code>：需要反转的字符串或数组，目前只支持一维数组且数组元素的数据类型不允许为 <code>DECIMAL</code>。<code>param</code> 支持的数据类型为 VARCHAR、CHAR、ARRAY。</p>
+<p>数组中的元素支持以下类型：BOOLEAN、TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、VARCHAR、DECIMALV2、DATETIME、DATE、JSON。<strong>从 2.5 版本开始，该函数支持 JSON 类型的数组元素。</strong></p>
+<h2>返回值说明</h2>
+<p>返回的数据类型与 <code>param</code> 一致。</p>
+<h2>示例</h2>
+<p>反转字符串。</p>
+<pre><code>MySQL &gt; SELECT REVERSE(&#39;hello&#39;);
++------------------+
+| REVERSE(&#39;hello&#39;) |
++------------------+
+| olleh            |
++------------------+
+</code></pre>
+<p>反转数组。</p>
+<pre><code>MYSQL&gt; SELECT REVERSE([4,1,5,8]);
++--------------------+
+| REVERSE([4,1,5,8]) |
++--------------------+
+| [8,5,1,4]          |
++--------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/reverse.md">StarRocks 官方中文文档</a></p>
+</body></html>

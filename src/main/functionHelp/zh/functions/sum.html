@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>sum</title></head><body>
+<h2>sum</h2>
+<p>返回指定列所有值的总和。该函数会忽略 NULL 值，可以与 DISTINCT 运算符搭配使用。</p>
+<h2>语法</h2>
+<pre><code>SUM(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 用于指定参与求和运算的列。列值可以为 TINYINT，SMALLINT，INT，FLOAT，DOUBLE，或DECIMAL 类型。</p>
+<h2>返回值说明</h2>
+<p>列值和返回值类型的映射关系如下：</p>
+<ul>
+<li>TINYINT -&gt; BIGINT</li>
+<li>SMALLINT -&gt; BIGINT</li>
+<li>INT -&gt; BIGINT</li>
+<li>FLOAT -&gt; DOUBLE</li>
+<li>DOUBLE -&gt; DOUBLE</li>
+<li>DECIMAL -&gt; DECIMAL</li>
+</ul>
+<p>如果没有找到匹配的列，则返回报错。
+如果某行的值为NULL，该行不参与计算。
+如果列值为 STRING 类型的数字，会隐式转换为 DOUBLE 类型后再进行运算。</p>
+<h2>示例</h2>
+<ol>
+<li><p>创建表<code>employees</code>。</p>
+<pre><code>CREATE TABLE IF NOT EXISTS employees (
+    region_num    TINYINT        COMMENT &quot;range [-128, 127]&quot;,
+    id            BIGINT         COMMENT &quot;range [-2^63 + 1 ~ 2^63 - 1]&quot;,
+    hobby         STRING         NOT NULL COMMENT &quot;upper limit value 65533 bytes&quot;,
+    income        DOUBLE         COMMENT &quot;8 bytes&quot;,
+    sales       DECIMAL(12,4)  COMMENT &quot;&quot;
+    )
+    DISTRIBUTED BY HASH(region_num);
+</code></pre>
+</li>
+<li><p>向表中插入数据。</p>
+<pre><code>INSERT INTO employees VALUES
+(3,432175,&#39;3&#39;,25600,1250.23),
+(4,567832,&#39;3&#39;,37932,2564.33),
+(3,777326,&#39;2&#39;,null,1932.99),
+(5,342611,&#39;6&#39;,43727,45235.1),
+(2,403882,&#39;4&#39;,36789,52872.4);
+</code></pre>
+</li>
+<li><p>查询表数据。</p>
+<pre><code>MySQL &gt; select * from employees;
++------------+--------+-------+--------+------------+
+| region_num | id     | hobby | income | sales      |
++------------+--------+-------+--------+------------+
+|          5 | 342611 | 6     |  43727 | 45235.1000 |
+|          2 | 403882 | 4     |  36789 | 52872.4000 |
+|          4 | 567832 | 3     |  37932 |  2564.3300 |
+|          3 | 432175 | 3     |  25600 |  1250.2300 |
+|          3 | 777326 | 2     |   NULL |  1932.9900 |
++------------+--------+-------+--------+------------+
+5 rows in set (0.01 sec)
+</code></pre>
+</li>
+<li><p>使用<code>sum</code>函数进行求和运算。</p>
+<p> 示例1：计算各地区的销售额总和，即以<code>region_num</code>进行分组对<code>sales</code>求和。</p>
+<pre><code>MySQL &gt; SELECT region_num, sum(sales) from employees
+group by region_num;
+
++------------+------------+
+| region_num | sum(sales) |
++------------+------------+
+|          2 | 52872.4000 |
+|          5 | 45235.1000 |
+|          4 |  2564.3300 |
+|          3 |  3183.2200 |
++------------+------------+
+4 rows in set (0.01 sec)
+</code></pre>
+<p> 示例2：计算各地区员工的收入总合，即以<code>region_num</code>进行分组对<code>income</code>进行求和。因为 <code>sum</code> 函数忽略 NULL 值，因此<code>id</code>为<code>777326</code>的员工收入没有参与计算。</p>
+<pre><code>MySQL &gt; select region_num, sum(income) from employees
+group by region_num;
+
++------------+-------------+
+| region_num | sum(income) |
++------------+-------------+
+|          2 |       36789 |
+|          5 |       43727 |
+|          4 |       37932 |
+|          3 |       25600 |
++------------+-------------+
+4 rows in set (0.01 sec)
+</code></pre>
+<p> 示例3：计算员工爱好数总和。其中<code>hobby</code>列为STRING类型的数字，在计算时会进行隐式转换为DOUBLE类型。</p>
+<pre><code>MySQL &gt; select sum(DISTINCT hobby) from employees;
+
++---------------------+
+| sum(DISTINCT hobby) |
++---------------------+
+|                  15 |
++---------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<p> 示例4：结合 WHERE 条件子句，计算月收入大于30000的员工收入总和。</p>
+<pre><code>MySQL &gt; select sum(income) from employees
+WHERE income &gt; 30000;
+
++-------------+
+| sum(income) |
++-------------+
+|      118448 |
++-------------+
+1 row in set (0.00 sec)
+</code></pre>
+</li>
+</ol>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/sum.md">StarRocks 官方中文文档</a></p>
+</body></html>

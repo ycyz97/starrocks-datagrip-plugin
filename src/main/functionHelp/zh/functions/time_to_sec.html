@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>time_to_sec</title></head><body>
+<h2>time_to_sec</h2>
+<p>将 <code>time</code> 时间值转换为秒数，转换公式为:</p>
+<p><code>${小时}\times{3600} + {分钟}\times{60} + 秒$</code></p>
+<h2>语法</h2>
+<pre><code>BIGINT time_to_sec(TIME time)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>time</code>：支持的数据类型为 TIME。</p>
+<h2>返回值说明</h2>
+<p>返回 BIGINT 类型的值。如果输入值格式非法，返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>select time_to_sec(&#39;12:13:14&#39;);
++-----------------------------+
+| time_to_sec(&#39;12:13:14&#39;)     |
++-----------------------------+
+|                        43994|
++-----------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/time_to_sec.md">StarRocks 官方中文文档</a></p>
+</body></html>

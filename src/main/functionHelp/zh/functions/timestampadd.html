@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>timestampadd</title></head><body>
+<h2>timestampadd</h2>
+<p>将整数表达式间隔添加到日期或日期时间表达式 <code>datetime_expr</code> 中。</p>
+<p><code>interval</code> 的单位由 <code>unit</code> 参数给出，应该是下列值之一:</p>
+<p>MILLISECOND（3.2 及以后），SECOND，MINUTE，HOUR，DAY，WEEK，MONTH，YEAR。</p>
+<h2>语法</h2>
+<pre><code>DATETIME TIMESTAMPADD(unit, interval, DATETIME datetime_expr)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>datetime_expr</code>: 日期或时间日期表达式。</li>
+<li><code>interval</code>：要添加的时间间隔的数量，INT 类型。</li>
+<li><code>unit</code>：时间间隔的单位。支持的单位包括 MILLISECOND (3.2 及以后)，SECOND，MINUTE，HOUR，DAY，WEEK，MONTH，YEAR。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回值的类型与 <code>datetime_expr</code> 相同。</p>
+<h2>示例</h2>
+<pre><code>
+MySQL &gt; SELECT TIMESTAMPADD(MINUTE,1,&#39;2019-01-02&#39;);
++------------------------------------------------+
+| timestampadd(MINUTE, 1, &#39;2019-01-02 00:00:00&#39;) |
++------------------------------------------------+
+| 2019-01-02 00:01:00                            |
++------------------------------------------------+
+
+MySQL &gt; SELECT TIMESTAMPADD(WEEK,1,&#39;2019-01-02&#39;);
++----------------------------------------------+
+| timestampadd(WEEK, 1, &#39;2019-01-02 00:00:00&#39;) |
++----------------------------------------------+
+| 2019-01-09 00:00:00                          |
++----------------------------------------------+
+
+MySQL &gt; SELECT TIMESTAMPADD(MILLISECOND,1,&#39;2019-01-02&#39;);
++--------------------------------------------+
+| timestampadd(MILLISECOND, 1, &#39;2019-01-02&#39;) |
++--------------------------------------------+
+| 2019-01-02 00:00:00.001000                 |
++--------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/timestampadd.md">StarRocks 官方中文文档</a></p>
+</body></html>

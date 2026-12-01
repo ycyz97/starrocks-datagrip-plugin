@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>concat</title></head><body>
+<h2>concat</h2>
+<p>将多个字符串连接起来。如果参数中任意一个值是 NULL，那么返回的结果为 NULL。</p>
+<h2>语法</h2>
+<pre><code>concat(str,...)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select concat(&quot;a&quot;, &quot;b&quot;);
++------------------+
+| concat(&#39;a&#39;, &#39;b&#39;) |
++------------------+
+| ab               |
++------------------+
+
+MySQL &gt; select concat(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;);
++-----------------------+
+| concat(&#39;a&#39;, &#39;b&#39;, &#39;c&#39;) |
++-----------------------+
+| abc                   |
++-----------------------+
+
+MySQL &gt; select concat(&quot;a&quot;, null, &quot;c&quot;);
++------------------------+
+| concat(&#39;a&#39;, NULL, &#39;c&#39;) |
++------------------------+
+| NULL                   |
++------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/concat.md">StarRocks 官方中文文档</a></p>
+</body></html>

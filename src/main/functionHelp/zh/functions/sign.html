@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>sign</title></head><body>
+<h2>sign</h2>
+<p>返回参数 <code>x</code> 的符号。</p>
+<p><code>x</code> 是负数、0、正数时，分别返回 -1、0、1。</p>
+<h2>语法</h2>
+<pre><code>SIGN(x);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 支持的数据类型为 DOUBLE。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 FLOAT。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select sign(3.14159);
++---------------+
+| sign(3.14159) |
++---------------+
+|             1 |
++---------------+
+1 row in set (0.02 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/sign.md">StarRocks 官方中文文档</a></p>
+</body></html>

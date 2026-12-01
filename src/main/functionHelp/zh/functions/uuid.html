@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>uuid</title></head><body>
+<h2>uuid</h2>
+<p>以 VARCHAR 形式返回一个随机的 UUID 值。长度为36个字符，包含32个十六进制字符，由4个连字符进行连接，形式为8-4-4-4-12。</p>
+<h2>语法</h2>
+<pre><code>uuid();
+</code></pre>
+<h2>参数说明</h2>
+<p>无</p>
+<h2>返回值说明</h2>
+<p>返回 VARCHAR 类型的值。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select uuid();
++--------------------------------------+
+| uuid()                               |
++--------------------------------------+
+| 74a2ed19-9d21-4a99-a67b-aa5545f26454 |
++--------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/uuid.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -32,6 +32,9 @@
 
     <change-notes><![CDATA[
         <ul>
+            <li>Added offline Chinese function documentation that follows the IDE interface language, with English documentation for other languages.</li>
+            <li>Provided a separate Chinese help page for each built-in function, including dedicated syntax and examples for aliases.</li>
+            <li>Corrected the English SCHEMA function documentation and added validation for both language catalogs.</li>
             <li>Replaced generic function signatures with named parameters, concrete argument and return types, and overloads.</li>
             <li>Improved optional and variadic parameters, array element types, and SQL interval arguments while preserving completion insertion and caret behavior.</li>
             <li>Removed non-callable constants and aggregate-state suffixes from function completion.</li>
@@ -39,6 +42,7 @@
     ]]></change-notes>
 
     <extensions defaultExtensionNs="com.intellij">
+        <lang.documentationProvider language="StarRocks" order="first" implementationClass="com.github.ycyz.starrocks.datagrip.documentation.StarRocksFunctionDocumentationProvider"/>
         <applicationConfigurable parentId="tools" id="settings.starrocks" displayName="StarRocks"
                                  instance="com.github.ycyz.starrocks.datagrip.settings.StarRocksConfigurable"/>
         <completion.contributor language="any" order="first" implementationClass="com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionDiagnostics"/>

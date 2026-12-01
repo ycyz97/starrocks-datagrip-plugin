@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bitnot</title></head><body>
+<h2>bitnot</h2>
+<p>返回参数 <code>x</code> 进行取反运算后的结果。</p>
+<h2>语法</h2>
+<pre><code>BITNOT(x);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 支持的数据类型为 TINYINT、SMALLINT、INT、BIGINT、LARGEINT。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型与 <code>x</code> 类型一致。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select bitnot(3);
++-----------+
+| bitnot(3) |
++-----------+
+|        -4 |
++-----------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bitnot.md">StarRocks 官方中文文档</a></p>
+</body></html>

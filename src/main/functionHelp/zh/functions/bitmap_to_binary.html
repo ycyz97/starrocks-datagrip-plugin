@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bitmap_to_binary</title></head><body>
+<h2>bitmap_to_binary</h2>
+<p>将 Bitmap 根据 StarRocks 定义的规则，转换为二进制字符串。</p>
+<p>该函数主要用于将 Bitmap 数据导出，压缩效果要好于 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/bitmap_to_base64.md">bitmap_to_base64</a>，如果要导出 Bitmap 数据到 Parquet 等二进制文件，建议用 bitmap_to_binary 函数。</p>
+<p>该函数从 3.0 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>VARBINARY bitmap_to_binary(BITMAP bitmap)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>bitmap</code>: 待转换的 bitmap, 必填。</p>
+<h2>返回值说明</h2>
+<p>返回 VARBINARY 类型的值。</p>
+<h2>示例</h2>
+<p>示例一: 该函数与其它 Bitmap 函数搭配使用。</p>
+<pre><code>mysql&gt; select hex(bitmap_to_binary(bitmap_from_string(&quot;0, 1, 2, 3&quot;)));
++---------------------------------------------------------+
+| hex(bitmap_to_binary(bitmap_from_string(&#39;0, 1, 2, 3&#39;))) |
++---------------------------------------------------------+
+| 023A3000000100000000000300100000000000010002000300      |
++---------------------------------------------------------+
+1 row in set (0.01 sec)
+
+mysql&gt; select hex(bitmap_to_binary(to_bitmap(1)));
++-------------------------------------+
+| hex(bitmap_to_binary(to_bitmap(1))) |
++-------------------------------------+
+| 0101000000                          |
++-------------------------------------+
+1 row in set (0.01 sec)
+
+mysql&gt; select hex(bitmap_to_binary(bitmap_empty()));
++---------------------------------------+
+| hex(bitmap_to_binary(bitmap_empty())) |
++---------------------------------------+
+| 00                                    |
++---------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<p>示例二: 将数据表中的 Bitmap 列转换为 Varbinary 字符串。</p>
+<ol>
+<li><p>创建一张含有 BITMAP 列的聚合表，其中 <code>visit_users</code> 列为聚合列，列类型为 BITMAP，使用聚合函数 bitmap_union()。</p>
+<pre><code>    CREATE TABLE `page_uv`
+    (`page_id` INT NOT NULL,
+    `visit_date` datetime NOT NULL,
+    `visit_users` BITMAP BITMAP_UNION NOT NULL
+    ) ENGINE=OLAP
+    AGGREGATE KEY(`page_id`, `visit_date`)
+    DISTRIBUTED BY HASH(`page_id`)
+    PROPERTIES (
+    &quot;replication_num&quot; = &quot;3&quot;,
+    &quot;storage_format&quot; = &quot;DEFAULT&quot;
+    );
+</code></pre>
+</li>
+<li><p>向表中导入数据。</p>
+<pre><code>  insert into page_uv values
+  (1, &#39;2020-06-23 01:30:30&#39;, to_bitmap(13)),
+  (1, &#39;2020-06-23 01:30:30&#39;, to_bitmap(23)),
+  (1, &#39;2020-06-23 01:30:30&#39;, to_bitmap(33)),
+  (1, &#39;2020-06-23 02:30:30&#39;, to_bitmap(13)),
+  (2, &#39;2020-06-23 01:30:30&#39;, to_bitmap(23));
+
+  select * from page_uv order by page_id;
+  +---------+---------------------+-------------+
+  | page_id | visit_date          | visit_users |
+  +---------+---------------------+-------------+
+  |       1 | 2020-06-23 01:30:30 | NULL        |
+  |       1 | 2020-06-23 02:30:30 | NULL        |
+  |       2 | 2020-06-23 01:30:30 | NULL        |
+  +---------+---------------------+-------------+
+</code></pre>
+</li>
+<li><p>将 <code>visit_users</code> 列的每行 Bitmap 值转为 Varbinary 字符串。hex 函数只是为了将不可见字符串显示到客户端，用于导出时可以不使用。</p>
+<pre><code>   mysql&gt; select page_id, hex(bitmap_to_binary(visit_users)) from page_uv;
+   +---------+------------------------------------------------------------+
+   | page_id | hex(bitmap_to_binary(visit_users))                         |
+   +---------+------------------------------------------------------------+
+   |       1 | 0A030000000D0000000000000017000000000000002100000000000000 |
+   |       1 | 010D000000                                                 |
+   |       2 | 0117000000                                                 |
+   +---------+------------------------------------------------------------+
+   3 rows in set (0.01 sec)
+</code></pre>
+</li>
+</ol>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/bitmap_to_binary.md">StarRocks 官方中文文档</a></p>
+</body></html>

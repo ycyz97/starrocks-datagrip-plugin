@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>rtrim</title></head><body>
+<h2>rtrim</h2>
+<p>从字符串的右侧（结尾部分）移除连续出现的空格或指定字符。从 2.5.0 版本开始，支持从字符串中移除指定的字符。</p>
+<h2>语法</h2>
+<pre><code>rtrim(str[, characters]);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 待裁剪的字符串，支持的数据类型为 VARCHAR。</p>
+<p><code>characters</code>: 可选，要移除的字符，支持的数据类型为 VARCHAR。如果不指定该参数，默认移除空格。如果该参数为空字符，返回报错。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<p>示例一：移除字符串右侧的连续空格。</p>
+<pre><code>MySQL &gt; SELECT rtrim(&#39;   ab d   &#39;);
++---------------------+
+| rtrim(&#39;   ab d   &#39;) |
++---------------------+
+|    ab d             |
++---------------------+
+1 row in set (0.00 sec)
+</code></pre>
+<p>示例二：移除字符串右侧的指定字符。</p>
+<pre><code>MySQL &gt; SELECT rtrim(&quot;xxabcdxx&quot;, &quot;x&quot;);
++------------------------+
+| rtrim(&#39;xxabcdxx&#39;, &#39;x&#39;) |
++------------------------+
+| xxabcd                 |
++------------------------+
+</code></pre>
+<h2>相关文档</h2>
+<ul>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/trim.md">trim</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/ltrim.md">ltrim</a></li>
+</ul>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/rtrim.md">StarRocks 官方中文文档</a></p>
+</body></html>

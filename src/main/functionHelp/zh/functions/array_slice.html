@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_slice</title></head><body>
+<h2>array_slice</h2>
+<p>返回数组的一个数组片段。根据 <code>offset</code> 指定的位置，从 <code>input</code> 中截取长度为 <code>length</code> 的数组片段。</p>
+<h2>语法</h2>
+<pre><code>array_slice(input, offset, length)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>input</code>：输入数组，类型为 ARRAY。数组元素可以是以下数据类型：BOOLEAN、TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、DECIMALV2、VARCHAR、DATETIME、DATE、JSON。<strong>从 2.5 版本开始，该函数支持 JSON 类型的数组元素。</strong></li>
+<li><code>offset</code>: 结果数组片段的起始偏移 (<strong>从 1 开始</strong>)。支持的数据类型为 BIGINT。</li>
+<li><code>length</code>: 结果数组片段的长度，即元素个数。支持的数据类型为 BIGINT。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 ARRAY (元素类型与输入 <code>input</code> 保持一致)。</p>
+<h2>注意事项</h2>
+<ul>
+<li>偏移量从 1 开始。</li>
+<li>如果指定的截取长度大于实际能截取的长度，则返回全部符合条件的元素，见示例四。</li>
+</ul>
+<h2>示例</h2>
+<p><strong>示例一</strong></p>
+<pre><code>mysql&gt; select array_slice([1,2,4,5,6], 3, 2) as res;
++-------+
+| res   |
++-------+
+| [4,5] |
++-------+
+</code></pre>
+<p><strong>示例二</strong></p>
+<pre><code>mysql&gt; select array_slice([&quot;sql&quot;,&quot;storage&quot;,&quot;query&quot;,&quot;execute&quot;], 1, 2) as res;
++-------------------+
+| res               |
++-------------------+
+| [&quot;sql&quot;,&quot;storage&quot;] |
++-------------------+
+</code></pre>
+<p><strong>示例三</strong></p>
+<pre><code>mysql&gt; select array_slice([57.73,97.32,128.55,null,324.2], 3, 3) as res;
++---------------------+
+| res                 |
++---------------------+
+| [128.55,null,324.2] |
++---------------------+
+</code></pre>
+<p><strong>示例四</strong></p>
+<pre><code>mysql&gt; select array_slice([57.73,97.32,128.55,null,324.2], 3, 5) as res;
++---------------------+
+| res                 |
++---------------------+
+| [128.55,null,324.2] |
++---------------------+
+</code></pre>
+<p>以上示例中，指定的长度为 5， 但是只有 3 个元素符合条件，返回全部 3 个元素。</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_slice.md">StarRocks 官方中文文档</a></p>
+</body></html>

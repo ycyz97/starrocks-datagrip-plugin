@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_sum</title></head><body>
+<h2>array_sum</h2>
+<p>对数组中的所有元素求和。</p>
+<p>从 2.5 版本开始，array_sum() 支持将 lambda 表达式作为输入参数，作为高阶函数使用。array_sum() 不直接支持 lambda，需要对 array_map() 转换后的 array 进行 array_sum() 操作。</p>
+<p>有关 Lambda 表达式的详细信息，参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/Lambda_expression.md">Lambda expression</a>。</p>
+<h2>语法</h2>
+<pre><code>array_sum(array(type))
+array_sum(lambda_function, arr1,arr2...) = array_sum(array_map(lambda_function, arr1,arr2...))
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>array(type)</code>：要进行求和的 array 数组。 数组元素支持如下类型：BOOLEAN、TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、DECIMALV2。</p>
+</li>
+<li><p><code>lambda_function</code>: Lambda 表达式。基于这个表达式对数组进行求和。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回数值类型的值。</p>
+<h2>示例</h2>
+<h3>不使用 Lambda 表达式</h3>
+<pre><code>
+select array_sum([11, 11, 12]);
++-----------------------+
+| array_sum([11,11,12]) |
++-----------------------+
+| 34                    |
++-----------------------+
+
+select array_sum([11.33, 11.11, 12.324]);
++---------------------------------+
+| array_sum([11.33,11.11,12.324]) |
++---------------------------------+
+| 34.764                          |
++---------------------------------+
+</code></pre>
+<h3>使用 Lambda 表达式</h3>
+<pre><code>-- 先将数组内每个位置对应的元素相乘，再相加。
+select array_sum(array_map(x-&gt;x*x,[1,2,3]));
++---------------------------------------------+
+| array_sum(array_map(x -&gt; x * x, [1, 2, 3])) |
++---------------------------------------------+
+|                                          14 |
++---------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_sum.md">StarRocks 官方中文文档</a></p>
+</body></html>

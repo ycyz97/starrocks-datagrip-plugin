@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>pmod</title></head><body>
+<h2>pmod</h2>
+<p>取模函数，返回两个数相除之后的正余数。</p>
+<h2>语法</h2>
+<pre><code>pmod(dividend,divisor);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>dividend</code>: 被除数，支持的数据类型为 DOUBLE、BIGINT。</p>
+<p><code>divisor</code>: 除数，支持的数据类型为 DOUBLE、BIGINT。</p>
+<blockquote>
+<p>注：<code>dividend</code> 和 <code>divisor</code> 数据类型必须一致。如果不一致，会进行隐式转换。</p>
+</blockquote>
+<h2>返回值说明</h2>
+<p>返回值的数据类型与参数 <code>dividend</code> 类型相同。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select pmod(3.14,3.14);
++------------------+
+| pmod(3.14, 3.14) |
++------------------+
+|                0 |
++------------------+
+
+mysql&gt; select pmod(3,6);
++------------+
+| pmod(3, 6) |
++------------+
+|          3 |
++------------+
+
+mysql&gt; select pmod(11,5);
++-------------+
+| pmod(11, 5) |
++-------------+
+|           1 |
++-------------+
+
+mysql&gt; select pmod(-11,5);
++--------------+
+| pmod(-11, 5) |
++--------------+
+|            4 |
++--------------+
+
+mysql&gt; SELECT pmod(11,-5);
++--------------+
+| pmod(11, -5) |
++--------------+
+|           -4 |
++--------------+
+
+mysql&gt; SELECT pmod(-11,-5);
++---------------+
+| pmod(-11, -5) |
++---------------+
+|            -1 |
++---------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/pmod.md">StarRocks 官方中文文档</a></p>
+</body></html>

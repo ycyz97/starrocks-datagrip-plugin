@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>month</title></head><body>
+<h2>month</h2>
+<p>返回指定日期中的月份。</p>
+<h2>语法</h2>
+<pre><code>INT MONTH(DATE|DATETIME date)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>date</code>：必填。支持DATE和DATETIME类型。</p>
+<h2>返回值说明</h2>
+<p>返回 INT 类型的值，范围 1~12。此函数会对整数和字符串类型的输入进行隐式转换，如果未能从输入中解析出合法月份，如 <code>month(&#39;string&#39;)</code>，则返回 NULL。如果输入数据类型非法，如 <code>month(3.1415)</code>，则返回报错。</p>
+<h2>示例</h2>
+<p>示例一：返回 &#39;1987-01-01&#39; 中的月份 <code>1</code>。</p>
+<pre><code>select month(&#39;1987-01-01&#39;);
++---------------------+
+| month(&#39;1987-01-01&#39;) |
++---------------------+
+|                   1 |
++---------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<p>示例二：返回当前月份。</p>
+<pre><code>select month(now());
++--------------+
+| month(now()) |
++--------------+
+|            7 |
++--------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/month.md">StarRocks 官方中文文档</a></p>
+</body></html>

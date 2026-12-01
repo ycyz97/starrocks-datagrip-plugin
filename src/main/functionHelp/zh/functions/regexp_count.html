@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>regexp_count</title></head><body>
+<h2>regexp_count</h2>
+<p>对字符串进行正则匹配，计算正则表达式 Pattern 在目标字符串中出现的次数。</p>
+<h2>语法</h2>
+<pre><code>INT regexp_count(VARCHAR str, VARCHAR pattern)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 要搜索的字符串。支持的数据类型为 VARCHAR。如果输入为 NULL，则返回 NULL。</p>
+<p><code>pattern</code>: 要搜索的正则表达式模式。支持的数据类型为 VARCHAR。如果模式为 NULL，则返回 NULL。</p>
+<h2>返回值说明</h2>
+<p>返回一个表示出现次数的 INT 类型值。如果没有找到匹配项或输入字符串为空，则返回 0。</p>
+<h2>示例</h2>
+<pre><code>-- 计算数字出现的次数
+MySQL &gt; SELECT regexp_count(&#39;abc123def456&#39;, &#39;[0-9]&#39;);
++---------------------------------------+
+| regexp_count(&#39;abc123def456&#39;, &#39;[0-9]&#39;) |
++---------------------------------------+
+|                                     6 |
++---------------------------------------+
+
+-- 计算点号出现的次数
+MySQL &gt; SELECT regexp_count(&#39;test.com test.net test.org&#39;, &#39;\\.&#39;);
++---------------------------------------------------+
+| regexp_count(&#39;test.com test.net test.org&#39;, &#39;\\.&#39;) |
++---------------------------------------------------+
+|                                                 3 |
++---------------------------------------------------+
+
+-- 计算空白序列出现的次数
+MySQL &gt; SELECT regexp_count(&#39;a b  c   d&#39;, &#39;\\s+&#39;);
++----------------------------------------+
+| regexp_count(&#39;a b  c   d&#39;, &#39;\\s+&#39;)     |
++----------------------------------------+
+|                                      3 |
++----------------------------------------+
+
+-- 计算重复模式出现的次数
+MySQL &gt; SELECT regexp_count(&#39;ababababab&#39;, &#39;ab&#39;);
++------------------------------------+
+| regexp_count(&#39;ababababab&#39;, &#39;ab&#39;)   |
++------------------------------------+
+|                                  5 |
++------------------------------------+
+
+-- 使用 NULL 和空值
+MySQL &gt; SELECT
+    regexp_count(&#39;&#39;, &#39;.&#39;) AS empty_str,
+    regexp_count(NULL, &#39;.&#39;) AS null_str,
+    regexp_count(&#39;abc&#39;, NULL) AS null_pattern;
++------------+----------+--------------+
+| empty_str  | null_str | null_pattern |
++------------+----------+--------------+
+|          0 |     NULL |         NULL |
++------------+----------+--------------+
+
+-- 计算 Unicode/中文字符出现的次数
+MySQL &gt; SELECT regexp_count(&#39;abc中文def&#39;, &#39;[\\p{Han}]+&#39;);
++-----------------------------------------------+
+| regexp_count(&#39;abc中文def&#39;, &#39;[\\p{Han}]+&#39;)     |
++-----------------------------------------------+
+|                                             1 |
++-----------------------------------------------+
+</code></pre>
+<h3>使用表数据</h3>
+<pre><code>MySQL &gt; CREATE TABLE sample_text (
+    str VARCHAR(65533) NULL,
+    regex VARCHAR(65533) NULL
+);
+
+MySQL &gt; INSERT INTO sample_text VALUES
+    (&#39;abc123def456&#39;, &#39;[0-9]&#39;),
+    (&#39;test.com test.net test.org&#39;, &#39;\\.&#39;),
+    (&#39;a b  c   d&#39;, &#39;\\s+&#39;),
+    (&#39;ababababab&#39;, &#39;ab&#39;);
+
+MySQL &gt; SELECT str, regex, regexp_count(str, regex) AS count
+    FROM sample_text
+    ORDER BY str;
++-----------------------------+------+-------+
+| str                         | regex| count |
++-----------------------------+------+-------+
+| a b  c   d                  | \s+  |     3 |
+| abc123def456                | [0-9]|     6 |
+| ababababab                  | ab   |     5 |
+| test.com test.net test.org  | \.   |     3 |
++-----------------------------+------+-------+
+</code></pre>
+<h2>关键字</h2>
+<p>REGEXP_COUNT,REGEXP,COUNT </p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/like-predicate-functions/regexp_count.md">StarRocks 官方中文文档</a></p>
+</body></html>

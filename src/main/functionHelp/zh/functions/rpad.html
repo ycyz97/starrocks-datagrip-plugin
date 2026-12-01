@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>rpad</title></head><body>
+<h2>rpad</h2>
+<p>根据指定的长度在字符串后面（右侧）追加字符。</p>
+<ul>
+<li><p>如果 len 大于 str 的长度，则在 str 的后面不断补充 pad 字符，直到该字符串的长度达到 len 为止。</p>
+</li>
+<li><p>如果 len 小于 str 的长度，该函数相当于截断 str 字符串，只返回长度为 len 的字符串。</p>
+</li>
+</ul>
+<blockquote>
+<p>注: len 指的是 <strong>字符</strong> 长度而不是字节长度。</p>
+</blockquote>
+<h2>语法</h2>
+<pre><code>rpad(str, len, pad)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 支持的数据类型为 VARCHAR。</p>
+<p><code>len</code>: 支持的数据类型为 INT。</p>
+<p><code>pad</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; SELECT rpad(&quot;hi&quot;, 5, &quot;xy&quot;);
++---------------------+
+| rpad(&#39;hi&#39;, 5, &#39;xy&#39;) |
++---------------------+
+| hixyx               |
++---------------------+
+
+MySQL &gt; SELECT rpad(&quot;hi&quot;, 1, &quot;xy&quot;);
++---------------------+
+| rpad(&#39;hi&#39;, 1, &#39;xy&#39;) |
++---------------------+
+| h                   |
++---------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/rpad.md">StarRocks 官方中文文档</a></p>
+</body></html>

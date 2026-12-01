@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>get_json_bool</title></head><body>
+<h2>get_json_bool</h2>
+<p>从 JSON 字符串中指定的 JSON 路径解析并获取布尔值。</p>
+<p>所有的 JSON 函数和操作符都列在导航栏和<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">概览页面</a></p>
+<p>通过<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/generated_columns.md">生成列</a>加速查询</p>
+<p>如果 <code>json_str</code> 或 <code>json_path</code> 的格式无效，或者找不到匹配的内容，此函数将返回 NULL。</p>
+<p>此函数从 v3.3 开始支持。</p>
+<h2>语法</h2>
+<pre><code>BOOLEAN get_json_bool(VARCHAR json_str, VARCHAR json_path)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><p><code>json_str</code>：JSON 字符串。支持的数据类型是 VARCHAR。</p>
+</li>
+<li><p><code>json_path</code>：JSON 路径。支持的数据类型是 VARCHAR。</p>
+<ul>
+<li><code>json_path</code> 必须以 <code>$</code> 开头，并使用 <code>.</code> 作为路径分隔符。如果路径中包含 <code>.</code>，可以用一对 <code>&quot;</code> 包围。</li>
+<li><code>[ ]</code> 用作数组下标，从 0 开始。</li>
+</ul>
+</li>
+</ul>
+<h2>示例</h2>
+<ol>
+<li><p>获取键为 &quot;k1&quot; 的值。该值为 <code>true</code>，返回 <code>1</code>。</p>
+<pre><code>MySQL &gt; SELECT get_json_bool(&#39;{&quot;k1&quot;:true, &quot;k2&quot;:&quot;false&quot;}&#39;, &quot;$.k1&quot;);
++----------------------------------------------------+
+| get_json_bool(&#39;{&quot;k1&quot;:true, &quot;k2&quot;:&quot;false&quot;}&#39;, &#39;$.k1&#39;) |
++----------------------------------------------------+
+|                                                  1 |
++----------------------------------------------------+
+</code></pre>
+</li>
+<li><p>获取键为 &quot;my.key&quot; 的数组中的第二个元素。第二个元素为 <code>false</code>，返回 <code>0</code>。</p>
+<pre><code>SELECT get_json_bool(&#39;{&quot;k1&quot;:&quot;v1&quot;, &quot;my.key&quot;:[true, false, 3]}&#39;, &#39;$.&quot;my.key&quot;[1]&#39;);
++--------------------------------------------------------------------------+
+| get_json_bool(&#39;{&quot;k1&quot;:&quot;v1&quot;, &quot;my.key&quot;:[true, false, 3]}&#39;, &#39;$.&quot;my.key&quot;[1]&#39;) |
++--------------------------------------------------------------------------+
+|                                                                        0 |
++--------------------------------------------------------------------------+
+</code></pre>
+</li>
+<li><p>获取路径为 <code>k1.key -&gt; k2</code> 的数组中的第一个元素。第一个元素为 <code>false</code>，返回 <code>0</code>。</p>
+<pre><code>MYSQL &gt; SELECT get_json_bool(&#39;{&quot;k1.key&quot;:{&quot;k2&quot;:[false, true]}}&#39;, &#39;$.&quot;k1.key&quot;.k2[0]&#39;);
++----------------------------------------------------------------------+
+| get_json_bool(&#39;{&quot;k1.key&quot;:{&quot;k2&quot;:[false, true]}}&#39;, &#39;$.&quot;k1.key&quot;.k2[0]&#39;) |
++----------------------------------------------------------------------+
+|                                                                    0 |
++----------------------------------------------------------------------+
+</code></pre>
+</li>
+</ol>
+<h2>关键词</h2>
+<p>GET_JSON_BOOL,GET,JSON,BOOL</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/get_json_bool.md">StarRocks 官方中文文档</a></p>
+</body></html>

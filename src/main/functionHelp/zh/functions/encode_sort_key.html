@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>encode_sort_key</title></head><body>
+<h2>encode_sort_key</h2>
+<p>从多个异构输入列创建保持顺序的复合二进制键。此函数对于创建在按字典序比较时保持原始排序顺序的高效排序键至关重要。</p>
+<h2>语法</h2>
+<pre><code>encode_sort_key(column1, column2, ..., columnN)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>column1, column2, ..., columnN</code>: 一个或多个任何支持的数据类型的列。该函数接受可变数量的参数。</li>
+</ul>
+<h2>返回值</h2>
+<p>返回表示复合排序键的 VARBINARY 类型的值。</p>
+<h2>支持的数据类型</h2>
+<p>支持以下数据类型：</p>
+<table>
+<thead>
+<tr>
+<th>数据类型</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>TINYINT</code></td>
+<td>8位有符号整数</td>
+</tr>
+<tr>
+<td><code>SMALLINT</code></td>
+<td>16位有符号整数</td>
+</tr>
+<tr>
+<td><code>INT</code></td>
+<td>32位有符号整数</td>
+</tr>
+<tr>
+<td><code>BIGINT</code></td>
+<td>64位有符号整数</td>
+</tr>
+<tr>
+<td><code>LARGEINT</code></td>
+<td>128位有符号整数</td>
+</tr>
+<tr>
+<td><code>FLOAT</code></td>
+<td>32位浮点数</td>
+</tr>
+<tr>
+<td><code>DOUBLE</code></td>
+<td>64位浮点数</td>
+</tr>
+<tr>
+<td><code>VARCHAR</code></td>
+<td>可变长度字符串</td>
+</tr>
+<tr>
+<td><code>CHAR</code></td>
+<td>固定长度字符串</td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>日期值</td>
+</tr>
+<tr>
+<td><code>DATETIME</code></td>
+<td>日期时间值</td>
+</tr>
+<tr>
+<td><code>TIMESTAMP</code></td>
+<td>时间戳值</td>
+</tr>
+</tbody></table>
+<p>不支持以下复杂类型，将返回错误：</p>
+<ul>
+<li><code>JSON</code></li>
+<li><code>ARRAY</code></li>
+<li><code>MAP</code></li>
+<li><code>STRUCT</code></li>
+<li><code>HLL</code></li>
+<li><code>BITMAP</code></li>
+<li><code>PERCENTILE</code></li>
+</ul>
+<h2>编码策略</h2>
+<p>该函数对不同数据类型使用不同的编码策略，以确保结果二进制键的字典序比较保持原始排序顺序：</p>
+<ul>
+<li><strong>整数类型</strong>: 大端字节序，有符号类型的符号位翻转</li>
+<li><strong>浮点类型</strong>: 自定义编码以确保正确的排序顺序</li>
+<li><strong>字符串类型</strong>: 特殊编码，非最后字段使用0x00字节转义和0x00 0x00终止符</li>
+<li><strong>日期/时间类型</strong>: 内部整数表示编码为整数值</li>
+</ul>
+<h3>NULL 处理</h3>
+<ul>
+<li>每列每行都获得一个 NULL 标记（NULL 为 0x00，非 NULL 为 0x01）</li>
+<li>即使是非空列也添加 NULL 标记以确保编码一致性</li>
+<li>使用分隔字节（0x00）分隔列（最后一列后除外）</li>
+</ul>
+<h2>示例</h2>
+<h3>生成排序键列</h3>
+<pre><code>CREATE TABLE user_analytics (
+    user_id INT,
+    region VARCHAR(50),
+    score DOUBLE,
+    created_date DATE,
+    sort_key VARBINARY(1024) AS (
+        encode_sort_key(region, score, created_date)
+    )
+) ORDER BY (sort_key);
+</code></pre>
+<h3>JSON 字段提取</h3>
+<pre><code>CREATE TABLE json_data (
+    id INT,
+    json_content JSON,
+    sort_key VARBINARY(1024) AS (
+        encode_sort_key(
+            get_json_int(json_content, &#39;$.priority&#39;),
+            get_json_string(json_content, &#39;$.category&#39;),
+            get_json_double(json_content, &#39;$.score&#39;)
+        )
+    )
+) ORDER BY (sort_key);
+</code></pre>
+<h2>限制</h2>
+<h3>数据类型限制</h3>
+<p>复杂类型如 JSON、ARRAY、MAP 和 STRUCT 无法直接编码。使用 JSON 提取函数获取原始值：</p>
+<pre><code>-- 替代: encode_sort_key(json_col)
+-- 使用: encode_sort_key(get_json_int(json_col, &#39;$.field1&#39;), get_json_string(json_col, &#39;$.field2&#39;))
+</code></pre>
+<h3>性能考虑</h3>
+<ul>
+<li>每次调用 <code>encode_sort_key</code> 都需要编码所有输入列</li>
+<li>二进制键可能比原始数据大得多</li>
+<li>使用生成列避免重复编码</li>
+</ul>
+<h3>键大小限制</h3>
+<ul>
+<li>保持列数合理（通常&lt; 10）</li>
+<li>尽可能使用较短的字符串列</li>
+<li>对于很长的字符串考虑使用哈希函数</li>
+</ul>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/encode_sort_key.md">StarRocks 官方中文文档</a></p>
+</body></html>

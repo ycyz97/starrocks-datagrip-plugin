@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>rand</title></head><body>
+<h2>rand</h2>
+<p>返回一个 0 (包含) 到 1（不包含）之间的随机浮点数。</p>
+<h2>语法</h2>
+<pre><code>RAND(x);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 可选。支持的数据类型为 BIGINT。无论是否指定 <code>x</code>，则都会返回一个完全随机数。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DOUBLE。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select rand();
++--------------------+
+| rand()             |
++--------------------+
+| 0.9393535880089522 |
++--------------------+
+1 row in set (0.01 sec)
+
+mysql&gt; select rand(3);
++--------------------+
+| rand(3)            |
++--------------------+
+| 0.6659865964511347 |
++--------------------+
+1 row in set (0.00 sec)
+</code></pre>
+<h2>Keyword</h2>
+<p>RAND, RANDOM</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/rand.md">StarRocks 官方中文文档</a></p>
+</body></html>

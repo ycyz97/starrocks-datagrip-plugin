@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>atan2</title></head><body>
+<h2>atan2</h2>
+<p>通过使用两个参数的符号确定象限，计算 x/y 的反正切的主值，返回值在 [-π, π] 范围内。</p>
+<h2>语法</h2>
+<pre><code>ATAN2(x,y);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 支持的数据类型为 DOUBLE。</p>
+<p><code>y</code>: 支持的数据类型为 DOUBLE。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DOUBLE。如果任何一个输入值为 NULL，则返回  NULL。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select atan2(-0.8,2);
++---------------------+
+| atan2(-0.8, 2)      |
++---------------------+
+| -0.3805063771123649 |
++---------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/atan2.md">StarRocks 官方中文文档</a></p>
+</body></html>

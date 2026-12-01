@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>percentile_empty</title></head><body>
+<h2>percentile_empty</h2>
+<p>构造一个 <code>percentile</code> 类型的数值，主要用于 INSERT 或 Stream Load 导入时填充默认值。</p>
+<h2>语法</h2>
+<pre><code>PERCENTILE_EMPTY();
+</code></pre>
+<h2>参数说明</h2>
+<p>无</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 PERCENTILE。</p>
+<h2>示例</h2>
+<p>建表。</p>
+<pre><code>CREATE TABLE `aggregate_tbl` (
+  `site_id` largeint(40) NOT NULL COMMENT &quot;id of site&quot;,
+  `date` date NOT NULL COMMENT &quot;time of event&quot;,
+  `city_code` varchar(20) NULL COMMENT &quot;city_code of user&quot;,
+  `pv` bigint(20) SUM NULL DEFAULT &quot;0&quot; COMMENT &quot;total page views&quot;,
+  `percent` PERCENTILE PERCENTILE_UNION COMMENT &quot;others&quot;
+) ENGINE=OLAP
+AGGREGATE KEY(`site_id`, `date`, `city_code`)
+COMMENT &quot;OLAP&quot;
+DISTRIBUTED BY HASH(`site_id`)
+PROPERTIES (&quot;replication_num&quot; = &quot;3&quot;);
+</code></pre>
+<p>插入数据。</p>
+<pre><code>INSERT INTO aggregate_tbl VALUES
+(5, &#39;2020-02-23&#39;, &#39;city_code&#39;, 555, percentile_empty());
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/percentile-functions/percentile_empty.md">StarRocks 官方中文文档</a></p>
+</body></html>

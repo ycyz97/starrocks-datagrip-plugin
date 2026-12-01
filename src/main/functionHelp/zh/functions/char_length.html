@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>char_length</title></head><body>
+<h2>char_length</h2>
+<p>返回字符串的长度。
+对于多字节字符，返回 <strong>字符</strong> 数，目前仅支持 UTF-8 编码，该函数还有一个别名 <code>character_length</code>。</p>
+<h2>语法</h2>
+<pre><code>char_length(str)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 INT。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select char_length(&quot;abc&quot;);
++--------------------+
+| char_length(&#39;abc&#39;) |
++--------------------+
+|                  3 |
++--------------------+
+
+MySQL &gt; select char_length(&quot;中国&quot;);
++----------------------+
+| char_length(&#39;中国&#39;)  |
++----------------------+
+|                    2 |
++----------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/char_length.md">StarRocks 官方中文文档</a></p>
+</body></html>

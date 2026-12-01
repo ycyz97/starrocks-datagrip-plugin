@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_to_bitmap</title></head><body>
+<h2>array_to_bitmap</h2>
+<p>将 array 类型转化为 bitmap 类型。该函数从 2.3 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>array_to_bitmap(array)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>array</code>: array 内的元素支持的数据类型包括 BIGINT, INT，TINYINT，SMALLINT。</p>
+<h2>返回值说明</h2>
+<p>返回 BITMAP 类型的值。</p>
+<h2>注意事项</h2>
+<ul>
+<li><p>如果输入的array为非法数据类型，如STRING、DECIMAL等，则返回报错。</p>
+</li>
+<li><p>如果输入空array，则返回空bitmap。</p>
+</li>
+<li><p>如果输入NULL，则返回NULL。</p>
+</li>
+</ul>
+<h2>示例</h2>
+<p>示例一：输入 array，转化为 bitmap。此处因为 bitmap 类型无法显示，故嵌套 <code>bitmap_to_array</code> 以方便说明。</p>
+<pre><code>MySQL &gt; select bitmap_to_array(array_to_bitmap([1,2,3]));
++-------------------------------------------+
+| bitmap_to_array(array_to_bitmap([1,2,3])) |
++-------------------------------------------+
+| [1,2,3]                                   |
++-------------------------------------------+
+</code></pre>
+<p>示例二：输入空 array。</p>
+<pre><code>MySQL &gt; select bitmap_to_array(array_to_bitmap([]));
++--------------------------------------+
+| bitmap_to_array(array_to_bitmap([])) |
++--------------------------------------+
+| []                                   |
++--------------------------------------+
+</code></pre>
+<p>示例三：输入值为 NULL。</p>
+<pre><code>MySQL &gt; select array_to_bitmap(NULL);
++-----------------------+
+| array_to_bitmap(NULL) |
++-----------------------+
+| NULL                  |
++-----------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_to_bitmap.md">StarRocks 官方中文文档</a></p>
+</body></html>

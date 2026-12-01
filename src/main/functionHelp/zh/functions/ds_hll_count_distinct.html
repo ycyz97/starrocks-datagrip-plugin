@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>ds_hll_count_distinct</title></head><body>
+<h2>ds_hll_count_distinct</h2>
+<p>返回聚合函数的近似值，结果类似于 COUNT(DISTINCT col)。相似函数为 APPROX_COUNT_DISTINCT(expr)。</p>
+<p>相较于 COUNT DISTINCT 速度更快，并且使用固定大小的内存，因此基于高基数列使用时内存占用更少。</p>
+<p>相较于 APPROX_COUNT_DISTINCT(expr) 速度更慢，但由于 Apache Datasketches 的优势，导致其精度更高。更多信息，参考 <a href="https://datasketches.apache.org/docs/HLL/HllSketches.html">HyperLogLog Sketches</a>。</p>
+<h2>语法</h2>
+<pre><code>ds_hll_count_distinct(expr, [log_k], [tgt_type])
+</code></pre>
+<ul>
+<li><code>log_k</code>：必须为整数。范围：[4, 21]。默认值：17。</li>
+<li><code>tgt_type</code>：有效值为 <code>HLL_4</code>、<code>HLL_6</code>（默认）以及 <code>HLL_8</code>。</li>
+</ul>
+<h2>示例</h2>
+<pre><code>mysql&gt; CREATE TABLE t1 (
+    -&gt;   id BIGINT NOT NULL,
+    -&gt;   province VARCHAR(64),
+    -&gt;   age SMALLINT,
+    -&gt;   dt VARCHAR(10) NOT NULL
+    -&gt; )
+    -&gt; DUPLICATE KEY(id)
+    -&gt; DISTRIBUTED BY HASH(id) BUCKETS 4;
+Query OK, 0 rows affected (0.02 sec)
+mysql&gt; insert into t1 select generate_series, generate_series, generate_series % 100, &quot;2024-07-24&quot; from table(generate_series(1, 100000));
+Query OK, 100000 rows affected (0.29 sec)
+mysql&gt; select ds_hll_count_distinct(id), ds_hll_count_distinct(province), ds_hll_count_distinct(age), ds_hll_count_distinct(dt) from t1 order by 1, 2;
++---------------------------+---------------------------------+----------------------------+---------------------------+
+| ds_hll_count_distinct(id) | ds_hll_count_distinct(province) | ds_hll_count_distinct(age) | ds_hll_count_distinct(dt) |
++---------------------------+---------------------------------+----------------------------+---------------------------+
+|                    100090 |                          100140 |                        100 |                         1 |
++---------------------------+---------------------------------+----------------------------+---------------------------+
+1 row in set (0.07 sec)
+mysql&gt; select ds_hll_count_distinct(id, 21), ds_hll_count_distinct(province, 21), ds_hll_count_distinct(age, 21), ds_hll_count_distinct(dt, 21) from t1 order by 1, 2;
++-------------------------------+-------------------------------------+--------------------------------+-------------------------------+
+| ds_hll_count_distinct(id, 21) | ds_hll_count_distinct(province, 21) | ds_hll_count_distinct(age, 21) | ds_hll_count_distinct(dt, 21) |
++-------------------------------+-------------------------------------+--------------------------------+-------------------------------+
+|                         99995 |                              100001 |                            100 |                             1 |
++-------------------------------+-------------------------------------+--------------------------------+-------------------------------+
+1 row in set (0.07 sec)
+mysql&gt; select ds_hll_count_distinct(id, 10, &quot;HLL_8&quot;), ds_hll_count_distinct(province, 10, &quot;HLL_8&quot;), ds_hll_count_distinct(age, 10, &quot;HLL_8&quot;), ds_hll_count_distinct(dt, 10, &quot;HLL_8&quot;) from t1 order by 1, 2;
++----------------------------------------+----------------------------------------------+-----------------------------------------+----------------------------------------+
+| ds_hll_count_distinct(id, 10, &#39;HLL_8&#39;) | ds_hll_count_distinct(province, 10, &#39;HLL_8&#39;) | ds_hll_count_distinct(age, 10, &#39;HLL_8&#39;) | ds_hll_count_distinct(dt, 10, &#39;HLL_8&#39;) |
++----------------------------------------+----------------------------------------------+-----------------------------------------+----------------------------------------+
+|                                  99844 |                                       101905 |                                      96 |                                      1 |
++----------------------------------------+----------------------------------------------+-----------------------------------------+----------------------------------------+
+1 row in set (0.09 sec)
+</code></pre>
+<h2>Keywords</h2>
+<p>DS_HLL_COUNT_DISTINCT,APPROX_COUNT_DISTINCT</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/ds_hll_count_distinct.md">StarRocks 官方中文文档</a></p>
+</body></html>

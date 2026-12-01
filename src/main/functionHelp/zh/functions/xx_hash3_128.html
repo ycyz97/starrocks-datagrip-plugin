@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>xx_hash3_128</title></head><body>
+<h2>xx_hash3_128</h2>
+<p>返回输入字符串的 128 位 xxhash3 hash 值。</p>
+<h2>语法</h2>
+<pre><code>LARGEINT XX_HASH3_128(VARCHAR input, ...)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>input</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 LARGEINT。如果输入值为 NULL，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select xx_hash3_128(null);
++-------------------+
+| xx_hash3_128(NULL) |
++-------------------+
+|              NULL |
++-------------------+
+
+MySQL &gt; select xx_hash3_128(&quot;hello&quot;);
++-----------------------------------------+
+| xx_hash3_128(&#39;hello&#39;)                   |
++-----------------------------------------+
+| -98478366302105124680504504609445627880 |
++-----------------------------------------+
+
+MySQL &gt; select xx_hash3_128(&quot;hello&quot;, &quot;world&quot;);
++-----------------------------------------+
+| xx_hash3_128(&#39;hello&#39;, &#39;world&#39;)          |
++-----------------------------------------+
+| -45235302294609689438180196264627189905 |
++-----------------------------------------+
+</code></pre>
+<h2>keyword</h2>
+<p>XX_HASH3_128,HASH,xxHash3</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/hash-functions/xx_hash3_128.md">StarRocks 官方中文文档</a></p>
+</body></html>

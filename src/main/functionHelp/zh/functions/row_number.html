@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>row_number</title></head><body>
+<h2>row_number</h2>
+<h2>背景</h2>
+<p>窗口函数是一种特殊的内置函数。与聚合函数类似，它也对多个输入行进行计算以获得单个数据值。不同之处在于，窗口函数在特定窗口内处理输入数据，而不是使用“group by”方法。每个窗口中的数据可以使用 over() 子句进行排序和分组。窗口函数<strong>为每一行计算一个单独的值</strong>，而不是为每个组计算一个值。这种灵活性允许用户在 select 子句中添加额外的列并进一步过滤结果集。窗口函数只能出现在 select 列表和子句的最外层位置。它在查询的末尾生效，即在执行 <code>join</code>、<code>where</code> 和 <code>group by</code> 操作之后。窗口函数常用于分析趋势、计算异常值以及对大规模数据执行分桶分析。</p>
+<h2>用法</h2>
+<h3>语法</h3>
+<pre><code>function(args) OVER([partition_by_clause] [order_by_clause] [order_by_clause window_clause])
+partition_by_clause ::= PARTITION BY expr [, expr ...]
+order_by_clause ::= ORDER BY expr [ASC | DESC] [, expr [ASC | DESC] ...]
+</code></pre>
+<h3>PARTITION BY 子句</h3>
+<p>Partition By 子句类似于 Group By。它根据一个或多个指定的列对输入行进行分组。具有相同值的行被分到一起。</p>
+<h3>ORDER BY 子句</h3>
+<p><code>Order By</code> 子句与外部 <code>Order By</code> 基本相同。它定义了输入行的顺序。如果指定了 <code>Partition By</code>，则 <code>Order By</code> 定义了每个 Partition 分组内的顺序。唯一的区别是，<code>OVER</code> 子句中的 <code>Order By n</code> (n 是一个正整数) 等同于无操作，而外部 <code>Order By</code> 中的 <code>n</code> 表示按第 n 列排序。</p>
+<p>示例：</p>
+<p>此示例展示了在 select 列表中添加一个 id 列，其值为 1、2、3 等，并按 events 表中的 <code>date_and_time</code> 列排序。</p>
+<pre><code>SELECT row_number() OVER (ORDER BY date_and_time) AS id,
+    c1, c2, c3, c4
+FROM events;
+</code></pre>
+<h3>窗口子句</h3>
+<p>窗口子句用于指定操作的行范围（基于当前行的前导行和后续行）。它支持以下语法：AVG()、COUNT()、FIRST_VALUE()、LAST_VALUE() 和 SUM()。对于 MAX() 和 MIN()，窗口子句可以指定从开始到 <code>UNBOUNDED PRECEDING</code>。</p>
+<p><strong>语法：</strong></p>
+<pre><code>ROWS BETWEEN [ { m | UNBOUNDED } PRECEDING | CURRENT ROW] [ AND [CURRENT ROW | { UNBOUNDED | n } FOLLOWING] ]
+RANGE BETWEEN [ { m | UNBOUNDED } PRECEDING | CURRENT ROW] [ AND [CURRENT ROW | { UNBOUNDED | n } FOLLOWING] ]
+</code></pre>
+<p><strong>ARRAY_AGG() 窗口帧限制：</strong></p>
+<p>当使用 ARRAY_AGG() 作为窗口函数时，只支持 RANGE 帧。不支持 ROWS 帧。例如：</p>
+<pre><code>-- 支持：RANGE 帧
+array_agg(col) OVER (PARTITION BY x ORDER BY y RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+
+-- 不支持：ROWS 帧（将导致错误）
+array_agg(col) OVER (PARTITION BY x ORDER BY y ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)
+</code></pre>
+<h2>窗口函数示例表</h2>
+<p>本节创建一个示例表 <code>scores</code>。您可以使用此表测试下面的许多窗口函数。</p>
+<pre><code>CREATE TABLE `scores` (
+    `id` int(11) NULL,
+    `name` varchar(11) NULL,
+    `subject` varchar(11) NULL,
+    `score` int(11) NULL
+  )
+DISTRIBUTED BY HASH(`score`) BUCKETS 10;
+
+INSERT INTO `scores` VALUES
+  (1, &quot;lily&quot;, &quot;math&quot;, NULL),
+  (1, &quot;lily&quot;, &quot;english&quot;, 100),
+  (1, &quot;lily&quot;, &quot;physics&quot;, 60),
+  (2, &quot;tom&quot;, &quot;math&quot;, 80),
+  (2, &quot;tom&quot;, &quot;english&quot;, 98),
+  (2, &quot;tom&quot;, &quot;physics&quot;, NULL),
+  (3, &quot;jack&quot;, &quot;math&quot;, 95),
+  (3, &quot;jack&quot;, &quot;english&quot;, NULL),
+  (3, &quot;jack&quot;, &quot;physics&quot;, 99),
+  (4, &quot;amy&quot;, &quot;math&quot;, 80),
+  (4, &quot;amy&quot;, &quot;english&quot;, 92),
+  (4, &quot;amy&quot;, &quot;physics&quot;, 99),
+  (5, &quot;mike&quot;, &quot;math&quot;, 70),
+  (5, &quot;mike&quot;, &quot;english&quot;, 85),
+  (5, &quot;mike&quot;, &quot;physics&quot;, 85),
+  (6, &quot;amber&quot;, &quot;math&quot;, 92),
+  (6, &quot;amber&quot;, NULL, 90),
+  (6, &quot;amber&quot;, &quot;physics&quot;, 100);
+</code></pre>
+<h2>函数示例</h2>
+<p>本节描述 StarRocks 中支持的窗口函数。</p>
+<h3>AVG()</h3>
+<p>计算给定窗口中字段的平均值。此函数忽略 NULL 值。</p>
+<p><strong>语法：</strong></p>
+<pre><code>AVG([DISTINCT] expr) [OVER (*analytic_clause*)]
+</code></pre>
+<p><code>DISTINCT</code> 从 StarRocks v4.0 开始支持。指定后，AVG() 只计算窗口中不同值的平均值。</p>
+<p><strong>窗口帧限制：</strong></p>
+<p>当使用 AVG(DISTINCT) 作为窗口函数时，只支持 RANGE 帧。不支持 ROWS 帧。</p>
+<p><strong>示例</strong></p>
+<p><strong>示例 1：基本用法</strong></p>
+<p>以下示例使用股票数据作为例子。</p>
+<pre><code>CREATE TABLE stock_ticker (
+    stock_symbol  STRING,
+    closing_price DECIMAL(8,2),
+    closing_date  DATETIME
+)
+DUPLICATE KEY(stock_symbol)
+COMMENT &quot;OLAP&quot;
+DISTRIBUTED BY HASH(closing_date);
+
+INSERT INTO stock_ticker VALUES
+    (&quot;JDR&quot;, 12.86, &quot;2014-10-02 00:00:00&quot;),
+    (&quot;JDR&quot;, 12.89, &quot;2014-10-03 00:00:00&quot;),
+    (&quot;JDR&quot;, 12.94, &quot;2014-10-04 00:00:00&quot;),
+    (&quot;JDR&quot;, 12.55, &quot;2014-10-05 00:00:00&quot;),
+    (&quot;JDR&quot;, 14.03, &quot;2014-10-06 00:00:00&quot;),
+    (&quot;JDR&quot;, 14.75, &quot;2014-10-07 00:00:00&quot;),
+    (&quot;JDR&quot;, 13.98, &quot;2014-10-08 00:00:00&quot;)
+;
+</code></pre>
+<p>计算当前行以及其前后各行的平均收盘价。</p>
+<pre><code>select stock_symbol, closing_date, closing_price,
+    avg(closing_price)
+        over (partition by stock_symbol
+              order by closing_date
+              rows between 1 preceding and 1 following
+        ) as moving_average
+from stock_ticker;
+</code></pre>
+<p>输出：</p>
+<pre><code>+--------------+---------------------+---------------+----------------+
+| stock_symbol | closing_date        | closing_price | moving_average |
++--------------+---------------------+---------------+----------------+
+| JDR          | 2014-10-02 00:00:00 |         12.86 |    12.87500000 |
+| JDR          | 2014-10-03 00:00:00 |         12.89 |    12.89666667 |
+| JDR          | 2014-10-04 00:00:00 |         12.94 |    12.79333333 |
+| JDR          | 2014-10-05 00:00:00 |         12.55 |    13.17333333 |
+| JDR          | 2014-10-06 00:00:00 |         14.03 |    13.77666667 |
+| JDR          | 2014-10-07 00:00:00 |         14.75 |    14.25333333 |
+| JDR          | 2014-10-08 00:00:00 |         13.98 |    14.36500000 |
++--------------+---------------------+---------------+----------------+
+</code></pre>
+<p>例如，第一行中的 <code>12.87500000</code> 是“2014-10-02” (<code>12.86</code>)、其前一天“2014-10-01”（null）和其后一天“2014-10-03” (<code>12.89</code>) 的收盘价的平均值。</p>
+<p><strong>示例 2：在整个窗口上使用 AVG(DISTINCT)</strong></p>
+<p>此示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<p>计算所有行中不同分数的平均值：</p>
+<pre><code>SELECT id, subject, score,
+    AVG(DISTINCT score) OVER () AS distinct_avg
+FROM test_scores;
+</code></pre>
+<p>输出：</p>
+<pre><code>+----+---------+-------+-------------+
+| id | subject | score | distinct_avg|
++----+---------+-------+-------------+
+|  1 | math    |    80 |       85.00 |
+|  2 | math    |    85 |       85.00 |
+|  3 | math    |    80 |       85.00 |
+|  4 | english |    90 |       85.00 |
+|  5 | english |    85 |       85.00 |
+|  6 | english |    90 |       85.00 |
++----+---------+-------+-------------+
+</code></pre>
+<p>不同分数的平均值为 85.00 (<code>(80 + 85 + 90) / 3</code>)。</p>
+<p><strong>示例 3：在带有 RANGE 帧的帧窗口上使用 AVG(DISTINCT)</strong></p>
+<p>此示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<p>使用 RANGE 帧计算每个主题分区中不同分数的平均值：</p>
+<pre><code>SELECT id, subject, score,
+    AVG(DISTINCT score) OVER (
+        PARTITION BY subject
+        ORDER BY score
+        RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS distinct_avg
+FROM test_scores;
+</code></pre>
+<p>输出：</p>
+<pre><code>+----+---------+-------+-------------+
+| id | subject | score | distinct_avg|
++----+---------+-------+-------------+
+|  1 | math    |    80 |       80.00 |
+|  3 | math    |    80 |       80.00 |
+|  2 | math    |    85 |       82.50 |
+|  5 | english |    85 |       85.00 |
+|  4 | english |    90 |       87.50 |
+|  6 | english |    90 |       87.50 |
++----+---------+-------+-------------+
+</code></pre>
+<p>对于每一行，该函数计算从分区开始到当前行分数（包括当前行分数）的不同分数的平均值。</p>
+<h3>ARRAY_AGG()</h3>
+<p>将窗口中的值（包括 NULL 值）聚合到数组中。您可以使用可选的 <code>ORDER BY</code> 子句对数组中的元素进行排序。</p>
+<p>此函数从 v3.4 开始支持。</p>
+<p><strong>窗口帧限制：</strong></p>
+<p>ARRAY_AGG() 作为窗口函数仅支持 RANGE 窗口帧。不支持 ROWS 窗口帧。如果未指定窗口帧，则使用默认的 <code>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>。</p>
+<p><strong>语法：</strong></p>
+<pre><code>ARRAY_AGG([DISTINCT] expr [ORDER BY expr [ASC | DESC]]) OVER([partition_by_clause] [order_by_clause] [window_clause])
+</code></pre>
+<p><strong>参数：</strong></p>
+<ul>
+<li><code>expr</code>：要聚合的表达式。它可以是任何受支持数据类型的列。</li>
+<li><code>DISTINCT</code>：可选。从结果数组中消除重复值。</li>
+<li><code>ORDER BY</code>：可选。指定数组中元素的顺序。</li>
+</ul>
+<p><strong>返回值：</strong></p>
+<p>返回一个包含窗口中所有值的 ARRAY。</p>
+<p><strong>使用说明：</strong></p>
+<ul>
+<li><strong>不支持 ROWS 帧。</strong> 只有 RANGE 帧可以与 ARRAY_AGG() 作为窗口函数一起使用。使用 ROWS 帧将导致错误。</li>
+<li>NULL 值包含在结果数组中。</li>
+<li>当指定 <code>DISTINCT</code> 时，重复值将从数组中移除。</li>
+<li>当在 ARRAY_AGG() 中指定 <code>ORDER BY</code> 时，结果数组中的元素将相应地排序。</li>
+</ul>
+<p><strong>示例</strong></p>
+<p>这些示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<p><strong>示例 1：基本用法</strong></p>
+<p>收集每个主题分区中的所有分数：</p>
+<pre><code>SELECT *,
+    array_agg(score)
+        OVER (
+            PARTITION BY subject
+            ORDER BY score
+        ) AS score_array
+FROM scores
+WHERE subject = &#39;math&#39;;
+</code></pre>
+<p>输出：</p>
+<pre><code>+------+-------+---------+-------+----------------------+
+| id   | name  | subject | score | score_array          |
++------+-------+---------+-------+----------------------+
+|    1 | lily  | math    |  NULL | [null]               |
+|    5 | mike  | math    |    70 | [null,70]            |
+|    2 | tom   | math    |    80 | [null,70,80,80]      |
+|    4 | amy   | math    |    80 | [null,70,80,80]      |
+|    6 | amber | math    |    92 | [null,70,80,80,92]   |
+|    3 | jack  | math    |    95 | [null,70,80,80,92,95]|
++------+-------+---------+-------+----------------------+
+</code></pre>
+<p>注意：由于 RANGE 帧语义，具有相同 <code>score</code> 值（tom 和 amy 都有 80）的行会收到相同的数组。</p>
+<p><strong>示例 2: 窗口函数 ARRAY_AGG(DISTINCT)</strong></p>
+<p>在每个科目分区中收集不同的分数：</p>
+<pre><code>SELECT *,
+    array_agg(DISTINCT score)
+        OVER (
+            PARTITION BY subject
+            ORDER BY score
+        ) AS distinct_scores
+FROM scores
+WHERE subject = &#39;math&#39;;
+</code></pre>
+<p>输出：</p>
+<pre><code>+------+-------+---------+-------+-------------------+
+| id   | name  | subject | score | distinct_scores   |
++------+-------+---------+-------+-------------------+
+|    1 | lily  | math    |  NULL | [null]            |
+|    5 | mike  | math    |    70 | [null,70]         |
+|    2 | tom   | math    |    80 | [null,70,80]      |
+|    4 | amy   | math    |    80 | [null,70,80]      |
+|    6 | amber | math    |    92 | [null,70,80,92]   |
+|    3 | jack  | math    |    95 | [null,70,80,92,95]|
++------+-------+---------+-------+-------------------+
+</code></pre>
+<p><strong>示例 3: 带 ORDER BY 的 ARRAY_AGG()</strong></p>
+<p>在数组中收集按降序排序的分数：</p>
+<pre><code>SELECT *,
+    array_agg(score ORDER BY score DESC)
+        OVER (
+            PARTITION BY subject
+        ) AS scores_desc
+FROM scores
+WHERE subject = &#39;math&#39;;
+</code></pre>
+<p>输出：</p>
+<pre><code>+------+-------+---------+-------+----------------------+
+| id   | name  | subject | score | scores_desc          |
++------+-------+---------+-------+----------------------+
+|    1 | lily  | math    |  NULL | [95,92,80,80,70,null]|
+|    5 | mike  | math    |    70 | [95,92,80,80,70,null]|
+|    2 | tom   | math    |    80 | [95,92,80,80,70,null]|
+|    4 | amy   | math    |    80 | [95,92,80,80,70,null]|
+|    6 | amber | math    |    92 | [95,92,80,80,70,null]|
+|    3 | jack  | math    |    95 | [95,92,80,80,70,null]|
++------+-------+---------+-------+----------------------+
+</code></pre>
+<p><strong>示例 4: 带 RANGE 帧的 ARRAY_AGG()</strong></p>
+<p>使用 RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING 收集整个分区中的所有分数：</p>
+<pre><code>SELECT *,
+    array_agg(score)
+        OVER (
+            PARTITION BY subject
+            ORDER BY score
+            RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+        ) AS all_scores
+FROM scores
+WHERE subject = &#39;math&#39;;
+</code></pre>
+<p>输出：</p>
+<pre><code>+------+-------+---------+-------+----------------------+
+| id   | name  | subject | score | all_scores           |
++------+-------+---------+-------+----------------------+
+|    1 | lily  | math    |  NULL | [null,70,80,80,92,95]|
+|    5 | mike  | math    |    70 | [null,70,80,80,92,95]|
+|    2 | tom   | math    |    80 | [null,70,80,80,92,95]|
+|    4 | amy   | math    |    80 | [null,70,80,80,92,95]|
+|    6 | amber | math    |    92 | [null,70,80,80,92,95]|
+|    3 | jack  | math    |    95 | [null,70,80,80,92,95]|
++------+-------+---------+-------+----------------------+
+</code></pre>
+<p><strong>示例 5: 按分数范围分区收集名称</strong></p>
+<p>使用 <code>stock_ticker</code> 表，在移动窗口中收集股票代码：</p>
+<pre><code>SELECT
+    stock_symbol,
+    closing_date,
+    closing_price,
+    array_agg(closing_price)
+        OVER (
+            PARTITION BY stock_symbol
+            ORDER BY closing_date
+        ) AS price_history
+FROM stock_ticker;
+</code></pre>
+<p>输出：</p>
+<pre><code>+--------------+---------------------+---------------+---------------------------------------+
+| stock_symbol | closing_date        | closing_price | price_history                         |
++--------------+---------------------+---------------+---------------------------------------+
+| JDR          | 2014-10-02 00:00:00 |         12.86 | [12.86]                               |
+| JDR          | 2014-10-03 00:00:00 |         12.89 | [12.86,12.89]                         |
+| JDR          | 2014-10-04 00:00:00 |         12.94 | [12.86,12.89,12.94]                   |
+| JDR          | 2014-10-05 00:00:00 |         12.55 | [12.86,12.89,12.94,12.55]             |
+| JDR          | 2014-10-06 00:00:00 |         14.03 | [12.86,12.89,12.94,12.55,14.03]       |
+| JDR          | 2014-10-07 00:00:00 |         14.75 | [12.86,12.89,12.94,12.55,14.03,14.75] |
+| JDR          | 2014-10-08 00:00:00 |         13.98 | [12.86,12.89,12.94,12.55,14.03,14.75,13.98] |
++--------------+---------------------+---------------+---------------------------------------+
+</code></pre>
+<p><strong>示例 6: 无效用法 - ROWS 帧（将导致错误）</strong></p>
+<p>以下查询将失败，因为不支持 ROWS 帧：</p>
+<pre><code>-- 这将导致错误！
+SELECT *,
+    array_agg(score)
+        OVER (
+            PARTITION BY subject
+            ORDER BY score
+            ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING  -- NOT SUPPORTED!
+        ) AS score_array
+FROM scores;
+</code></pre>
+<p>错误信息：</p>
+<pre><code>ERROR: array_agg as window function does not support ROWS frame type. Please use RANGE frame instead.
+</code></pre>
+<h3>COUNT()</h3>
+<p>计算给定窗口中满足指定条件的行总数。</p>
+<p><strong>语法：</strong></p>
+<pre><code>COUNT([DISTINCT] expr) [OVER (analytic_clause)]
+</code></pre>
+<p>StarRocks v4.0 及更高版本支持 <code>DISTINCT</code>。指定后，COUNT() 仅计算窗口中的不同值。</p>
+<p><strong>窗口帧限制：</strong></p>
+<p>当使用 COUNT(DISTINCT) 作为窗口函数时，只支持 RANGE 帧。不支持 ROWS 帧。例如：</p>
+<pre><code>-- 支持：RANGE 帧
+count(distinct col) OVER (PARTITION BY x ORDER BY y RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+
+-- 不支持：ROWS 帧（将导致错误）
+count(distinct col) OVER (PARTITION BY x ORDER BY y ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)
+</code></pre>
+<p><strong>示例</strong></p>
+<p>这些示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<p><strong>示例 1: 基本用法</strong></p>
+<p>计算数学分区中从当前行到第一行，分数大于 90 的数学成绩的出现次数。此示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<pre><code>select *,
+    count(score)
+        over (
+            partition by subject
+            order by score
+            rows between unbounded preceding and current row
+        ) as &#39;score_count&#39;
+from scores where subject in (&#39;math&#39;) and score &gt; 90;
+</code></pre>
+<pre><code>+------+-------+---------+-------+-------------+
+| id   | name  | subject | score | score_count |
++------+-------+---------+-------+-------------+
+|    6 | amber | math    |    92 |           1 |
+|    3 | jack  | math    |    95 |           2 |
++------+-------+---------+-------+-------------+
+</code></pre>
+<p><strong>示例 2: 在整个窗口上使用 COUNT(DISTINCT)</strong></p>
+<p>计算所有行中不同的分数：</p>
+<pre><code>CREATE TABLE test_scores (
+    id INT,
+    subject VARCHAR(20),
+    score INT
+) DISTRIBUTED BY HASH(id);
+
+INSERT INTO test_scores VALUES
+    (1, &#39;math&#39;, 80),
+    (2, &#39;math&#39;, 85),
+    (3, &#39;math&#39;, 80),
+    (4, &#39;english&#39;, 90),
+    (5, &#39;english&#39;, 85),
+    (6, &#39;english&#39;, 90);
+</code></pre>
+<pre><code>SELECT id, subject, score,
+    COUNT(DISTINCT score) OVER () AS distinct_count
+FROM test_scores;
+</code></pre>
+<p>输出：</p>
+<pre><code>+----+---------+-------+---------------+
+| id | subject | score | distinct_count|
++----+---------+-------+---------------+
+|  1 | math    |    80 |             4 |
+|  2 | math    |    85 |             4 |
+|  3 | math    |    80 |             4 |
+|  4 | english |    90 |             4 |
+|  5 | english |    85 |             4 |
+|  6 | english |    90 |             4 |
++----+---------+-------+---------------+
+</code></pre>
+<p>不同的计数是 4（值：80、85、90，如果存在则包括 NULL）。</p>
+<p><strong>示例 3: 在带 RANGE 帧的框架窗口上使用 COUNT(DISTINCT)</strong></p>
+<p>使用 RANGE 帧计算每个科目分区中不同的分数：</p>
+<pre><code>SELECT id, subject, score,
+    COUNT(DISTINCT score) OVER (
+        PARTITION BY subject
+        ORDER BY score
+        RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS distinct_count
+FROM test_scores;
+</code></pre>
+<p>输出：</p>
+<pre><code>+----+---------+-------+---------------+
+| id | subject | score | distinct_count|
++----+---------+-------+---------------+
+|  1 | math    |    80 |             1 |
+|  3 | math    |    80 |             1 |
+|  2 | math    |    85 |             2 |
+|  5 | english |    85 |             1 |
+|  4 | english |    90 |             2 |
+|  6 | english |    90 |             2 |
++----+---------+-------+---------------+
+</code></pre>
+<p>对于每一行，该函数计算从分区开始到当前行分数（包括当前行分数）的不同分数。</p>
+<h3>CUME_DIST()</h3>
+<p>CUME_DIST() 函数计算分区或窗口中值的累积分布，表示其在分区中的相对百分比位置。它常用于计算组中最高或最低值的分布。</p>
+<ul>
+<li>如果数据按升序排序，此函数计算小于或等于当前行值的百分比。</li>
+<li>如果数据按降序排序，此函数计算大于或等于当前行值的百分比。</li>
+</ul>
+<p>累积分布的范围是 0 到 1。它对于百分位数计算和数据分布分析很有用。</p>
+<p>此函数从 v3.2 开始支持。</p>
+<p><strong>语法：</strong></p>
+<pre><code>CUME_DIST() OVER (partition_by_clause order_by_clause)
+</code></pre>
+<ul>
+<li><code>partition_by_clause</code>：可选。如果未指定此子句，则将整个结果集作为一个分区进行处理。</li>
+<li><code>order_by_clause</code>：<strong>此函数必须与 ORDER BY 一起使用，以将分区行按所需顺序排序。</strong></li>
+</ul>
+<p>CUME_DIST() 包含 NULL 值，并将其视为最低值。</p>
+<p><strong>示例</strong></p>
+<p>以下示例显示了每个 <code>subject</code> 组中每个分数的累积分布。此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>SELECT *,
+    cume_dist()
+      OVER (
+        PARTITION BY subject
+        ORDER BY score
+      ) AS cume_dist
+FROM scores;
++------+-------+---------+-------+---------------------+
+| id   | name  | subject | score | cume_dist           |
++------+-------+---------+-------+---------------------+
+|    6 | amber | NULL    |    90 |                   1 |
+|    3 | jack  | english |  NULL |                 0.2 |
+|    5 | mike  | english |    85 |                 0.4 |
+|    4 | amy   | english |    92 |                 0.6 |
+|    2 | tom   | english |    98 |                 0.8 |
+|    1 | lily  | english |   100 |                   1 |
+|    1 | lily  | math    |  NULL | 0.16666666666666666 |
+|    5 | mike  | math    |    70 |  0.3333333333333333 |
+|    2 | tom   | math    |    80 |  0.6666666666666666 |
+|    4 | amy   | math    |    80 |  0.6666666666666666 |
+|    6 | amber | math    |    92 |  0.8333333333333334 |
+|    3 | jack  | math    |    95 |                   1 |
+|    2 | tom   | physics |  NULL | 0.16666666666666666 |
+|    1 | lily  | physics |    60 |  0.3333333333333333 |
+|    5 | mike  | physics |    85 |                 0.5 |
+|    4 | amy   | physics |    99 |  0.8333333333333334 |
+|    3 | jack  | physics |    99 |  0.8333333333333334 |
+|    6 | amber | physics |   100 |                   1 |
++------+-------+---------+-------+---------------------+
+</code></pre>
+<ul>
+<li>对于第一行中的 <code>cume_dist</code>，<code>NULL</code> 组只有一行，并且只有这一行本身满足“小于或等于当前行”的条件。累积分布为 1。</li>
+<li>对于第二行中的 <code>cume_dist</code>，<code>english</code> 组有五行，并且只有这一行本身 (NULL) 满足“小于或等于当前行”的条件。累积分布为 0.2。</li>
+<li>对于第三行中的 <code>cume_dist</code>，<code>english</code> 组有五行，并且有两行（85 和 NULL）满足“小于或等于当前行”的条件。累积分布为 0.4。</li>
+</ul>
+<h3>DENSE_RANK()</h3>
+<p>DENSE_RANK() 函数用于表示排名。与 RANK() 不同，DENSE_RANK() <strong>没有空缺</strong> 数字。例如，如果有两个 1，DENSE_RANK() 的第三个数字仍然是 2，而 RANK() 的第三个数字是 3。</p>
+<p><strong>语法：</strong></p>
+<pre><code>DENSE_RANK() OVER(partition_by_clause order_by_clause)
+</code></pre>
+<p><strong>示例</strong></p>
+<p>以下示例显示了数学分数的排名（按降序排序）。此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>select *,
+    dense_rank()
+        over (
+            partition by subject
+            order by score desc
+        ) as `rank`
+from scores where subject in (&#39;math&#39;);
+</code></pre>
+<pre><code>+------+-------+---------+-------+------+
+| id   | name  | subject | score | rank |
++------+-------+---------+-------+------+
+|    3 | jack  | math    |    95 |    1 |
+|    6 | amber | math    |    92 |    2 |
+|    2 | tom   | math    |    80 |    3 |
+|    4 | amy   | math    |    80 |    3 |
+|    5 | mike  | math    |    70 |    4 |
+|    1 | lily  | math    |  NULL |    5 |
++------+-------+---------+-------+------+
+</code></pre>
+<p>结果数据中有两行的分数为 80。它们的排名都是 3。下一个分数 70 的排名是 4。这表明 DENSE_RANK() <strong>没有空缺</strong> 数字。</p>
+<h3>FIRST_VALUE()</h3>
+<p>FIRST_VALUE() 返回窗口范围的<strong>第一个</strong> 值。</p>
+<p><strong>语法：</strong></p>
+<pre><code>FIRST_VALUE(expr [IGNORE NULLS]) OVER(partition_by_clause order_by_clause [window_clause])
+</code></pre>
+<p><code>IGNORE NULLS</code> 从 v2.5.0 开始支持。它用于确定是否从计算中排除 <code>expr</code> 的 NULL 值。默认情况下，NULL 值包含在内，这意味着如果过滤结果中的第一个值为 NULL，则返回 NULL。如果指定 IGNORE NULLS，则返回过滤结果中的第一个非 NULL 值。如果所有值都为 NULL，即使指定 IGNORE NULLS，也返回 NULL。</p>
+<p>StarRocks v3.5 开始支持 ARRAY 类型。您可以将 FIRST_VALUE() 与 ARRAY 列一起使用，以获取窗口中的第一个数组值。</p>
+<p><strong>示例</strong></p>
+<p><strong>示例 1：基本用法</strong></p>
+<p>返回每个组中每个成员的第一个 <code>score</code> 值（降序），按 <code>subject</code> 分组。此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>select *,
+    first_value(score IGNORE NULLS)
+        over (
+            partition by subject
+            order by score desc
+        ) as first
+from scores;
+</code></pre>
+<pre><code>+------+-------+---------+-------+-------+
+| id   | name  | subject | score | first |
++------+-------+---------+-------+-------+
+|    1 | lily  | english |   100 |   100 |
+|    2 | tom   | english |    98 |   100 |
+|    4 | amy   | english |    92 |   100 |
+|    5 | mike  | english |    85 |   100 |
+|    3 | jack  | english |  NULL |   100 |
+|    6 | amber | physics |   100 |   100 |
+|    3 | jack  | physics |    99 |   100 |
+|    4 | amy   | physics |    99 |   100 |
+|    5 | mike  | physics |    85 |   100 |
+|    1 | lily  | physics |    60 |   100 |
+|    2 | tom   | physics |  NULL |   100 |
+|    6 | amber | NULL    |    90 |    90 |
+|    3 | jack  | math    |    95 |    95 |
+|    6 | amber | math    |    92 |    95 |
+|    2 | tom   | math    |    80 |    95 |
+|    4 | amy   | math    |    80 |    95 |
+|    5 | mike  | math    |    70 |    95 |
+|    1 | lily  | math    |  NULL |    95 |
++------+-------+---------+-------+-------+
+</code></pre>
+<p><strong>示例 2：将 FIRST_VALUE() 与 ARRAY 类型结合使用</strong></p>
+<p>创建包含 ARRAY 列的表：</p>
+<pre><code>CREATE TABLE test_array_value (
+    col_1 INT,
+    arr1 ARRAY&lt;INT&gt;
+) DISTRIBUTED BY HASH(col_1);
+
+INSERT INTO test_array_value (col_1, arr1) VALUES
+    (1, [1, 11]),
+    (2, [2, 22]),
+    (3, [3, 33]),
+    (4, NULL),
+    (5, [5, 55]);
+</code></pre>
+<p>使用 FIRST_VALUE() 查询 ARRAY 类型数据：</p>
+<pre><code>SELECT col_1, arr1,
+    FIRST_VALUE(arr1) OVER (ORDER BY col_1) AS first_array
+FROM test_array_value;
+</code></pre>
+<p>输出：</p>
+<pre><code>+-------+--------+------------+
+| col_1 | arr1   | first_array|
++-------+--------+------------+
+|     1 | [1,11] | [1,11]     |
+|     2 | [2,22] | [1,11]     |
+|     3 | [3,33] | [1,11]     |
+|     4 | NULL   | [1,11]     |
+|     5 | [5,55] | [1,11]     |
++-------+--------+------------+
+</code></pre>
+<p>窗口中所有行都返回第一个数组值 <code>[1,11]</code>。</p>
+<h3>LAST_VALUE()</h3>
+<p>LAST_VALUE() 返回 <strong>最后一个</strong> 窗口范围的值。它与 FIRST_VALUE() 相反。</p>
+<p><strong>语法：</strong></p>
+<pre><code>LAST_VALUE(expr [IGNORE NULLS]) OVER(partition_by_clause order_by_clause [window_clause])
+</code></pre>
+<p><code>IGNORE NULLS</code> 从 v2.5.0 开始支持。它用于确定是否从计算中排除 <code>expr</code> 的 NULL 值。默认情况下，NULL 值包含在内，这意味着如果过滤结果中的最后一个值为 NULL，则返回 NULL。如果指定 IGNORE NULLS，则返回过滤结果中的最后一个非 NULL 值。如果所有值都为 NULL，即使指定 IGNORE NULLS，也返回 NULL。</p>
+<p>默认情况下，LAST_VALUE() 计算 <code>rows between unbounded preceding and current row</code>，它将当前行与其所有先行行进行比较。如果只想为每个分区显示一个值，请在 ORDER BY 之后使用 <code>rows between unbounded preceding and unbounded following</code>。</p>
+<p>StarRocks v3.5 开始支持 ARRAY 类型。您可以将 LAST_VALUE() 与 ARRAY 列结合使用，以获取窗口中的最后一个数组值。</p>
+<p><strong>示例</strong></p>
+<p><strong>示例 1：基本用法</strong></p>
+<p>返回组中每个成员的最后一个 <code>score</code>（降序），按 <code>subject</code> 分组。此示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<pre><code>select *,
+    last_value(score IGNORE NULLS)
+        over (
+            partition by subject
+            order by score desc
+            rows between unbounded preceding and unbounded following
+        ) as last
+from scores;
+</code></pre>
+<pre><code>+------+-------+---------+-------+------+
+| id   | name  | subject | score | last |
++------+-------+---------+-------+------+
+|    1 | lily  | english |   100 |   85 |
+|    2 | tom   | english |    98 |   85 |
+|    4 | amy   | english |    92 |   85 |
+|    5 | mike  | english |    85 |   85 |
+|    3 | jack  | english |  NULL |   85 |
+|    6 | amber | physics |   100 |   60 |
+|    3 | jack  | physics |    99 |   60 |
+|    4 | amy   | physics |    99 |   60 |
+|    5 | mike  | physics |    85 |   60 |
+|    1 | lily  | physics |    60 |   60 |
+|    2 | tom   | physics |  NULL |   60 |
+|    6 | amber | NULL    |    90 |   90 |
+|    3 | jack  | math    |    95 |   70 |
+|    6 | amber | math    |    92 |   70 |
+|    2 | tom   | math    |    80 |   70 |
+|    4 | amy   | math    |    80 |   70 |
+|    5 | mike  | math    |    70 |   70 |
+|    1 | lily  | math    |  NULL |   70 |
++------+-------+---------+-------+------+
+</code></pre>
+<p><strong>示例 2：将 LAST_VALUE() 与 ARRAY 类型结合使用</strong></p>
+<p>使用 FIRST_VALUE() 示例 2 中的相同表：</p>
+<pre><code>SELECT col_1, arr1,
+    LAST_VALUE(arr1) OVER (
+        ORDER BY col_1
+        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+    ) AS last_array
+FROM test_array_value;
+</code></pre>
+<p>输出：</p>
+<pre><code>+-------+--------+-----------+
+| col_1 | arr1   | last_array|
++-------+--------+-----------+
+|     1 | [1,11] | [5,55]    |
+|     2 | [2,22] | [5,55]    |
+|     3 | [3,33] | [5,55]    |
+|     4 | NULL   | [5,55]    |
+|     5 | [5,55] | [5,55]    |
++-------+--------+-----------+
+</code></pre>
+<p>窗口中所有行都返回最后一个数组值 <code>[5,55]</code>。</p>
+<h3>LAG()</h3>
+<p>返回比当前行滞后 <code>offset</code> 行的行的值。此函数常用于比较行之间的数据并过滤数据。</p>
+<p><code>LAG()</code> 可用于查询以下类型的数据：</p>
+<ul>
+<li>数值型：TINYINT, SMALLINT, INT, BIGINT, LARGEINT, FLOAT, DOUBLE, DECIMAL</li>
+<li>字符串型：CHAR, VARCHAR</li>
+<li>日期型：DATE, DATETIME</li>
+<li>StarRocks v2.5 开始支持 BITMAP 和 HLL。</li>
+<li>StarRocks v3.5 开始支持 ARRAY 类型。</li>
+</ul>
+<p><strong>语法：</strong></p>
+<pre><code>LAG(expr [IGNORE NULLS] [, offset[, default]])
+OVER([&lt;partition_by_clause&gt;] [&lt;order_by_clause&gt;])
+</code></pre>
+<p><strong>参数：</strong></p>
+<ul>
+<li><code>expr</code>：要计算的字段。</li>
+<li><code>offset</code>：偏移量。它必须是 <strong>正整数</strong>。如果未指定此参数，则默认为 1。</li>
+<li><code>default</code>：如果未找到匹配行，则返回的默认值。如果未指定此参数，则默认为 NULL。<code>default</code> 支持任何与 <code>expr</code> 类型兼容的表达式，从 4.0 版本开始，默认值不再必须是常量，它可以是列名。</li>
+<li><code>IGNORE NULLS</code> 从 v3.0 开始支持。它用于确定 <code>expr</code> 的 NULL 值是否包含在结果中。默认情况下，在计数 <code>offset</code> 行时包含 NULL 值，这意味着如果目标行的值为 NULL，则返回 NULL。请参阅示例 1。如果指定 IGNORE NULLS，则在计数 <code>offset</code> 行时忽略 NULL 值，系统会继续搜索 <code>offset</code> 个非 NULL 值。如果找不到 <code>offset</code> 个非 NULL 值，则返回 NULL 或 <code>default</code>（如果已指定）。请参阅示例 2。</li>
+</ul>
+<p><strong>示例</strong></p>
+<p><strong>示例 1: 未指定 IGNORE NULLS</strong></p>
+<p>创建表并插入值:</p>
+<pre><code>CREATE TABLE test_tbl (col_1 INT, col_2 INT)
+DISTRIBUTED BY HASH(col_1);
+
+INSERT INTO test_tbl VALUES
+    (1, NULL),
+    (2, 4),
+    (3, NULL),
+    (4, 2),
+    (5, NULL),
+    (6, 7),
+    (7, 6),
+    (8, 5),
+    (9, NULL),
+    (10, NULL);
+</code></pre>
+<p>查询此表中的数据，其中 <code>offset</code> 为 2，表示遍历前两行；<code>default</code> 为 0，表示如果没有找到匹配的行，则返回 0。</p>
+<p>输出:</p>
+<pre><code>SELECT col_1, col_2, LAG(col_2,2,0) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+---------------------------------------------+
+| col_1 | col_2 | lag(col_2, 2, 0) OVER (ORDER BY col_1 ASC ) |
++-------+-------+---------------------------------------------+
+|     1 |  NULL |                                           0 |
+|     2 |     4 |                                           0 |
+|     3 |  NULL |                                        NULL |
+|     4 |     2 |                                           4 |
+|     5 |  NULL |                                        NULL |
+|     6 |     7 |                                           2 |
+|     7 |     6 |                                        NULL |
+|     8 |     5 |                                           7 |
+|     9 |  NULL |                                           6 |
+|    10 |  NULL |                                           5 |
++-------+-------+---------------------------------------------+
+</code></pre>
+<p>对于前两行，不存在前两行，因此返回默认值 0。</p>
+<p>对于第 3 行中的 NULL，向后两行的值为 NULL，并且由于允许 NULL 值，因此返回 NULL。</p>
+<p><strong>示例 2: 指定 IGNORE NULLS</strong></p>
+<p>使用上述表和参数设置。</p>
+<pre><code>SELECT col_1, col_2, LAG(col_2 IGNORE NULLS,2,0) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+---------------------------------------------+
+| col_1 | col_2 | lag(col_2, 2, 0) OVER (ORDER BY col_1 ASC ) |
++-------+-------+---------------------------------------------+
+|     1 |  NULL |                                           0 |
+|     2 |     4 |                                           0 |
+|     3 |  NULL |                                           0 |
+|     4 |     2 |                                           0 |
+|     5 |  NULL |                                           4 |
+|     6 |     7 |                                           4 |
+|     7 |     6 |                                           2 |
+|     8 |     5 |                                           7 |
+|     9 |  NULL |                                           6 |
+|    10 |  NULL |                                           6 |
++-------+-------+---------------------------------------------+
+</code></pre>
+<p>对于第 1 到 4 行，系统无法在前几行中为它们各自找到两个非 NULL 值，因此返回默认值 0。</p>
+<p>对于第 7 行中的值 6，向后两行的值为 NULL，并且由于指定了 IGNORE NULLS，因此忽略 NULL。系统继续搜索非 NULL 值，并返回第 4 行中的 2。</p>
+<p><strong>示例 3: 将 LAG() 中的默认值设置为列名</strong></p>
+<p>使用上述表和参数设置。</p>
+<pre><code>SELECT col_1, col_2, LAG(col_2 ,2,col_1) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+-------------------------------------------------+
+| col_1 | col_2 | lag(col_2, 2, col_1) OVER (ORDER BY col_1 ASC ) |
++-------+-------+-------------------------------------------------+
+|     1 |  NULL |                                               1 |
+|     2 |     4 |                                               2 |
+|     3 |  NULL |                                            NULL |
+|     4 |     2 |                                               4 |
+|     5 |  NULL |                                            NULL |
+|     6 |     7 |                                               2 |
+|     7 |     6 |                                            NULL |
+|     8 |     5 |                                               7 |
+|     9 |  NULL |                                               6 |
+|    10 |  NULL |                                               5 |
++-------+-------+-------------------------------------------------+
+</code></pre>
+<p>如您所见，对于第 1 行和第 2 行，向后扫描时没有两个非 NULL 值，因此返回的默认值是当前行的 col_1 值。</p>
+<p>所有其他行的行为与示例 1 相同。</p>
+<p><strong>示例 4: 将 LAG() 与 ARRAY 类型一起使用</strong></p>
+<p>创建具有 ARRAY 列的表:</p>
+<pre><code>CREATE TABLE test_array_value (
+    col_1 INT,
+    arr1 ARRAY&lt;INT&gt;,
+    arr2 ARRAY&lt;INT&gt; NOT NULL
+) DISTRIBUTED BY HASH(col_1);
+
+INSERT INTO test_array_value (col_1, arr1, arr2) VALUES
+    (1, [1, 11], [101, 111]),
+    (2, [2, 22], [102, 112]),
+    (3, [3, 33], [103, 113]),
+    (4, NULL,    [104, 114]),
+    (5, [5, 55], [105, 115]),
+    (6, [6, 66], [106, 116]);
+</code></pre>
+<p>使用 LAG() 和 ARRAY 类型查询数据:</p>
+<pre><code>SELECT col_1, arr1, LAG(arr1, 2, arr2) OVER (ORDER BY col_1) AS lag_result
+FROM test_array_value;
+</code></pre>
+<p>输出:</p>
+<pre><code>+-------+--------+-------------+
+| col_1 | arr1   | lag_result  |
++-------+--------+-------------+
+|     1 | [1,11] | [101,111]   |
+|     2 | [2,22] | [102,112]   |
+|     3 | [3,33] | [1,11]      |
+|     4 | NULL   | [2,22]      |
+|     5 | [5,55] | [3,33]      |
+|     6 | [6,66] | NULL        |
++-------+--------+-------------+
+</code></pre>
+<p>对于前两行，不存在前两行，因此返回 <code>arr2</code> 中的默认值。</p>
+<h3>LEAD()</h3>
+<p>返回领先当前行 <code>offset</code> 行的行的值。此函数通常用于比较行之间的值和筛选数据。</p>
+<p>可由 <code>LEAD()</code> 查询的数据类型与 <a href="#lag">LAG()</a>。</p>
+<p><strong>语法:</strong></p>
+<pre><code>LEAD(expr [IGNORE NULLS] [, offset[, default]])
+OVER([&lt;partition_by_clause&gt;] [&lt;order_by_clause&gt;])
+</code></pre>
+<p><strong>参数:</strong></p>
+<ul>
+<li><code>expr</code>: 要计算的字段。</li>
+<li><code>offset</code>: 偏移量。它必须是一个正整数。如果未指定此参数，则默认为 1。</li>
+<li><code>default</code>: 如果未找到匹配的行，则返回的默认值。如果未指定此参数，则默认为 NULL。<code>default</code> 支持任何类型与 <code>expr</code> 兼容的表达式，从 4.0 版本开始，默认值不再必须是常量，它可以是列名。</li>
+<li><code>IGNORE NULLS</code> 从 v3.0 开始支持。它用于确定 <code>expr</code> 的 NULL 值是否包含在结果中。默认情况下，在计数 <code>offset</code> 行时包含 NULL 值，这意味着如果目标行的值为 NULL，则返回 NULL。请参阅示例 1。如果指定 IGNORE NULLS，则在计数 <code>offset</code> 行时忽略 NULL 值，系统继续搜索 <code>offset</code> 个非 NULL 值。如果找不到 <code>offset</code> 个非 NULL 值，则返回 NULL 或 <code>default</code>（如果已指定）。请参阅示例 2。</li>
+</ul>
+<p><strong>示例</strong></p>
+<p><strong>示例 1: 未指定 IGNORE NULLS</strong></p>
+<p>创建表并插入值:</p>
+<pre><code>CREATE TABLE test_tbl (col_1 INT, col_2 INT)
+DISTRIBUTED BY HASH(col_1);
+
+INSERT INTO test_tbl VALUES
+    (1, NULL),
+    (2, 4),
+    (3, NULL),
+    (4, 2),
+    (5, NULL),
+    (6, 7),
+    (7, 6),
+    (8, 5),
+    (9, NULL),
+    (10, NULL);
+</code></pre>
+<p>查询此表中的数据，其中 <code>offset</code> 为 2，表示遍历后续两行；<code>default</code> 为 0，表示如果没有找到匹配的行，则返回 0。</p>
+<p>输出:</p>
+<pre><code>SELECT col_1, col_2, LEAD(col_2,2,0) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+----------------------------------------------+
+| col_1 | col_2 | lead(col_2, 2, 0) OVER (ORDER BY col_1 ASC ) |
++-------+-------+----------------------------------------------+
+|     1 |  NULL |                                         NULL |
+|     2 |     4 |                                            2 |
+|     3 |  NULL |                                         NULL |
+|     4 |     2 |                                            7 |
+|     5 |  NULL |                                            6 |
+|     6 |     7 |                                            5 |
+|     7 |     6 |                                         NULL |
+|     8 |     5 |                                         NULL |
+|     9 |  NULL |                                            0 |
+|    10 |  NULL |                                            0 |
++-------+-------+----------------------------------------------+
+</code></pre>
+<p>对于第一行，向前两行的值为 NULL，并且由于允许 NULL 值，因此返回 NULL。</p>
+<p>对于最后两行，不存在后续两行，因此返回默认值 0。</p>
+<p><strong>示例 2: 指定 IGNORE NULLS</strong></p>
+<p>使用上述表和参数设置。</p>
+<pre><code>SELECT col_1, col_2, LEAD(col_2 IGNORE NULLS,2,0) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+----------------------------------------------+
+| col_1 | col_2 | lead(col_2, 2, 0) OVER (ORDER BY col_1 ASC ) |
++-------+-------+----------------------------------------------+
+|     1 |  NULL |                                            2 |
+|     2 |     4 |                                            7 |
+|     3 |  NULL |                                            7 |
+|     4 |     2 |                                            6 |
+|     5 |  NULL |                                            6 |
+|     6 |     7 |                                            5 |
+|     7 |     6 |                                            0 |
+|     8 |     5 |                                            0 |
+|     9 |  NULL |                                            0 |
+|    10 |  NULL |                                            0 |
++-------+-------+----------------------------------------------+
+</code></pre>
+<p>对于第 7 到 10 行，系统无法在后续行中找到两个非 NULL 值，因此返回默认值 0。</p>
+<p>对于第一行，向前两行的值为 NULL，并且由于指定了 IGNORE NULLS，NULL 被忽略。系统继续搜索第二个非 NULL 值，并返回第 4 行中的 2。</p>
+<p><strong>示例 3：将 LEAD() 中的默认值设置为列名</strong></p>
+<p>使用上述表格和参数设置。</p>
+<pre><code>SELECT col_1, col_2, LEAD(col_2 ,2,col_1) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+--------------------------------------------------+
+| col_1 | col_2 | lead(col_2, 2, col_1) OVER (ORDER BY col_1 ASC ) |
++-------+-------+--------------------------------------------------+
+|     1 |  NULL |                                             NULL |
+|     2 |     4 |                                                2 |
+|     3 |  NULL |                                             NULL |
+|     4 |     2 |                                                7 |
+|     5 |  NULL |                                                6 |
+|     6 |     7 |                                                5 |
+|     7 |     6 |                                             NULL |
+|     8 |     5 |                                             NULL |
+|     9 |  NULL |                                                9 |
+|    10 |  NULL |                                               10 |
++-------+-------+--------------------------------------------------+
+</code></pre>
+<p>如您所见，对于第 9 行和第 10 行，向前扫描时没有两个非 NULL 值，因此返回的默认值是当前行的 col_1 值。</p>
+<p>所有其他行的行为与示例 1 相同。</p>
+<p><strong>示例 4：将 LEAD() 与 ARRAY 类型一起使用</strong></p>
+<p>使用 LAG() 示例 4 中的相同表格：</p>
+<pre><code>SELECT col_1, arr1, LEAD(arr1, 2, arr2) OVER (ORDER BY col_1) AS lead_result
+FROM test_array_value;
+</code></pre>
+<p>输出：</p>
+<pre><code>+-------+--------+-------------+
+| col_1 | arr1   | lead_result |
++-------+--------+-------------+
+|     1 | [1,11] | [3,33]      |
+|     2 | [2,22] | NULL        |
+|     3 | [3,33] | [5,55]      |
+|     4 | NULL   | [6,66]      |
+|     5 | [5,55] | [105,115]   |
+|     6 | [6,66] | [106,116]   |
++-------+--------+-------------+
+</code></pre>
+<p>对于最后两行，不存在后续的两行，因此返回 <code>arr2</code> 中的默认值。</p>
+<h3>MAX()</h3>
+<p>返回当前窗口中指定行的最大值。</p>
+<p><strong>语法：</strong></p>
+<pre><code>MAX(expr) [OVER (analytic_clause)]
+</code></pre>
+<p><strong>示例</strong></p>
+<p>计算从第一行到当前行之后一行的最大值。此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>select *,
+    max(scores)
+        over (
+            partition by subject
+            order by score
+            rows between unbounded preceding and 1 following
+        ) as max
+from scores
+where subject in (&#39;math&#39;);
+</code></pre>
+<pre><code>+------+-------+---------+-------+------+
+| id   | name  | subject | score | max  |
++------+-------+---------+-------+------+
+|    1 | lily  | math    |  NULL |   70 |
+|    5 | mike  | math    |    70 |   80 |
+|    2 | tom   | math    |    80 |   80 |
+|    4 | amy   | math    |    80 |   92 |
+|    6 | amber | math    |    92 |   95 |
+|    3 | jack  | math    |    95 |   95 |
++------+-------+---------+-------+------+
+</code></pre>
+<p>以下示例计算 <code>math</code> 科目所有行中的最高分。</p>
+<pre><code>select *,
+    max(score)
+        over (
+            partition by subject
+            order by score
+            rows between unbounded preceding and unbounded following
+        ) as max
+from scores
+where subject in (&#39;math&#39;);
+</code></pre>
+<p>从 StarRocks 2.4 开始，您可以将行范围指定为 <code>rows between n preceding and n following</code>，这意味着您可以捕获当前行之前的 <code>n</code> 行和当前行之后的 <code>n</code> 行。</p>
+<p>示例语句：</p>
+<pre><code>select *,
+    max(score)
+        over (
+            partition by subject
+            order by score
+            rows between 3 preceding and 2 following) as max
+from scores
+where subject in (&#39;math&#39;);
+</code></pre>
+<h3>MIN()</h3>
+<p>返回当前窗口中指定行的最小值。</p>
+<p><strong>语法：</strong></p>
+<pre><code>MIN(expr) [OVER (analytic_clause)]
+</code></pre>
+<p><strong>示例</strong></p>
+<p>计算数学科目所有行中的最低分。此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>select *,
+    min(score)
+        over (
+            partition by subject
+            order by score
+            rows between unbounded preceding and unbounded following)
+            as min
+from scores
+where subject in (&#39;math&#39;);
+</code></pre>
+<pre><code>+------+-------+---------+-------+------+
+| id   | name  | subject | score | min  |
++------+-------+---------+-------+------+
+|    1 | lily  | math    |  NULL |   70 |
+|    5 | mike  | math    |    70 |   70 |
+|    2 | tom   | math    |    80 |   70 |
+|    4 | amy   | math    |    80 |   70 |
+|    6 | amber | math    |    92 |   70 |
+|    3 | jack  | math    |    95 |   70 |
++------+-------+---------+-------+------+
+</code></pre>
+<p>从 StarRocks 2.4 开始，您可以将行范围指定为 <code>rows between n preceding and n following</code>，这意味着您可以捕获当前行之前的 <code>n</code> 行和当前行之后的 <code>n</code> 行。</p>
+<p>示例语句：</p>
+<pre><code>select *,
+    min(score)
+        over (
+            partition by subject
+            order by score
+            rows between 3 preceding and 2 following) as max
+from scores
+where subject in (&#39;math&#39;);
+</code></pre>
+<h3>NTILE()</h3>
+<p>NTILE() 函数将分区中已排序的行尽可能平均地划分为指定数量的 <code>num_buckets</code>，将划分后的行存储在各自的桶中，从 1 <code>[1, 2, ..., num_buckets]</code> 开始，并返回每行所在的桶号。</p>
+<p>关于桶的大小：</p>
+<ul>
+<li>如果行数可以被指定数量的 <code>num_buckets</code> 整除，则所有桶的大小都相同。</li>
+<li>如果行数不能被指定数量的 <code>num_buckets</code> 整除，则会有两种不同大小的桶。大小差异为 1。行数较多的桶将排在行数较少的桶前面。</li>
+</ul>
+<p><strong>语法：</strong></p>
+<pre><code>NTILE (num_buckets) OVER (partition_by_clause order_by_clause)
+</code></pre>
+<p><code>num_buckets</code>：要创建的桶的数量。该值必须是一个正整数常量，其最大值为 <code>2^63 - 1</code>。</p>
+<p>NTILE() 函数中不允许使用窗口子句。</p>
+<p>NTILE() 函数返回 BIGINT 类型的数据。</p>
+<p><strong>示例</strong></p>
+<p>以下示例将分区中的所有行划分为两个桶。此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>select *,
+    ntile(2)
+        over (
+            partition by subject
+            order by score
+        ) as bucket_id
+from scores;
+</code></pre>
+<p>输出：</p>
+<pre><code>+------+-------+---------+-------+-----------+
+| id   | name  | subject | score | bucket_id |
++------+-------+---------+-------+-----------+
+|    6 | amber | NULL    |    90 |         1 |
+|    1 | lily  | math    |  NULL |         1 |
+|    5 | mike  | math    |    70 |         1 |
+|    2 | tom   | math    |    80 |         1 |
+|    4 | amy   | math    |    80 |         2 |
+|    6 | amber | math    |    92 |         2 |
+|    3 | jack  | math    |    95 |         2 |
+|    3 | jack  | english |  NULL |         1 |
+|    5 | mike  | english |    85 |         1 |
+|    4 | amy   | english |    92 |         1 |
+|    2 | tom   | english |    98 |         2 |
+|    1 | lily  | english |   100 |         2 |
+|    2 | tom   | physics |  NULL |         1 |
+|    1 | lily  | physics |    60 |         1 |
+|    5 | mike  | physics |    85 |         1 |
+|    3 | jack  | physics |    99 |         2 |
+|    4 | amy   | physics |    99 |         2 |
+|    6 | amber | physics |   100 |         2 |
++------+-------+---------+-------+-----------+
+</code></pre>
+<p>如上例所示，当 <code>num_buckets</code> 为 <code>2</code> 时：</p>
+<ul>
+<li>对于第一行，此分区只有此记录，并且只分配给一个桶。</li>
+<li>对于第 2 到 7 行，该分区有 6 条记录，前 3 条记录分配给桶 1，其他 3 条记录分配给桶 2。</li>
+</ul>
+<h3>PERCENT_RANK()</h3>
+<p>计算结果集中行的相对百分比排名。</p>
+<p>PERCENT_RANK() 使用以下公式计算，其中 <code>Rank</code> 表示当前行在分区中的排名。</p>
+<pre><code>(Rank - 1)/(Rows in partition - 1)
+</code></pre>
+<p>返回值范围从 0 到 1。此函数对于百分位数计算和分析数据分布非常有用。它从 v3.2 开始支持。</p>
+<p><strong>语法：</strong></p>
+<pre><code>PERCENT_RANK() OVER (partition_by_clause order_by_clause)
+</code></pre>
+<p>PERCENT_RANK() 必须与 ORDER BY 一起使用，以将分区行按所需顺序排序。</p>
+<p><strong>示例</strong></p>
+<p>以下示例显示了 <code>math</code> 组中每个 <code>score</code> 的相对排名。此示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<pre><code>SELECT *,
+    PERCENT_RANK()
+        OVER (
+            PARTITION BY subject
+            ORDER BY score
+        ) AS `percent_rank`
+FROM scores where subject in (&#39;math&#39;);
+</code></pre>
+<pre><code>+------+-------+---------+-------+--------------+
+| id   | name  | subject | score | percent_rank |
++------+-------+---------+-------+--------------+
+|    1 | lily  | math    |  NULL |            0 |
+|    5 | mike  | math    |    70 |          0.2 |
+|    2 | tom   | math    |    80 |          0.4 |
+|    4 | amy   | math    |    80 |          0.4 |
+|    6 | amber | math    |    92 |          0.8 |
+|    3 | jack  | math    |    95 |            1 |
++------+-------+---------+-------+--------------+
+</code></pre>
+<h3>RANK()</h3>
+<p>RANK() 函数用于表示排名。与 DENSE_RANK() 不同，RANK() 将会<strong>出现空缺</strong>数字。例如，如果出现两个并列的 1，则 RANK() 的第三个数字将是 3 而不是 2。</p>
+<p><strong>语法：</strong></p>
+<pre><code>RANK() OVER(partition_by_clause order_by_clause)
+</code></pre>
+<p><strong>示例</strong></p>
+<p>对组中的数学分数进行排名。此示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<pre><code>select *,
+    rank() over(
+        partition by subject
+        order by score desc
+        ) as `rank`
+from scores where subject in (&#39;math&#39;);
+</code></pre>
+<pre><code>+------+-------+---------+-------+------+
+| id   | name  | subject | score | rank |
++------+-------+---------+-------+------+
+|    3 | jack  | math    |    95 |    1 |
+|    6 | amber | math    |    92 |    2 |
+|    4 | amy   | math    |    80 |    3 |
+|    2 | tom   | math    |    80 |    3 |
+|    5 | mike  | math    |    70 |    5 |
+|    1 | lily  | math    |  NULL |    6 |
++------+-------+---------+-------+------+
+</code></pre>
+<p>结果数据有两行分数为 80。它们都排名第 3。下一个分数 70 的排名是 5。</p>
+<h3>ROW_NUMBER()</h3>
+<p>为分区的每一行返回一个从 1 开始连续递增的整数。与 RANK() 和 DENSE_RANK() 不同，ROW_NUMBER() 返回的值<strong>不重复或有空缺</strong>并且<strong>连续递增</strong>。</p>
+<p><strong>语法：</strong></p>
+<pre><code>ROW_NUMBER() OVER(partition_by_clause order_by_clause)
+</code></pre>
+<p><strong>示例</strong></p>
+<p>对组中的数学分数进行排名。此示例使用 <a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code> 中的数据。</p>
+<pre><code>select *, row_number() over(
+    partition by subject
+    order by score desc) as `rank`
+from scores where subject in (&#39;math&#39;);
+</code></pre>
+<pre><code>+------+-------+---------+-------+------+
+| id   | name  | subject | score | rank |
++------+-------+---------+-------+------+
+|    3 | jack  | math    |    95 |    1 |
+|    6 | amber | math    |    92 |    2 |
+|    2 | tom   | math    |    80 |    3 |
+|    4 | amy   | math    |    80 |    4 |
+|    5 | mike  | math    |    70 |    5 |
+|    1 | lily  | math    |  NULL |    6 |
++------+-------+---------+-------+------+
+</code></pre>
+<h3>QUALIFY()</h3>
+<p>QUALIFY 子句用于过滤窗口函数的结果。在 SELECT 语句中，您可以使用 QUALIFY 子句对列应用条件以过滤结果。QUALIFY 类似于聚合函数中的 HAVING 子句。此函数从 v2.5 开始支持。</p>
+<p>QUALIFY 简化了 SELECT 语句的编写。</p>
+<p>在使用 QUALIFY 之前，SELECT 语句可能如下所示：</p>
+<pre><code>SELECT *
+FROM (SELECT DATE,
+             PROVINCE_CODE,
+             TOTAL_SCORE,
+             ROW_NUMBER() OVER(PARTITION BY PROVINCE_CODE ORDER BY TOTAL_SCORE) AS SCORE_ROWNUMBER
+      FROM example_table) T1
+WHERE T1.SCORE_ROWNUMBER = 1;
+</code></pre>
+<p>使用 QUALIFY 后，语句缩短为：</p>
+<pre><code>SELECT DATE, PROVINCE_CODE, TOTAL_SCORE
+FROM example_table
+QUALIFY ROW_NUMBER() OVER(PARTITION BY PROVINCE_CODE ORDER BY TOTAL_SCORE) = 1;
+</code></pre>
+<p>QUALIFY 仅支持以下三种窗口函数：ROW_NUMBER()、RANK() 和 DENSE_RANK()。</p>
+<p><strong>语法：</strong></p>
+<pre><code>SELECT &lt;column_list&gt;
+FROM &lt;data_source&gt;
+[GROUP BY ...]
+[HAVING ...]
+QUALIFY &lt;window_function&gt;
+[ ... ]
+</code></pre>
+<p><strong>参数：</strong></p>
+<p><code>&lt;column_list&gt;</code>：您要从中获取数据的列。</p>
+<p><code>&lt;data_source&gt;</code>：数据源通常是一个表。</p>
+<p><code>&lt;window_function&gt;</code>：<code>QUALIFY</code> 子句只能后跟窗口函数，包括 ROW_NUMBER()、RANK() 和 DENSE_RANK()。</p>
+<p><strong>示例</strong></p>
+<pre><code>-- 创建表。
+CREATE TABLE sales_record (
+   city_id INT,
+   item STRING,
+   sales INT
+) DISTRIBUTED BY HASH(`city_id`);
+
+-- 将数据插入表中。
+insert into sales_record values
+(1,&#39;fruit&#39;,95),
+(2,&#39;drinks&#39;,70),
+(3,&#39;fruit&#39;,87),
+(4,&#39;drinks&#39;,98);
+
+-- 从表中查询数据。
+select * from sales_record order by city_id;
++---------+--------+-------+
+| city_id | item   | sales |
++---------+--------+-------+
+|       1 | fruit  |    95 |
+|       2 | drinks |    70 |
+|       3 | fruit  |    87 |
+|       4 | drinks |    98 |
++---------+--------+-------+
+</code></pre>
+<p><strong>示例 1：从表中获取行号大于 1 的记录</strong></p>
+<pre><code>SELECT city_id, item, sales
+FROM sales_record
+QUALIFY row_number() OVER (ORDER BY city_id) &gt; 1;
++---------+--------+-------+
+| city_id | item   | sales |
++---------+--------+-------+
+|       2 | drinks |    70 |
+|       3 | fruit  |    87 |
+|       4 | drinks |    98 |
++---------+--------+-------+
+</code></pre>
+<p><strong>示例 2：从表的每个分区中获取行号为 1 的记录</strong></p>
+<p>该表通过 <code>item</code> 分为两个分区，并返回每个分区的首行。</p>
+<pre><code>SELECT city_id, item, sales
+FROM sales_record
+QUALIFY ROW_NUMBER() OVER (PARTITION BY item ORDER BY city_id) = 1
+ORDER BY city_id;
++---------+--------+-------+
+| city_id | item   | sales |
++---------+--------+-------+
+|       1 | fruit  |    95 |
+|       2 | drinks |    70 |
++---------+--------+-------+
+2 rows in set (0.01 sec)
+</code></pre>
+<p><strong>示例 3：从表的每个分区中获取销售排名第一的记录</strong></p>
+<p>该表通过 <code>item</code> 分为两个分区，并返回每个分区中销售额最高的行。</p>
+<pre><code>SELECT city_id, item, sales
+FROM sales_record
+QUALIFY RANK() OVER (PARTITION BY item ORDER BY sales DESC) = 1
+ORDER BY city_id;
++---------+--------+-------+
+| city_id | item   | sales |
++---------+--------+-------+
+|       1 | fruit  |    95 |
+|       4 | drinks |    98 |
++---------+--------+-------+
+</code></pre>
+<p><strong>使用说明：</strong></p>
+<ul>
+<li><p>QUALIFY 仅支持以下三种窗口函数：ROW_NUMBER()、RANK() 和 DENSE_RANK()。</p>
+</li>
+<li><p>包含 QUALIFY 的查询中子句的执行顺序如下：</p>
+</li>
+</ul>
+<ol>
+<li>FROM</li>
+<li>WHERE</li>
+<li>GROUP BY</li>
+<li>HAVING</li>
+<li>Window</li>
+<li>QUALIFY</li>
+<li>DISTINCT</li>
+<li>ORDER BY</li>
+<li>LIMIT</li>
+</ol>
+<h3>SUM()</h3>
+<p>计算指定行的总和。</p>
+<p><strong>语法：</strong></p>
+<pre><code>SUM([DISTINCT] expr) [OVER (analytic_clause)]
+</code></pre>
+<p><code>DISTINCT</code> 从 StarRocks v4.0 开始支持。指定时，SUM() 仅对窗口中的不同值求和。</p>
+<p><strong>窗口帧限制：</strong></p>
+<p>当使用 SUM(DISTINCT) 作为窗口函数时，仅支持 RANGE 帧。不支持 ROWS 帧。</p>
+<p><strong>示例</strong></p>
+<p>这些示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<p><strong>示例 1：基本用法</strong></p>
+<p>按 <code>subject</code> 对数据进行分组，并计算组内所有行的分数总和。</p>
+<pre><code>select *,
+    sum(score)
+        over (
+            partition by subject
+            order by score
+            rows between unbounded preceding and unbounded following
+        ) as &#39;sum&#39;
+from scores;
+</code></pre>
+<pre><code>+------+-------+---------+-------+------+
+| id   | name  | subject | score | sum  |
++------+-------+---------+-------+------+
+|    6 | amber | NULL    |    90 |   90 |
+|    1 | lily  | math    |  NULL |  417 |
+|    5 | mike  | math    |    70 |  417 |
+|    2 | tom   | math    |    80 |  417 |
+|    4 | amy   | math    |    80 |  417 |
+|    6 | amber | math    |    92 |  417 |
+|    3 | jack  | math    |    95 |  417 |
+|    3 | jack  | english |  NULL |  375 |
+|    5 | mike  | english |    85 |  375 |
+|    4 | amy   | english |    92 |  375 |
+|    2 | tom   | english |    98 |  375 |
+|    1 | lily  | english |   100 |  375 |
+|    2 | tom   | physics |  NULL |  443 |
+|    1 | lily  | physics |    60 |  443 |
+|    5 | mike  | physics |    85 |  443 |
+|    3 | jack  | physics |    99 |  443 |
+|    4 | amy   | physics |    99 |  443 |
+|    6 | amber | physics |   100 |  443 |
++------+-------+---------+-------+------+
+</code></pre>
+<p><strong>示例 2：在整个窗口上使用 SUM(DISTINCT)</strong></p>
+<p>计算所有行的不同分数总和：</p>
+<pre><code>SELECT id, subject, score,
+    SUM(DISTINCT score) OVER () AS distinct_sum
+FROM test_scores;
+</code></pre>
+<p>输出：</p>
+<pre><code>+----+---------+-------+-------------+
+| id | subject | score | distinct_sum|
++----+---------+-------+-------------+
+|  1 | math    |    80 |          255|
+|  2 | math    |    85 |          255|
+|  3 | math    |    80 |          255|
+|  4 | english |    90 |          255|
+|  5 | english |    85 |          255|
+|  6 | english |    90 |          255|
++----+---------+-------+-------------+
+</code></pre>
+<p>不同的总和为 255 (80 + 85 + 90)。</p>
+<p><strong>示例 3：在带 RANGE 帧的框架窗口上使用 SUM(DISTINCT)</strong></p>
+<p>使用 RANGE 帧计算每个主题分区中不同分数的总和：</p>
+<pre><code>SELECT id, subject, score,
+    SUM(DISTINCT score) OVER (
+        PARTITION BY subject
+        ORDER BY score
+        RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS distinct_sum
+FROM test_scores;
+</code></pre>
+<p>输出：</p>
+<pre><code>+----+---------+-------+-------------+
+| id | subject | score | distinct_sum|
++----+---------+-------+-------------+
+|  1 | math    |    80 |           80|
+|  3 | math    |    80 |           80|
+|  2 | math    |    85 |          165|
+|  5 | english |    85 |           85|
+|  4 | english |    90 |          175|
+|  6 | english |    90 |          175|
++----+---------+-------+-------------+
+</code></pre>
+<p>对于每一行，该函数计算从分区开始到当前行分数（包括当前行分数）的所有不同分数的总和。</p>
+<h3>VARIANCE, VAR_POP, VARIANCE_POP</h3>
+<p>返回表达式的总体方差。VAR_POP 和 VARIANCE_POP 是 VARIANCE 的别名。自 v2.5.10 起，这些函数可用作窗口函数。</p>
+<p><strong>语法：</strong></p>
+<pre><code>VARIANCE(expr) OVER([partition_by_clause] [order_by_clause] [order_by_clause window_clause])
+</code></pre>
+<p>从 2.5.13、3.0.7、3.1.4 及更高版本开始，此窗口函数支持 ORDER BY 和 Window 子句。</p>
+<p><strong>参数：</strong></p>
+<p>如果 <code>expr</code> 是表列，则它必须评估为 TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE 或 DECIMAL。</p>
+<p><strong>示例</strong></p>
+<p>此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>select *,
+    variance(score)
+        over (
+            partition by subject
+            order by score
+        ) as &#39;variance&#39;
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+--------------------+
+| id   | name  | subject | score | variance           |
++------+-------+---------+-------+--------------------+
+|    1 | lily  | math    |  NULL |               NULL |
+|    5 | mike  | math    |    70 |                  0 |
+|    2 | tom   | math    |    80 | 22.222222222222225 |
+|    4 | amy   | math    |    80 | 22.222222222222225 |
+|    6 | amber | math    |    92 |  60.74999999999997 |
+|    3 | jack  | math    |    95 |  82.23999999999998 |
++------+-------+---------+-------+--------------------+
+</code></pre>
+<h3>VAR_SAMP, VARIANCE_SAMP</h3>
+<p>返回表达式的样本方差。自 v2.5.10 起，这些函数可用作窗口函数。</p>
+<p><strong>语法：</strong></p>
+<pre><code>VAR_SAMP(expr) OVER([partition_by_clause] [order_by_clause] [order_by_clause window_clause])
+</code></pre>
+<p>从 2.5.13、3.0.7、3.1.4 及更高版本开始，此窗口函数支持 ORDER BY 和 Window 子句。</p>
+<p><strong>参数：</strong></p>
+<p>如果 <code>expr</code> 是表列，则它必须评估为 TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE 或 DECIMAL。</p>
+<p><strong>示例</strong></p>
+<p>此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>select *,
+    VAR_SAMP(score)
+       over (partition by subject
+            order by score) as VAR_SAMP
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+--------------------+
+| id   | name  | subject | score | VAR_SAMP           |
++------+-------+---------+-------+--------------------+
+|    1 | lily  | math    |  NULL |               NULL |
+|    5 | mike  | math    |    70 |                  0 |
+|    2 | tom   | math    |    80 | 33.333333333333336 |
+|    4 | amy   | math    |    80 | 33.333333333333336 |
+|    6 | amber | math    |    92 |  80.99999999999996 |
+|    3 | jack  | math    |    95 | 102.79999999999997 |
++------+-------+---------+-------+--------------------+
+</code></pre>
+<h3>STD, STDDEV, STDDEV_POP</h3>
+<p>返回表达式的标准差。自 v2.5.10 起，这些函数可用作窗口函数。</p>
+<p><strong>语法：</strong></p>
+<pre><code>STD(expr) OVER([partition_by_clause] [order_by_clause] [order_by_clause window_clause])
+</code></pre>
+<p>从 2.5.13、3.0.7、3.1.4 及更高版本开始，此窗口函数支持 ORDER BY 和 Window 子句。</p>
+<p><strong>参数：</strong></p>
+<p>如果 <code>expr</code> 是表列，则它必须评估为 TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE 或 DECIMAL。</p>
+<p><strong>示例</strong></p>
+<p>此示例使用以下数据：<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a> <code>scores</code>。</p>
+<pre><code>select *, STD(score)
+    over (
+        partition by subject
+        order by score) as std
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+-------------------+
+| id   | name  | subject | score | std               |
++------+-------+---------+-------+-------------------+
+|    1 | lily  | math    |  NULL |              NULL |
+|    5 | mike  | math    |    70 |                 0 |
+|    4 | amy   | math    |    80 | 4.714045207910317 |
+|    2 | tom   | math    |    80 | 4.714045207910317 |
+|    6 | amber | math    |    92 | 7.794228634059946 |
+|    3 | jack  | math    |    95 | 9.068627239003707 |
++------+-------+---------+-------+-------------------+
+</code></pre>
+<h3>STDDEV_SAMP</h3>
+<p>返回表达式的样本标准差。自 v2.5.10 起，此函数可用作窗口函数。</p>
+<p><strong>语法：</strong></p>
+<pre><code>STDDEV_SAMP(expr) OVER([partition_by_clause] [order_by_clause] [order_by_clause window_clause])
+</code></pre>
+<p>从 2.5.13、3.0.7、3.1.4 及更高版本开始，此窗口函数支持 ORDER BY 和 Window 子句。</p>
+<p><strong>参数：</strong></p>
+<p>如果 <code>expr</code> 是表列，则它必须评估为 TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE 或 DECIMAL。</p>
+<p><strong>示例</strong></p>
+<p>本示例使用<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a><code>scores</code> 中的数据。</p>
+<pre><code>select *, STDDEV_SAMP(score)
+    over (
+        partition by subject
+        order by score
+        ) as STDDEV_SAMP
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+--------------------+
+| id   | name  | subject | score | STDDEV_SAMP        |
++------+-------+---------+-------+--------------------+
+|    1 | lily  | math    |  NULL |               NULL |
+|    5 | mike  | math    |    70 |                  0 |
+|    2 | tom   | math    |    80 |  5.773502691896258 |
+|    4 | amy   | math    |    80 |  5.773502691896258 |
+|    6 | amber | math    |    92 |  8.999999999999998 |
+|    3 | jack  | math    |    95 | 10.139033484509259 |
++------+-------+---------+-------+--------------------+
+
+select *, STDDEV_SAMP(score)
+    over (
+        partition by subject
+        order by score
+        rows between unbounded preceding and 1 following) as STDDEV_SAMP
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+--------------------+
+| id   | name  | subject | score | STDDEV_SAMP        |
++------+-------+---------+-------+--------------------+
+|    1 | lily  | math    |  NULL |                  0 |
+|    5 | mike  | math    |    70 | 7.0710678118654755 |
+|    2 | tom   | math    |    80 |  5.773502691896258 |
+|    4 | amy   | math    |    80 |  8.999999999999998 |
+|    6 | amber | math    |    92 | 10.139033484509259 |
+|    3 | jack  | math    |    95 | 10.139033484509259 |
++------+-------+---------+-------+--------------------+
+</code></pre>
+<h3>COVAR_SAMP</h3>
+<p>返回两个表达式的样本协方差。此函数从 v2.5.10 开始支持。它也是一个聚合函数。</p>
+<p><strong>语法：</strong></p>
+<pre><code>COVAR_SAMP(expr1,expr2) OVER([partition_by_clause] [order_by_clause] [order_by_clause window_clause])
+</code></pre>
+<p>从 2.5.13、3.0.7、3.1.4 及更高版本开始，此窗口函数支持 ORDER BY 和 Window 子句。</p>
+<p><strong>参数：</strong></p>
+<p>如果 <code>expr</code> 是表列，则它必须求值为 TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE 或 DECIMAL。</p>
+<p><strong>示例</strong></p>
+<p>本示例使用<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a><code>scores</code> 中的数据。</p>
+<pre><code>select *, COVAR_SAMP(id, score)
+    over (
+        partition by subject
+        order by score) as covar_samp
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+----------------------+
+| id   | name  | subject | score | covar_samp           |
++------+-------+---------+-------+----------------------+
+|    1 | lily  | math    |  NULL |                 NULL |
+|    5 | mike  | math    |    70 |                    0 |
+|    2 | tom   | math    |    80 |   -6.666666666666668 |
+|    4 | amy   | math    |    80 |   -6.666666666666668 |
+|    6 | amber | math    |    92 |                  4.5 |
+|    3 | jack  | math    |    95 | -0.24999999999999822 |
++------+-------+---------+-------+----------------------+
+
+select *, COVAR_SAMP(id,score)
+    over (
+        partition by subject
+        order by score
+        rows between unbounded preceding and 1 following) as COVAR_SAMP
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+----------------------+
+| id   | name  | subject | score | COVAR_SAMP           |
++------+-------+---------+-------+----------------------+
+|    1 | lily  | math    |  NULL |                    0 |
+|    5 | mike  | math    |    70 |                   -5 |
+|    4 | amy   | math    |    80 |   -6.666666666666661 |
+|    2 | tom   | math    |    80 |    4.500000000000004 |
+|    6 | amber | math    |    92 | -0.24999999999999467 |
+|    3 | jack  | math    |    95 | -0.24999999999999467 |
+</code></pre>
+<h3>COVAR_POP</h3>
+<p>返回两个表达式的总体协方差。此函数从 v2.5.10 开始支持。它也是一个聚合函数。</p>
+<p><strong>语法：</strong></p>
+<pre><code>COVAR_POP(expr1, expr2) OVER([partition_by_clause] [order_by_clause] [order_by_clause window_clause])
+</code></pre>
+<p>从 2.5.13、3.0.7、3.1.4 及更高版本开始，此窗口函数支持 ORDER BY 和 Window 子句。</p>
+<p><strong>参数：</strong></p>
+<p>如果 <code>expr</code> 是表列，则它必须求值为 TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE 或 DECIMAL。</p>
+<p><strong>示例</strong></p>
+<p>本示例使用<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a><code>scores</code> 中的数据。</p>
+<pre><code>select *, COVAR_POP(id, score)
+    over (
+        partition by subject
+        order by score) as covar_pop
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+----------------------+
+| id   | name  | subject | score | covar_pop            |
++------+-------+---------+-------+----------------------+
+|    1 | lily  | math    |  NULL |                 NULL |
+|    5 | mike  | math    |    70 |                    0 |
+|    2 | tom   | math    |    80 |  -4.4444444444444455 |
+|    4 | amy   | math    |    80 |  -4.4444444444444455 |
+|    6 | amber | math    |    92 |                3.375 |
+|    3 | jack  | math    |    95 | -0.19999999999999857 |
++------+-------+---------+-------+----------------------+
+</code></pre>
+<h3>CORR</h3>
+<p>返回两个表达式之间的 Pearson 相关系数。此函数从 v2.5.10 开始支持。它也是一个聚合函数。</p>
+<p><strong>语法：</strong></p>
+<pre><code>CORR(expr1, expr2) OVER([partition_by_clause] [order_by_clause] [order_by_clause window_clause])
+</code></pre>
+<p>从 2.5.13、3.0.7、3.1.4 及更高版本开始，此窗口函数支持 ORDER BY 和 Window 子句。</p>
+<p><strong>参数：</strong></p>
+<p>如果 <code>expr</code> 是表列，则它必须求值为 TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE 或 DECIMAL。</p>
+<p><strong>示例</strong></p>
+<p>本示例使用<a href="#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E7%A4%BA%E4%BE%8B%E8%A1%A8">示例表</a><code>scores</code> 中的数据。</p>
+<pre><code>select *, CORR(id, score)
+    over (
+        partition by subject
+        order by score) as corr
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+-----------------------+
+| id   | name  | subject | score | corr                  |
++------+-------+---------+-------+-----------------------+
+|    5 | mike  | math    |    70 | -0.015594571538795355 |
+|    1 | lily  | math    |  NULL | -0.015594571538795355 |
+|    2 | tom   | math    |    80 | -0.015594571538795355 |
+|    4 | amy   | math    |    80 | -0.015594571538795355 |
+|    3 | jack  | math    |    95 | -0.015594571538795355 |
+|    6 | amber | math    |    92 | -0.015594571538795355 |
++------+-------+---------+-------+-----------------------+
+
+select *, CORR(id,score)
+    over (
+        partition by subject
+        order by score
+        rows between unbounded preceding and 1 following) as corr
+from scores where subject in (&#39;math&#39;);
++------+-------+---------+-------+-------------------------+
+| id   | name  | subject | score | corr                    |
++------+-------+---------+-------+-------------------------+
+|    1 | lily  | math    |  NULL | 1.7976931348623157e+308 |
+|    5 | mike  | math    |    70 |                      -1 |
+|    2 | tom   | math    |    80 |     -0.7559289460184546 |
+|    4 | amy   | math    |    80 |     0.29277002188455997 |
+|    6 | amber | math    |    92 |   -0.015594571538795024 |
+|    3 | jack  | math    |    95 |   -0.015594571538795024 |
++------+-------+---------+-------+-------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/Window_function.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>uuid_v7_numeric</title></head><body>
+<h2>uuid_v7_numeric</h2>
+<p>返回一个 <strong>LARGEINT 类型的时间有序 UUID v7</strong>。UUID v7 定义于 RFC 9562。与随机生成的 UUID v4 相比，UUID v7 具有时间有序特性，因此在数据库中能够提供更好的性能表现，例如提升索引局部性并减少数据碎片。</p>
+<p>该函数将 UUID v7 以 <strong>128 位整数（LARGEINT）</strong> 形式返回，而不是字符串格式，这在存储和比较操作中通常更加高效。</p>
+<p>该函数为<strong>非确定性函数</strong>，每次调用都会生成不同的 UUID。</p>
+<h2>语法</h2>
+<pre><code>uuid_v7_numeric()
+</code></pre>
+<h2>返回值</h2>
+<p>返回一个 <strong>LARGEINT 类型（128 位整数）</strong> 的值。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; SELECT uuid_v7_numeric();
++--------------------------------------+
+| uuid_v7_numeric()                    |
++--------------------------------------+
+| 2088748395792837468371928374619283746 |
++--------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<h2>优势</h2>
+<ol>
+<li><strong>时间有序</strong>：后生成的 UUID 值大于先生成的值。</li>
+<li><strong>更优的索引性能</strong>：在 B-tree 索引中具有更好的局部性。</li>
+<li><strong>减少碎片</strong>：顺序插入可减少页分裂。</li>
+<li><strong>全局唯一</strong>：随机位确保即使在同一毫秒内生成的 UUID 也不会重复。</li>
+<li><strong>存储更高效</strong>：数值表示方式相比字符串格式通常更紧凑。</li>
+</ol>
+<h2>与 uuid_numeric 的对比</h2>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>uuid_numeric() (v4)</th>
+<th>uuid_v7_numeric() (v7)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顺序性</td>
+<td>随机</td>
+<td>按时间有序</td>
+</tr>
+<tr>
+<td>索引性能</td>
+<td>较差</td>
+<td>较好</td>
+</tr>
+<tr>
+<td>碎片情况</td>
+<td>高</td>
+<td>低</td>
+</tr>
+<tr>
+<td>是否包含时间信息</td>
+<td>否</td>
+<td>是（48 位毫秒时间戳）</td>
+</tr>
+</tbody></table>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/uuid_v7_numeric.md">StarRocks 官方中文文档</a></p>
+</body></html>

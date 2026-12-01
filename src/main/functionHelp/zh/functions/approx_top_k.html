@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>approx_top_k</title></head><body>
+<h2>approx_top_k</h2>
+<p>返回表达式 <code>expr</code> 中最常出现的 <code>k</code> 个项目以及每个项目出现的近似次数。</p>
+<p>该函数从 3.0 版开始支持。</p>
+<h2>语法</h2>
+<pre><code>APPROX_TOP_K(&lt;expr&gt; [ , &lt;k&gt; [ , &lt;counter_num&gt; ] ] )
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>expr</code>：STRING、BOOLEAN、DATE、DATETIME 或数值类型的表达式。</p>
+</li>
+<li><p><code>k</code>：可选，大于 0 的整数。如果未指定 <code>k</code>，则默认为 <code>5</code>。最大值：<code>100000</code>。</p>
+</li>
+<li><p><code>counter_num</code>：可选，大于等于 <code>k</code> 的整数。值越大，结果越准确，但是也会增加 CPU 和内存使用。</p>
+<ul>
+<li>最大值 <code>100000</code>。</li>
+<li>如果未指定 <code>counter_num</code>，则默认为 <code>max(min(2 * k, 100), 100000)</code>。</li>
+</ul>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回 STRUCT 类型的 Array。每个 STRUCT 都由一个 <code>item</code> 字段（和原始输入类型相同）和一个 <code>count</code> 字段（类型为 BIGINT）组成。Array 以 <code>count</code> 的降序进行排序。</p>
+<p>该函数计算次数时会有一定误差，误差不超过 <code>2.0 * numRows / counter_num</code>。其中 <code>numRows</code> 为总行数。<code>counter_num</code> 越大，准确度更高，但是也会增加内存占用。如果 <code>expr</code> 内的唯一值 (Unique Value) 个数小于 <code>counter_num</code>，会得到精确的 count 数量。返回的 <code>item</code> 可以包含 <code>NULL</code>。</p>
+<h2>示例</h2>
+<p>以 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/Window_function.md#%E7%AA%97%E5%8F%A3%E5%87%BD%E6%95%B0%E5%BB%BA%E8%A1%A8%E7%A4%BA%E4%BE%8B">scores</a> 表中的数据为例。</p>
+<pre><code>-- 计算各科目的得分分布情况。
+MySQL &gt; SELECT subject, APPROX_TOP_K(score)  AS top_k FROM scores GROUP BY subject;
++---------+--------------------------------------------------------------------------------------------------------------------+
+| subject | top_k                                                                                                              |
++---------+--------------------------------------------------------------------------------------------------------------------+
+| physics | [{&quot;item&quot;:99,&quot;count&quot;:2},{&quot;item&quot;:null,&quot;count&quot;:1},{&quot;item&quot;:100,&quot;count&quot;:1},{&quot;item&quot;:85,&quot;count&quot;:1},{&quot;item&quot;:60,&quot;count&quot;:1}] |
+| english | [{&quot;item&quot;:null,&quot;count&quot;:1},{&quot;item&quot;:92,&quot;count&quot;:1},{&quot;item&quot;:98,&quot;count&quot;:1},{&quot;item&quot;:100,&quot;count&quot;:1},{&quot;item&quot;:85,&quot;count&quot;:1}] |
+| NULL    | [{&quot;item&quot;:90,&quot;count&quot;:1}]                                                                                            |
+| math    | [{&quot;item&quot;:80,&quot;count&quot;:2},{&quot;item&quot;:null,&quot;count&quot;:1},{&quot;item&quot;:92,&quot;count&quot;:1},{&quot;item&quot;:95,&quot;count&quot;:1},{&quot;item&quot;:70,&quot;count&quot;:1}]  |
++---------+--------------------------------------------------------------------------------------------------------------------+
+
+-- 计算数学科目的得分分布情况。
+MySQL &gt; SELECT subject, APPROX_TOP_K(score)  AS top_k FROM scores WHERE subject IN  (&#39;math&#39;) GROUP BY subject;
++---------+-------------------------------------------------------------------------------------------------------------------+
+| subject | top_k                                                                                                             |
++---------+-------------------------------------------------------------------------------------------------------------------+
+| math    | [{&quot;item&quot;:80,&quot;count&quot;:2},{&quot;item&quot;:null,&quot;count&quot;:1},{&quot;item&quot;:95,&quot;count&quot;:1},{&quot;item&quot;:92,&quot;count&quot;:1},{&quot;item&quot;:70,&quot;count&quot;:1}] |
++---------+-------------------------------------------------------------------------------------------------------------------+
+</code></pre>
+<h2>keyword</h2>
+<p>APPROX_TOP_K</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/approx_top_k.md">StarRocks 官方中文文档</a></p>
+</body></html>

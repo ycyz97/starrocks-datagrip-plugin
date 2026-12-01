@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>url_extract_parameter</title></head><body>
+<h2>url_extract_parameter</h2>
+<p>从一个 URL 的 query 部分，获取指定参数（<code>name</code>）的取值。参数截取按照 <a href="https://datatracker.ietf.org/doc/html/rfc1866.html#section-8.2.1">RFC 1866#section-8.2.1</a> 指定的方式。如果指定的参数不存在，返回 NULL。</p>
+<p>该函数从 3.2 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR url_extract_parameter(VARACHR str, VARCHAR name)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>str</code>: URL 字符串。</li>
+<li><code>name</code>: 指定的参数名称。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>Returns a VARCHAR value.</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select url_extract_parameter(&quot;https://starrocks.io/doc?k1=10&amp;k2=3&amp;k1=100&quot;, &quot;k1&quot;);
++---------------------------------------------------------------------------+
+| url_extract_parameter(&#39;https://starrocks.io/doc?k1=10&amp;k2=3&amp;k1=100&#39;, &#39;k1&#39;) |
++---------------------------------------------------------------------------+
+| 10                                                                        |
++---------------------------------------------------------------------------+
+
+mysql&gt; select url_extract_parameter(&#39;https://starrocks.com/doc?k0=10&amp;k1=%21%23%24%26%27%28%29%2A%2B%2C%2F%3A%3B%3D%3F%40%5B%5D%20%22%25%2D%2E%3C%3E%5C%5E%5F%60%7B%7C%7D%7E&amp;k2&#39;,&#39;k1&#39;);
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| url_extract_parameter(&#39;https://starrocks.com/doc?k0=10&amp;k1=%21%23%24%26%27%28%29%2A%2B%2C%2F%3A%3B%3D%3F%40%5B%5D%20%22%25%2D%2E%3C%3E%5C%5E%5F%60%7B%7C%7D%7E&amp;k2&#39;, &#39;k1&#39;) |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| !#$&amp;&#39;()*+,/:;=?@[] &quot;%-.&lt;&gt;\^_`{|}~                                                                                                                                        |
++--------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/url_extract_parameter.md">StarRocks 官方中文文档</a></p>
+</body></html>

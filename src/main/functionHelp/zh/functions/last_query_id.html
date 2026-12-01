@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>last_query_id</title></head><body>
+<h2>last_query_id</h2>
+<p>返回最近一次执行的查询的 ID。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR last_query_id();
+</code></pre>
+<h2>参数说明</h2>
+<p>无。</p>
+<h2>返回值说明</h2>
+<p>返回 VARCHAR 类型的值。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select last_query_id();
++--------------------------------------+
+| last_query_id()                      |
++--------------------------------------+
+| 7c1d8d68-bbec-11ec-af65-00163e1e238f |
++--------------------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/last_query_id.md">StarRocks 官方中文文档</a></p>
+</body></html>

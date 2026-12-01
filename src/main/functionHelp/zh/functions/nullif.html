@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>nullif</title></head><body>
+<h2>nullif</h2>
+<p>若参数 <code>expr1</code> 与 <code>expr2</code> 相等，则返回 NULL，否则返回 <code>expr1</code> 的值。</p>
+<h2>语法</h2>
+<pre><code>nullif(expr1,expr2);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr1</code> 与 <code>expr2</code> 必须在数据类型上能够兼容，否则返回报错。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型与 <code>expr1</code> 类型一致。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select nullif(1,2);
++--------------+
+| nullif(1, 2) |
++--------------+
+|            1 |
++--------------+
+
+mysql&gt; select nullif(1,1);
++--------------+
+| nullif(1, 1) |
++--------------+
+|         NULL |
++--------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/condition-functions/nullif.md">StarRocks 官方中文文档</a></p>
+</body></html>

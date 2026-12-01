@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>database</title></head><body>
+<h2>database</h2>
+<p>查询当前会话所在的数据库。如果未选定数据库，返回空值。</p>
+<h2>语法</h2>
+<pre><code>database()
+</code></pre>
+<h2>参数说明</h2>
+<p>该函数不需要传入参数。</p>
+<h2>返回值说明</h2>
+<p>返回当前会话所在的数据库名称。</p>
+<h2>示例</h2>
+<pre><code>-- 选择一个目标数据库。
+use db_test
+
+-- 返回当前数据库名称。
+select database();
++------------+
+| DATABASE() |
++------------+
+| db_test    |
++------------+
+</code></pre>
+<h2>相关 SQL</h2>
+<p><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/Database/USE.md">USE</a>：切换到指定数据库。</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/database.md">StarRocks 官方中文文档</a></p>
+</body></html>

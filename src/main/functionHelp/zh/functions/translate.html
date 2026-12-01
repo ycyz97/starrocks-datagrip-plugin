@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>translate</title></head><body>
+<h2>translate</h2>
+<p>用于替换给定字符串中的字符。该函数会将给定字符串 <code>source</code> 中出现在 <code>from_string</code> 中的字符替换为对应位置的 <code>to_string</code> 中的字符。</p>
+<p>该函数从 3.2 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>TRANSLATE(source, from_string, to_string)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>source</code>: 要进行字符替换的字符串，支持的数据类型为 VARCHAR。对于不在 <code>from_string</code> 中的字符，直接在结果字符串中原样输出。</p>
+</li>
+<li><p><code>from_string</code>: 支持的数据类型为 VARCHAR。如果一个字符在 <code>from_string</code> 中出现了多次，那么只有出现的第一次是有效的，见第六个示例。<code>from_string</code> 中的字符遵守如下规则：</p>
+<ul>
+<li>如果在 <code>to_string</code> 中有对应位置的字符，那么替换为该字符。</li>
+<li>如果在 <code>to_string</code> 中没有对应位置的字符（即 <code>to_string</code> 的字符长度小于 <code>from_string</code>），那么在结果字符串删除这个字符，见示例二、三、四。</li>
+</ul>
+</li>
+<li><p><code>to_string</code>：用于替换 <code>from_string</code> 中对应位置的字符。支持的数据类型为 VARCHAR。如果 <code>to_string</code> 的字符长度大于 <code>from_string</code>，那么这部分多余的字符会被忽略，不会有任何影响，见示例五。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回的数值类型为 VARCHAR。</p>
+<p>返回结果为 <code>NULL</code> 的场景：</p>
+<ul>
+<li><p>当任意一个输入参数为 <code>NULL</code> 时。</p>
+</li>
+<li><p>当替换后结果字符串的长度超过了 VARCHAR 类型的最大长度（1048576）时。</p>
+</li>
+</ul>
+<h2>示例</h2>
+<pre><code>-- 将原字符串中的字符 &#39;ab&#39; 按顺序替换为 &#39;12&#39;。
+MySQL &gt; select translate(&#39;abcabc&#39;, &#39;ab&#39;, &#39;12&#39;) as test;
++--------+
+| test   |
++--------+
+| 12c12c |
++--------+
+
+-- 将原字符串中的字符 &#39;mf1&#39; 按顺序替换为 &#39;to&#39;。由于 &#39;to&#39; 长度小于 &#39;mf1&#39;，在结果字符串中删除字符 &#39;1&#39;。
+MySQL &gt; select translate(&#39;s1m1a1rrfcks&#39;,&#39;mf1&#39;,&#39;to&#39;) as test;
++-----------+
+| test      |
++-----------+
+| starrocks |
++-----------+
+
+-- 将原字符串中的字符 &#39;测试a忽略&#39; 按顺序替换为 &#39;CS1&#39;。由于 &#39;CS1&#39; 长度小于 &#39;测试a忽略&#39;，在结果字符串中删除字符 &#39;忽略&#39;。
+MySQL &gt; select translate(&#39;测abc试忽略&#39;, &#39;测试a忽略&#39;, &#39;CS1&#39;) as test;
++-------+
+| test  |
++-------+
+| C1bcS |
++-------+
+
+-- 将原字符串中的字符 &#39;ab&#39; 按顺序替换为 &#39;1&#39;。由于 &#39;1&#39; 长度小于 &#39;ab&#39;，在结果字符串中删除字符 &#39;b&#39;。
+MySQL &gt; select translate(&#39;abcabc&#39;, &#39;ab&#39;, &#39;1&#39;) as test;
++------+
+| test |
++------+
+| 1c1c |
++------+
+
+-- 将原字符串中的字符 &#39;ab&#39; 按顺序替换为 &#39;123&#39;。由于 &#39;123&#39; 长度大于 &#39;ab&#39;，忽略多余的字符 &#39;3&#39;。
+MySQL &gt; select translate(&#39;abcabc&#39;, &#39;ab&#39;, &#39;123&#39;) as test;
++--------+
+| test   |
++--------+
+| 12c12c |
++--------+
+
+-- 将原字符串中的字符 &#39;aba&#39; 按顺序替换为 &#39;123&#39;。由于 &#39;a&#39; 重复出现，仅出现第一次时是有效的，即仅能将 &#39;a&#39; 替换成 &#39;1&#39;。
+MySQL &gt; select translate(&#39;abcabc&#39;, &#39;aba&#39;, &#39;123&#39;) as test;
++--------+
+| test   |
++--------+
+| 12c12c |
++--------+
+
+-- 该函数与 repeat() 和 concat() 搭配使用。替换后结果字符串长度超过了 VARCHAR 类型的最大长度，返回 NULL。
+MySQL &gt; select translate(concat(&#39;b&#39;, repeat(&#39;a&#39;, 1024*1024-3)), &#39;a&#39;, &#39;膨&#39;) as test;
++--------+
+| test   |
++--------+
+| NULL   |
++--------+
+
+-- 该函数与 length()，repeat() 和 concat() 搭配使用，计算替换后的字符串的长度。
+MySQL &gt; select length(translate(concat(&#39;b&#39;, repeat(&#39;a&#39;, 1024*1024-3)), &#39;b&#39;, &#39;膨&#39;)) as test
++---------+
+| test    |
++---------+
+| 1048576 |
++---------+
+</code></pre>
+<h2>相关函数</h2>
+<ul>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/concat.md">concat</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/length.md">length</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/repeat.md">repeat</a></li>
+</ul>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/translate.md">StarRocks 官方中文文档</a></p>
+</body></html>

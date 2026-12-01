@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>variant_query</title></head><body>
+<h2>variant_query</h2>
+<p>查询 VARIANT 对象中可以通过路径表达式定位的元素的值,并返回 VARIANT 值。</p>
+<p>此函数用于从 Parquet 格式的 Iceberg 表中读取的 VARIANT 数据中导航和提取子元素。</p>
+<h2>语法</h2>
+<pre><code>variant_query(variant_expr, path)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><p><code>variant_expr</code>:表示 VARIANT 对象的表达式。通常是来自 Iceberg 表的 VARIANT 列。</p>
+</li>
+<li><p><code>path</code>:表示 VARIANT 对象中元素路径的表达式。此参数的值是一个字符串。路径语法类似于 JSON 路径:</p>
+<ul>
+<li><code>$</code> 表示根元素</li>
+<li><code>.</code> 用于访问对象字段</li>
+<li><code>[index]</code> 用于访问数组元素(基于 0 的索引)</li>
+<li>包含特殊字符的字段名可以用引号括起来:<code>$.&quot;field.name&quot;</code></li>
+</ul>
+</li>
+</ul>
+<h2>返回值</h2>
+<p>返回 VARIANT 值。</p>
+<p>如果元素不存在或路径无效,函数返回 NULL。</p>
+<h2>示例</h2>
+<p>示例 1:查询 VARIANT 值的根元素。</p>
+<pre><code>SELECT variant_query(data, &#39;$&#39;) AS root_data
+FROM bluesky
+LIMIT 1;
+</code></pre>
+<pre><code>+-------------------------------------------------------------------------------------------+
+| root_data                                                                                 |
++-------------------------------------------------------------------------------------------+
+| {&quot;commit&quot;:{&quot;collection&quot;:&quot;app.bsky.graph.follow&quot;,&quot;operation&quot;:&quot;delete&quot;,&quot;rev&quot;:&quot;3lcgs4mw...}  |
++-------------------------------------------------------------------------------------------+
+</code></pre>
+<p>示例 2:查询 VARIANT 对象中的嵌套字段。</p>
+<pre><code>SELECT variant_query(data, &#39;$.commit&#39;) AS commit_info
+FROM bluesky
+LIMIT 1;
+</code></pre>
+<pre><code>+--------------------------------------------------------------------------------+
+| commit_info                                                                    |
++--------------------------------------------------------------------------------+
+| {&quot;collection&quot;:&quot;app.bsky.graph.follow&quot;,&quot;operation&quot;:&quot;delete&quot;,&quot;rev&quot;:&quot;3lcgs4mw...} |
++--------------------------------------------------------------------------------+
+</code></pre>
+<p>示例 3:使用 variant_typeof 检查嵌套字段的类型。</p>
+<pre><code>SELECT
+    variant_typeof(variant_query(data, &#39;$.commit&#39;)) AS commit_type,
+    variant_typeof(variant_query(data, &#39;$.time_us&#39;)) AS time_type
+FROM bluesky
+LIMIT 1;
+</code></pre>
+<pre><code>+-------------+-----------+
+| commit_type | time_type |
++-------------+-----------+
+| Object      | Int64     |
++-------------+-----------+
+</code></pre>
+<p>示例 4:将结果转换为 SQL 类型。</p>
+<pre><code>SELECT CAST(variant_query(data, &#39;$.commit&#39;) AS STRING) AS commit_info
+FROM bluesky
+LIMIT 1;
+</code></pre>
+<pre><code>+-----------------------------------------------------------------------------------+
+| commit_info                                                                       |
++-----------------------------------------------------------------------------------+
+| {&quot;cid&quot;:&quot;bafyreia3k...&quot;,&quot;collection&quot;:&quot;app.bsky.feed.repost&quot;,&quot;operation&quot;:&quot;create&quot;...} |
++-----------------------------------------------------------------------------------+
+</code></pre>
+<p>示例 5:使用 variant_query 结果进行过滤。</p>
+<pre><code>SELECT COUNT(*) AS total
+FROM bluesky
+WHERE variant_query(data, &#39;$.commit.record&#39;) IS NOT NULL;
+</code></pre>
+<pre><code>+---------+
+| total   |
++---------+
+| 9500118 |
++---------+
+</code></pre>
+<h2>keyword</h2>
+<p>VARIANT_QUERY,VARIANT</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/variant-functions/variant_query.md">StarRocks 官方中文文档</a></p>
+</body></html>

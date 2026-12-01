@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>quarters_sub</title></head><body>
+<h2>quarters_sub</h2>
+<p>从日期中减去指定的季度数。一个季度等于三个月。</p>
+<h2>语法</h2>
+<pre><code>DATETIME quarters_sub(DATETIME expr1, INT expr2);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr1</code>: 指定的日期，支持的数据类型为 DATETIME 或 DATE。</p>
+<p><code>expr2</code>: 被减去的季度数，支持的数据类型为 INT。取值可以大于，等于或者小于 0。负数表示向 <code>expr1</code> 中添加相应的季度数。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DATETIME。</p>
+<h2>示例</h2>
+<pre><code>select quarters_sub(&#39;2022-02-28 15:04:05&#39;, 1);
++----------------------------------------+
+| quarters_sub(&#39;2022-02-28 15:04:05&#39;, 1) |
++----------------------------------------+
+| 2021-11-28 15:04:05                    |
++----------------------------------------+
+
+select quarters_sub(&#39;2022-02-28&#39;, 1);
++-------------------------------+
+| quarters_sub(&#39;2022-02-28&#39;, 1) |
++-------------------------------+
+| 2021-11-28 00:00:00           |
++-------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/quarters_sub.md">StarRocks 官方中文文档</a></p>
+</body></html>

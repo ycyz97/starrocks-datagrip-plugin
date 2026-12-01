@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>multiply</title></head><body>
+<h2>multiply</h2>
+<p>计算参数 <code>arg1</code> 与 <code>arg2</code> 的乘积。</p>
+<h2>语法</h2>
+<pre><code>MULTIPLY(arg1, arg2);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>arg1</code>: 支持的数据类型为数值列类型或字面值。
+<code>arg2</code>: 支持的数据类型为数值列类型或字面值。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为取决于 <code>arg1</code> 和 <code>arg2</code>。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select multiply(10,2);
++-----------------+
+| multiply(10, 2) |
++-----------------+
+|              20 |
++-----------------+
+1 row in set (0.01 sec)
+
+MySQL &gt; select multiply(1,2.1);
++------------------+
+| multiply(1, 2.1) |
++------------------+
+|              2.1 |
++------------------+
+1 row in set (0.01 sec)
+
+-- 对表内的数据进行 multiply 计算。
+MySQL &gt; select * from t;
++------+------+------+------+
+| id   | name | job1 | job2 |
++------+------+------+------+
+|    2 |    2 |    2 |    2 |
++------+------+------+------+
+1 row in set (0.08 sec)
+
+MySQL &gt; select multiply(1.0,id) from t;
++-------------------+
+| multiply(1.0, id) |
++-------------------+
+|                 2 |
++-------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/multiply.md">StarRocks 官方中文文档</a></p>
+</body></html>

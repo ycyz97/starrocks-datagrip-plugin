@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_intersect</title></head><body>
+<h2>array_intersect</h2>
+<p>对于多个同类型数组，返回交集。</p>
+<h2>语法</h2>
+<pre><code>output array_intersect(input0, input1, ...)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li>input：不限数量(1个或多个)的具有相同元素类型的数组(input0, input1, ...)，具体类型可以任意。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>类型为Array(元素类型与input中数组的元素类型保持一致)，内容为所有输入数组(input0, input1, ...)的交集。</p>
+<h2>示例</h2>
+<p><strong>示例一</strong>:</p>
+<pre><code>mysql&gt; SELECT array_intersect([&quot;SQL&quot;, &quot;storage&quot;], [&quot;mysql&quot;, &quot;query&quot;, &quot;SQL&quot;], [&quot;SQL&quot;])
+AS no_intersect ;
++--------------+
+| no_intersect |
++--------------+
+| [&quot;SQL&quot;]      |
++--------------+
+</code></pre>
+<p><strong>示例二</strong>:</p>
+<pre><code>mysql&gt; SELECT array_intersect([&quot;SQL&quot;, &quot;storage&quot;], [&quot;mysql&quot;, null], [null]) AS no_intersect ;
++--------------+
+| no_intersect |
++--------------+
+| []           |
++--------------+
+</code></pre>
+<p><strong>示例 三</strong>:</p>
+<pre><code>mysql&gt; SELECT array_intersect([&quot;SQL&quot;, null, &quot;storage&quot;], [&quot;mysql&quot;, null], [null]) AS no_intersect ;
++--------------+
+| no_intersect |
++--------------+
+| [null]       |
++--------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_intersect.md">StarRocks 官方中文文档</a></p>
+</body></html>

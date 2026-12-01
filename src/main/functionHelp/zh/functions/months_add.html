@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>months_add</title></head><body>
+<h2>months_add</h2>
+<p>给日期添加指定的月数，精确到月。</p>
+<h2>语法</h2>
+<pre><code>DATETIME months_add(DATETIME expr1, INT expr2);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr1</code>: 待添加月数的时间，支持的数据类型为 DATETIME 或 DATE。</p>
+<p><code>expr2</code>: 增加的月数，支持的数据类型为 INT。取值可以大于，等于或者小于 0。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DATETIME。</p>
+<h2>示例</h2>
+<pre><code>select months_add(&#39;2019-08-01 13:21:03&#39;, 8);
++--------------------------------------+
+| months_add(&#39;2019-08-01 13:21:03&#39;, 8) |
++--------------------------------------+
+| 2020-04-01 13:21:03                  |
++--------------------------------------+
+
+select months_add(&#39;2019-08-01&#39;, 8);
++-----------------------------+
+| months_add(&#39;2019-08-01&#39;, 8) |
++-----------------------------+
+| 2020-04-01 00:00:00         |
++-----------------------------+
+
+select months_add(&#39;2019-08-01 13:21:03&#39;, -8);
++---------------------------------------+
+| months_add(&#39;2019-08-01 13:21:03&#39;, -8) |
++---------------------------------------+
+| 2018-12-01 13:21:03                   |
++---------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/months_add.md">StarRocks 官方中文文档</a></p>
+</body></html>

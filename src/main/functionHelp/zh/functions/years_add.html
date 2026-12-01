@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>years_add</title></head><body>
+<h2>years_add</h2>
+<p>向 <code>expr1</code> 添加指定的时间间隔，单位为年。</p>
+<h2>语法</h2>
+<pre><code>DATETIME years_add(DATETIME|DATE expr1,INT expr2);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr1</code>: 支持的数据类型为 DATETIME 或 DATE。</p>
+<p><code>expr2</code>: 支持的数据类型为 INT，单位为年。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DATETIME。</p>
+<h2>示例</h2>
+<pre><code>select years_add(&#39;2010-11-30 23:50:50&#39;, 2);
++-------------------------------------+
+| years_add(&#39;2010-11-30 23:50:50&#39;, 2) |
++-------------------------------------+
+| 2012-11-30 23:50:50                 |
++-------------------------------------+
+
+select years_add(&#39;2010-11-30&#39;, 2);
++----------------------------+
+| years_add(&#39;2010-11-30&#39;, 2) |
++----------------------------+
+| 2012-11-30 00:00:00        |
++----------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/years_add.md">StarRocks 官方中文文档</a></p>
+</body></html>

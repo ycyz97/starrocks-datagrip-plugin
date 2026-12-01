@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>map_filter</title></head><body>
+<h2>map_filter</h2>
+<p>根据设定的过滤函数返回 MAP 中匹配的 Key-value 对。该过滤函数可以是普通的 Boolean 数组，也可以是灵活的 Lambda 函数。有关 Lambda 函数的详细信息，参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/Lambda_expression.md">Lambda expression</a>。</p>
+<p>该函数从 3.1 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>MAP map_filter(any_map, array&lt;boolean&gt;)
+MAP map_filter(lambda_func, any_map)
+</code></pre>
+<ul>
+<li><p><code>map_filter(any_map, array&lt;boolean&gt;)</code></p>
+<p>返回 <code>any_map</code> 中与 <code>array&lt;boolean&gt;</code> 一一对应位置为 <code>true</code> 的 key-value 对。</p>
+</li>
+<li><p><code>map_filter(lambda_func, any_map)</code></p>
+<p>返回 <code>any_map</code> 中应用 <code>lambda_func</code> 后值为 <code>true</code> 的 key-value 对。</p>
+</li>
+</ul>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>any_map</code>: 要进行过滤运算的 MAP 值。</p>
+</li>
+<li><p><code>array&lt;boolean&gt;</code>: 对 <code>any_map</code> 进行过滤的 Boolean 数组。</p>
+</li>
+<li><p><code>lambda_func</code>: 对 <code>any_map</code> 进行过滤的 Lambda 函数。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回 map, 类型与输入的 <code>any_map</code> 相同。</p>
+<p>如果 <code>any_map</code> 是 NULL，结果也是 NULL; 如果 <code>array&lt;boolean&gt;</code> 是 null，结果是空 MAP。</p>
+<p>如果 Map 中的某个 Key 或 Value 是 NULL，该 NULL 值正常参与计算并返回。</p>
+<p>Lambda 函数里必须有两个参数，第一个代表 Key，第二个代表 Value。</p>
+<h2>示例</h2>
+<h3>不使用 lambda 表达式</h3>
+<p>以下示例使用 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/map-functions/map_from_arrays.md">map_from_arrays</a> 生成一个 map 值 <code>{1:&quot;ab&quot;,3:&quot;cdd&quot;,2:null,null:&quot;abc&quot;}</code>。然后将 <code>array&lt;boolean&gt;</code> 应用到 Map 里的每个 key-value 对，返回为结果 true 的 key-value 对。</p>
+<pre><code>mysql&gt; select map_filter(col_map, array&lt;boolean&gt;[0,0,0,1,1]) from (select map_from_arrays([1,3,null,2,null],[&#39;ab&#39;,&#39;cdd&#39;,null,null,&#39;abc&#39;]) as col_map)A;
++----------------------------------------------------+
+| map_filter(col_map, ARRAY&lt;BOOLEAN&gt;[0, 0, 0, 1, 1]) |
++----------------------------------------------------+
+| {null:&quot;abc&quot;}                                       |
++----------------------------------------------------+
+1 row in set (0.02 sec)
+
+mysql&gt; select map_filter(null, array&lt;boolean&gt;[0,0,0,1,1]);
++-------------------------------------------------+
+| map_filter(NULL, ARRAY&lt;BOOLEAN&gt;[0, 0, 0, 1, 1]) |
++-------------------------------------------------+
+| NULL                                            |
++-------------------------------------------------+
+1 row in set (0.02 sec)
+
+mysql&gt; select map_filter(col_map, null) from (select map_from_arrays([1,3,null,2,null],[&#39;ab&#39;,&#39;cdd&#39;,null,null,&#39;abc&#39;]) as col_map)A;
++---------------------------+
+| map_filter(col_map, NULL) |
++---------------------------+
+| {}                        |
++---------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<h3>使用 Lambda 表达式</h3>
+<p>以下示例使用 map_from_arrays() 生成一个 Map 值 <code>{1:&quot;ab&quot;,3:&quot;cdd&quot;,2:null,null:&quot;abc&quot;}</code>。然后将 Lambda 函数应用到 Map 中的每个 key-value 对，返回 Value 非 null 的 key-value 对。</p>
+<pre><code>mysql&gt; select map_filter((k,v) -&gt; v is not null,col_map) from (select map_from_arrays([1,3,null,2,null],[&#39;ab&#39;,&#39;cdd&#39;,null,null,&#39;abc&#39;]) as col_map)A;
++------------------------------------------------+
+| map_filter((k,v) -&gt; v is not null, col_map)    |
++------------------------------------------------+
+| {1:&quot;ab&quot;,3:&quot;cdd&quot;,null:&#39;abc&#39;}                    |
++------------------------------------------------+
+1 row in set (0.02 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/map-functions/map_filter.md">StarRocks 官方中文文档</a></p>
+</body></html>

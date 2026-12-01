@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>md5sum_numeric</title></head><body>
+<h2>md5sum_numeric</h2>
+<p>计算多个输入参数的 MD5 128-bit 校验和 (checksum), 返回 MD5 值的十进制表示。</p>
+<h2>语法</h2>
+<pre><code>LARGEINT md5sum_numeric(VARCHAR expr,...);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 LARGEINT。如果输入为空，则返回报错。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select md5sum_numeric(&quot;starrocks&quot;);
++-----------------------------------------+
+| md5sum_numeric(&#39;starrocks&#39;)             |
++-----------------------------------------+
+| -11520983448139153100410741047322116235 |
++-----------------------------------------+
+1 row in set (0.01 sec)
+
+mysql&gt; select md5sum_numeric(&quot;starrocks&quot;,&quot;star&quot;);
++-----------------------------------------+
+| md5sum_numeric(&#39;starrocks&#39;, &#39;star&#39;)     |
++-----------------------------------------+
+| 163436627872604162110984707546327199448 |
++-----------------------------------------+
+1 row in set (0.01 sec)
+
+mysql&gt; select md5sum_numeric(null);
++-----------------------------------------+
+| md5sum_numeric(NULL)                    |
++-----------------------------------------+
+| -58332598431525814501020785164969033090 |
++-----------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/crytographic-functions/md5sum_numeric.md">StarRocks 官方中文文档</a></p>
+</body></html>

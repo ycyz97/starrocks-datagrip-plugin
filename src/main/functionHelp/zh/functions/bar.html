@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bar</title></head><body>
+<h2>bar</h2>
+<p>绘制类似直方图的条形图，以检查数据分布。</p>
+<h2>语法</h2>
+<pre><code>bar(size, min, max, width)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>size</code>: 条形的大小，必须在 <code>[min, max]</code> 之间</li>
+<li><code>min</code>: 条形的最小值</li>
+<li><code>max</code>: 条形的最大值</li>
+<li><code>width</code>: 条形的宽度</li>
+</ul>
+<h2>示例</h2>
+<pre><code>select r, bar(r, 0, 10, 20) as x from table(generate_series(0, 10)) as s(r);
+</code></pre>
+<pre><code>0
+1	▓▓
+2	▓▓▓▓
+3	▓▓▓▓▓▓
+4	▓▓▓▓▓▓▓▓
+5	▓▓▓▓▓▓▓▓▓▓
+6	▓▓▓▓▓▓▓▓▓▓▓▓
+7	▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+8	▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+9	▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+10	▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/bar.md">StarRocks 官方中文文档</a></p>
+</body></html>

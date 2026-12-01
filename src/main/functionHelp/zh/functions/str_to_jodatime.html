@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>str_to_jodatime</title></head><body>
+<h2>str_to_jodatime</h2>
+<p>将某一个 Joda 格式的字符串转换为指定的 Joda DateTime 格式（如 <code>yyyy-MM-dd HH:mm:ss</code>）的 DATETIME 值。</p>
+<h2>语法</h2>
+<pre><code>DATETIME str_to_jodatime(VARCHAR str, VARCHAR format)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>str</code>：待计算转换的时间表达式，取值必须是 VARCHAR 数据类型。</li>
+<li><code>format</code>：计算转换后生成的 DATETIME 值的 Joda DateTime 格式。参见 <a href="https://www.joda.org/joda-time/apidocs/org/joda/time/format/DateTimeFormat.html">Joda DateTime</a>。</li>
+</ul>
+<h2>返回值说明</h2>
+<ul>
+<li>如果输入的字符串解析成功，系统返回 DATETIME 类型的值。</li>
+<li>如果输入的字符串解析失败，系统返回 <code>NULL</code>。</li>
+</ul>
+<h2>示例</h2>
+<p>示例一：将字符串 <code>2014-12-21 12:34:56</code> 转换成 <code>yyyy-MM-dd HH:mm:ss</code> 格式的 DATETIME 值。</p>
+<pre><code>MySQL &gt; select str_to_jodatime(&#39;2014-12-21 12:34:56&#39;, &#39;yyyy-MM-dd HH:mm:ss&#39;);
++--------------------------------------------------------------+
+| str_to_jodatime(&#39;2014-12-21 12:34:56&#39;, &#39;yyyy-MM-dd HH:mm:ss&#39;) |
++--------------------------------------------------------------+
+| 2014-12-21 12:34:56                                          |
++--------------------------------------------------------------+
+</code></pre>
+<p>示例二：将字符串 <code>21/December/23 12:34:56</code>（字符串所表示的时间中月份通过单词文本表示）转换成 <code>dd/MMMM/yy HH:mm:ss</code> 格式的 DATETIME 值。</p>
+<pre><code>MySQL &gt; select str_to_jodatime(&#39;21/December/23 12:34:56&#39;, &#39;dd/MMMM/yy HH:mm:ss&#39;);
++------------------------------------------------------------------+
+| str_to_jodatime(&#39;21/December/23 12:34:56&#39;, &#39;dd/MMMM/yy HH:mm:ss&#39;) |
++------------------------------------------------------------------+
+| 2023-12-21 12:34:56                                              |
++------------------------------------------------------------------+
+</code></pre>
+<p>示例三：将字符串 <code>21/December/23 12:34:56.123</code> （字符串所表示的时间精确到毫秒）转换成 <code>dd/MMMM/yy HH:mm:ss.SSS</code> 格式的 DATETIME 值。</p>
+<pre><code>MySQL &gt; select str_to_jodatime(&#39;21/December/23 12:34:56.123&#39;, &#39;dd/MMMM/yy HH:mm:ss.SSS&#39;);
++--------------------------------------------------------------------------+
+| str_to_jodatime(&#39;21/December/23 12:34:56.123&#39;, &#39;dd/MMMM/yy HH:mm:ss.SSS&#39;) |
++--------------------------------------------------------------------------+
+| 2023-12-21 12:34:56.123000                                               |
++--------------------------------------------------------------------------+
+</code></pre>
+<h2>关键字</h2>
+<p>STR_TO_JODATIME, DATETIME</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/str_to_jodatime.md">StarRocks 官方中文文档</a></p>
+</body></html>

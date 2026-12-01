@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>ends_with</title></head><body>
+<h2>ends_with</h2>
+<p>如果字符串以指定后缀结尾，返回 true，否则返回 false。任意参数为 NULL 则返回 NULL。</p>
+<h2>语法</h2>
+<pre><code>ENDS_WITH(str, suffix)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 支持的数据类型为 VARCHAR。</p>
+<p><code>suffix</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BOOLEAN。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select ends_with(&quot;Hello starrocks&quot;, &quot;starrocks&quot;);
++-----------------------------------+
+| ends_with(&#39;Hello starrocks&#39;, &#39;starrocks&#39;) |
++-----------------------------------+
+|                                 1 |
++-----------------------------------+
+
+MySQL &gt; select ends_with(&quot;Hello starrocks&quot;, &quot;Hello&quot;);
++-----------------------------------+
+| ends_with(&#39;Hello starrocks&#39;, &#39;Hello&#39;) |
++-----------------------------------+
+|                                 0 |
++-----------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/ends_with.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>date_diff</title></head><body>
+<h2>date_diff</h2>
+<p>根据指定的时间单位返回两个日期的差值。该函数按照 <code>unit</code> 指定的时间单位返回 <code>expr1 - expr2</code> 的差值。比如 <code>date_diff(&#39;second&#39;, &#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;)</code> 以秒为单位返回这两个日期的差值。</p>
+<p>该函数从 3.1 版本开始支持。与 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/datediff.md">datediff</a> 的区别在于 datediff 不支持指定时间单位 <code>unit</code>。</p>
+<h2>语法</h2>
+<pre><code>BIGINT DATE_DIFF(VARCHAR unit, DATETIME expr1, DATETIME expr2)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>unit</code>：差值的时间单位，必填。<code>unit</code> 的取值必须是 <code>year</code>, <code>quarter</code>, <code>month</code>, <code>week</code>，<code>day</code>，<code>hour</code>，<code>minute</code>，<code>second</code>，<code>millisecond</code>。</li>
+<li><code>expr1</code>，<code>expr2</code>：要进行比较的两个日期值，必填。支持的数据类型为 DATETIME 和 DATE。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回 BIGINT 类型的值。</p>
+<h2>使用说明</h2>
+<ul>
+<li>如果 <code>expr1</code> 早于 <code>expr2</code>，返回负值。</li>
+<li>如果 <code>unit</code> 超出指定的单位，返回报错。</li>
+<li>如果任一输入参数为 NULL，返回 NULL。</li>
+<li>如果指定的日期不存在，比如 <code>2022-11-31</code>，返回 NULL。</li>
+</ul>
+<h2>示例</h2>
+<pre><code>mysql&gt; select date_diff(&#39;second&#39;, &#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;);
++-------------------------------------------------------------------+
+| date_diff(&#39;second&#39;, &#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;) |
++-------------------------------------------------------------------+
+|                                                             10860 |
+
+mysql&gt; select date_diff(&#39;minute&#39;, &#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;);
++-------------------------------------------------------------------+
+| date_diff(&#39;minute&#39;, &#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;) |
++-------------------------------------------------------------------+
+|                                                               181 |
++-------------------------------------------------------------------+
+
+mysql&gt; select date_diff(&#39;hour&#39;, &#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;);
++-----------------------------------------------------------------+
+| date_diff(&#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;, &#39;hour&#39;) |
++-----------------------------------------------------------------+
+|                                                              3  |
++-----------------------------------------------------------------+
+
+mysql&gt; select date_diff(&#39;millisecond&#39;, &#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;);
++------------------------------------------------------------------------+
+| date_diff(&#39;millisecond&#39;, &#39;2010-11-30 23:59:59&#39;, &#39;2010-11-30 20:58:59&#39;) |
++------------------------------------------------------------------------+
+|                                                               10860000 |
++------------------------------------------------------------------------+
+</code></pre>
+<h2>相关参考</h2>
+<p><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/datediff.md">datediff</a></p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/date_diff.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>timestamp</title></head><body>
+<h2>timestamp</h2>
+<p>将时间表达式 <code>expr</code> 转换为 DATETIME 值。</p>
+<h2>语法</h2>
+<pre><code>DATETIME timestamp(DATETIME|DATE expr);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 要转换的日期或日期时间值，支持的数据类型为 DATETIME 或 DATE。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DATETIME。如果输入的日期为空或者不存在，比如 2021-02-29，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>select timestamp(&quot;2019-05-27&quot;);
++-------------------------+
+| timestamp(&#39;2019-05-27&#39;) |
++-------------------------+
+| 2019-05-27 00:00:00     |
++-------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/timestamp.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>max_by</title></head><body>
+<h2>max_by</h2>
+<p>返回与 <code>y</code> 的最大值相关联的 <code>x</code> 值。比如 <code>SELECT max_by(subject, exam_result) FROM exam;</code> 表示返回 <code>exam</code> 表中考试得分最高的科目。该函数从 2.5 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>max_by(x,y)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>x</code>: 一个任意类型的表达式。</p>
+</li>
+<li><p><code>y</code>: 可以排序的某个类型的表达式。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回值的类型与 <code>x</code> 相同。</p>
+<h2>使用说明</h2>
+<ul>
+<li><p><code>y</code> 必须是可排序的数据类型。如果 <code>y</code> 不可排序，比如是 BITMAP 或者 HLL 类型，返回报错。</p>
+</li>
+<li><p><code>y</code> 值包含 NULL 时，NULL 对应的行不参与计算。</p>
+</li>
+<li><p>如果存在多行都有最大值，则返回最先出现的那个 <code>x</code> 值。</p>
+</li>
+</ul>
+<h2>示例</h2>
+<ol>
+<li><p>创建表 <code>exam</code>。</p>
+<pre><code>CREATE TABLE exam (
+    subject_id INT,
+    subject STRING,
+    exam_result INT
+) DISTRIBUTED BY HASH(`subject_id`);
+</code></pre>
+</li>
+<li><p>向表插入数据并查询表中数据。</p>
+<pre><code>insert into exam values
+(1,&#39;math&#39;,90),
+(2,&#39;english&#39;,70),
+(3,&#39;physics&#39;,95),
+(4,&#39;chemistry&#39;,85),
+(5,&#39;music&#39;,95),
+(6,&#39;biology&#39;,null);
+
+select * from exam order by subject_id;
++------------+-----------+-------------+
+| subject_id | subject   | exam_result |
++------------+-----------+-------------+
+|          1 | math      |          90 |
+|          2 | english   |          70 |
+|          3 | physics   |          95 |
+|          4 | chemistry |          85 |
+|          5 | music     |          95 |
+|          6 | biology   |        null |
++------------+-----------+-------------+
+6 rows in set (0.03 sec)
+</code></pre>
+</li>
+<li><p>返回得分最高的 1 个科目。</p>
+<p>可以看到有 2 个科目 <code>physics</code> 和 <code>music</code> 都是最高分 95。返回第一个出现的科目 <code>physics</code>。</p>
+<pre><code>SELECT max_by(subject, exam_result) FROM exam;
++------------------------------+
+| max_by(subject, exam_result) |
++------------------------------+
+| physics                      |
++------------------------------+
+1 row in set (0.02 sec)
+</code></pre>
+</li>
+</ol>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/max_by.md">StarRocks 官方中文文档</a></p>
+</body></html>

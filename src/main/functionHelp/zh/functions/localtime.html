@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>localtime</title></head><body>
+<h2>localtime</h2>
+<p>获取当前的时间，以 DATETIME 类型返回。</p>
+<p>从 3.1.6 版本开始，now() 函数支持接收精度参数 <code>p</code>，代表秒之后保留的精度位数，最多保留 6 位，即最高精确到微秒（microsecond）。<code>p</code> 位之后不足 6 位的使用 0 填充。如果不指定 <code>p</code>，仍然返回秒级精度的时间。</p>
+<p>指定 0-6 位的秒精度，返回不同精度的时间。</p>
+<pre><code>mysql &gt; select localtime(),localtime(1),localtime(2),localtime(3),localtime(4),localtime(5),localtime(6)\G
+*************************** 1. row ***************************
+ localtime(): 2023-12-08 13:46:45
+localtime(1): 2023-12-08 13:46:45.100000
+localtime(2): 2023-12-08 13:46:45.110000
+localtime(3): 2023-12-08 13:46:45.115000
+localtime(4): 2023-12-08 13:46:45.115800
+localtime(5): 2023-12-08 13:46:45.115840
+localtime(6): 2023-12-08 13:46:45.115843
+</code></pre>
+<p>该函数受时区影响，具体参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/administration/management/timezone.md">设置时区</a>。</p>
+<h2>语法</h2>
+<pre><code>DATETIME localtime()
+DATETIME localtime(INT p)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>p</code>：可选，指定的时间精度位数，支持的数据类型为 INT。最大支持返回微秒级时间（最多 6 位）。<code>select now(0)</code> 等同于 <code>select now()</code>。</p>
+<h2>返回值说明</h2>
+<ul>
+<li>如果不指定 <code>p</code>，则返回秒级精度的时间。</li>
+<li>如果指定了 <code>p</code>，则返回指定精度的时间。</li>
+</ul>
+<h2>示例</h2>
+<pre><code>-- 返回当前的时间。
+select localtime();
++---------------------+
+| localtime()               |
++---------------------+
+| 2022-10-09 21:19:35 |
++---------------------+
+
+-- 返回指定精度的时间。
+mysql &gt; select localtime(),localtime(1),localtime(2),localtime(3),localtime(4),localtime(5),localtime(6)\G
+*************************** 1. row ***************************
+ localtime(): 2023-12-08 13:46:45
+localtime(1): 2023-12-08 13:46:45.100000
+localtime(2): 2023-12-08 13:46:45.110000
+localtime(3): 2023-12-08 13:46:45.115000
+localtime(4): 2023-12-08 13:46:45.115800
+localtime(5): 2023-12-08 13:46:45.115840
+localtime(6): 2023-12-08 13:46:45.115843
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/now.md">StarRocks 官方中文文档</a></p>
+</body></html>

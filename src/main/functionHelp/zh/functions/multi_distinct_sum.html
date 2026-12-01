@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>multi_distinct_sum</title></head><body>
+<h2>multi_distinct_sum</h2>
+<p>返回 <code>expr</code> 中去除重复值后的总和，功能等同于 sum(distinct expr)。</p>
+<h2>语法</h2>
+<pre><code>multi_distinct_sum(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>epxr</code>: 用于指定参与运算的列。列值可以为 TINYINT，SMALLINT，INT，LARGEINT, FLOAT，DOUBLE，或 DECIMAL 类型。</p>
+<h2>返回值说明</h2>
+<p>列值和返回值类型的映射关系如下：</p>
+<ul>
+<li>BOOLEAN -&gt; BIGINT</li>
+<li>TINYINT -&gt; BIGINT</li>
+<li>SMALLINT -&gt; BIGINT</li>
+<li>INT -&gt; BIGINT</li>
+<li>BIGINT -&gt; BIGINT</li>
+<li>FLOAT -&gt; DOUBLE</li>
+<li>DOUBLE -&gt; DOUBLE</li>
+<li>LARGEINT -&gt; LARGEINT</li>
+<li>DECIMALV2 -&gt; DECIMALV2</li>
+<li>DECIMAL32 -&gt; DECIMAL128</li>
+<li>DECIMAL64 -&gt; DECIMAL128</li>
+<li>DECIMAL128 -&gt; DECIMAL128</li>
+</ul>
+<h2>示例</h2>
+<pre><code>-- 创建一张表，该表只有一个 int 域。
+CREATE TABLE tabl
+(k0 BIGINT NOT NULL) ENGINE=OLAP
+DUPLICATE KEY(`k0`)
+COMMENT &quot;OLAP&quot;
+DISTRIBUTED BY HASH(`k0`)
+PROPERTIES(
+    &quot;replication_num&quot; = &quot;3&quot;,
+    &quot;storage_format&quot; = &quot;DEFAULT&quot;
+);
+Query OK, 0 rows affected (0.01 sec)
+
+-- 插入值 0,1,1,1,2,2。
+MySQL &gt; INSERT INTO tabl VALUES (&#39;0&#39;), (&#39;1&#39;), (&#39;1&#39;), (&#39;1&#39;), (&#39;2&#39;), (&#39;2&#39;);
+Query OK, 6 rows affected (0.15 sec)
+
+-- k0 的值去除重复后为 0,1,2, 将其相加得到 3。
+MySQL &gt; select multi_distinct_sum(k0) from tabl;
++------------------------+
+| multi_distinct_sum(k0) |
++------------------------+
+|                      3 |
++------------------------+
+1 row in set (0.03 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/multi_distinct_sum.md">StarRocks 官方中文文档</a></p>
+</body></html>

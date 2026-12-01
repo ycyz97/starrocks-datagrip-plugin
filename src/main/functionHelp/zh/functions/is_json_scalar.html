@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>is_json_scalar</title></head><body>
+<h2>is_json_scalar</h2>
+<p>返回一个 JSON 值是否为标量（不是对象或数组）。</p>
+<h2>别名</h2>
+<p>无</p>
+<h2>语法</h2>
+<pre><code>BOOLEAN is_json_scalar(JSON)
+</code></pre>
+<h3>参数</h3>
+<p><code>json</code> : JSON 类型的值。该函数检查已解析的 JSON 值并确定它是否为标量。有效的 JSON 标量类型包括数字、字符串、布尔值和 JSON null。如果输入是 SQL NULL（或 JSON 列值为 NULL），则函数返回 SQL NULL。</p>
+<h2>返回值</h2>
+<p>返回一个 BOOLEAN 值：</p>
+<ul>
+<li>如果 JSON 值为标量（数字、字符串、布尔值或 JSON null），则返回 TRUE (1)。</li>
+<li>如果 JSON 值为非标量（对象或数组），则返回 FALSE (0)。</li>
+<li>如果输入是 SQL NULL，则返回 NULL。</li>
+</ul>
+<h2>使用说明</h2>
+<ul>
+<li>该函数对 JSON 类型的值进行操作。传入 JSON 表达式或使用 <code>CAST</code> 将字符串字面量转换为 JSON：例如，<code>CAST(&#39;{&quot;a&quot;: 1}&#39; AS JSON)</code>。</li>
+<li><code>JSON null</code>（JSON 字面量 null）被此函数视为标量，因为它既不是对象也不是数组。</li>
+<li><code>SQL NULL</code>（值的缺失）与 <code>JSON null</code> 不同；<code>SQL NULL</code> 会产生 NULL 结果。</li>
+<li>该函数仅检查顶层 JSON 值：对象和数组是非标量，无论其内容如何。</li>
+<li>此函数实现为 <code>JsonFunctions::is_json_scalar</code>，它检查底层的 VPack slice 既不是对象也不是数组。</li>
+</ul>
+<h2>示例</h2>
+<pre><code>SELECT is_json_scalar(CAST(&#39;{&quot;a&quot;: 1}&#39; AS JSON));
++----------------------------------------------+
+| is_json_scalar(CAST(&#39;{&quot;a&quot;: 1}&#39; AS JSON))     |
++----------------------------------------------+
+| 0                                            |
++----------------------------------------------+
+</code></pre>
+<pre><code>SELECT is_json_scalar(CAST(&#39;[1, 2, 3]&#39; AS JSON));
++-----------------------------------------+
+| is_json_scalar(CAST(&#39;[1, 2, 3]&#39; AS JSON)) |
++-----------------------------------------+
+| 0                                       |
++-----------------------------------------+
+</code></pre>
+<pre><code>SELECT is_json_scalar(CAST(&#39;&quot;hello&quot;&#39; AS JSON));
++-------------------------------------------+
+| is_json_scalar(CAST(&#39;&quot;hello&quot;&#39; AS JSON))   |
++-------------------------------------------+
+| 1                                         |
++-------------------------------------------+
+</code></pre>
+<pre><code>SELECT is_json_scalar(CAST(&#39;123&#39; AS JSON));
++----------------------------------------+
+| is_json_scalar(CAST(&#39;123&#39; AS JSON))    |
++----------------------------------------+
+| 1                                      |
++----------------------------------------+
+</code></pre>
+<pre><code>SELECT is_json_scalar(CAST(&#39;true&#39; AS JSON));
++-----------------------------------------+
+| is_json_scalar(CAST(&#39;true&#39; AS JSON))    |
++-----------------------------------------+
+| 1                                       |
++-----------------------------------------+
+</code></pre>
+<pre><code>SELECT is_json_scalar(CAST(&#39;null&#39; AS JSON));
++----------------------------------------+
+| is_json_scalar(CAST(&#39;null&#39; AS JSON))   |
++----------------------------------------+
+| 1                                      |
++----------------------------------------+
+</code></pre>
+<pre><code>SELECT is_json_scalar(CAST(NULL AS JSON));
++------------------------------+
+| is_json_scalar(CAST(NULL AS JSON)) |
++------------------------------+
+| NULL                         |
++------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/is_json_scalar.md">StarRocks 官方中文文档</a></p>
+</body></html>

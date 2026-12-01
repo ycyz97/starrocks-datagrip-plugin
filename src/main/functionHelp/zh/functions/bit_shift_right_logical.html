@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bit_shift_right_logical</title></head><body>
+<h2>bit_shift_right_logical</h2>
+<p>将一个数值或者数值表达式的二进制表示向右移动指定的位数。该函数执行<strong>逻辑右移</strong>。</p>
+<p>逻辑右移时，最低位丢弃，无论原始数值是正数还是负数均在最高位补 0，bit 长度不变。逻辑位移都是无符号位移。举例，<code>10101</code> 逻辑右移一位的结果是 <code>00101</code>.</p>
+<p>bit_shift_right() 和 bit_shift_right_logical() 函数对于正数会返回相同结果。</p>
+<h2>语法</h2>
+<pre><code>bit_shift_right_logical(value, shift)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>value</code>: 要进行位移的数值或数值表达式。支持如下数据类型：TINYINT、SMALLINT、INT、BIGINT、LARGEINT。</p>
+<p><code>shift</code>: 要移动的位数，BIGINT 类型。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型和 <code>value</code> 一致。</p>
+<h2>使用说明</h2>
+<ul>
+<li>如果任何一个输入参数为 NULL，则返回 NULL。</li>
+<li>如果 <code>shift</code> 小于 0，则返回 0。</li>
+<li>对于任意 <code>value</code> 值，如果 <code>shift</code> 等于 0，则返回原本的 <code>value</code> 值。</li>
+<li>如果 <code>value</code> 等于 0，则固定返回 0。</li>
+<li>如果 <code>value</code> 为非整型的数值，会转换为整数进行运算。参见<a href="#%E7%A4%BA%E4%BE%8B">示例</a>。</li>
+<li>如果 <code>value</code> 为 STRING 类型，会转换为整数进行运算。如果 STRING 无法转换为整数，则作为 NULL 处理。参见<a href="#%E7%A4%BA%E4%BE%8B">示例</a>。</li>
+</ul>
+<h2>示例</h2>
+<p>执行逻辑右移。</p>
+<pre><code>SELECT bit_shift_right_logical(2, 1);
++-------------------------------+
+| bit_shift_right_logical(2, 1) |
++-------------------------------+
+|                             1 |
++-------------------------------+
+
+SELECT bit_shift_right_logical(2.2, 1);
++---------------------------------+
+| bit_shift_right_logical(2.2, 1) |
++---------------------------------+
+|                               1 |
++---------------------------------+
+
+SELECT bit_shift_right_logical(&quot;2&quot;, 1);
++---------------------------------+
+| bit_shift_right_logical(&#39;2&#39;, 1) |
++---------------------------------+
+|                               1 |
++---------------------------------+
+
+SELECT bit_shift_right_logical(cast(&#39;-2&#39; AS INTEGER(32)), 1);
++-----------------------------------------------+
+| bit_shift_right_logical(CAST(&#39;-2&#39; AS INT), 1) |
++-----------------------------------------------+
+|                                    2147483647 |
++-----------------------------------------------+
+</code></pre>
+<h2>相关参考</h2>
+<ul>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bit_shift_left.md">bit_shift_left</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bit_shift_right.md">bit_shift_right</a></li>
+</ul>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bit_shift_right_logical.md">StarRocks 官方中文文档</a></p>
+</body></html>

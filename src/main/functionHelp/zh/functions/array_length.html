@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_length</title></head><body>
+<h2>array_length</h2>
+<p>计算数组中的元素个数，返回值类型是 INT。如果输入参数是 NULL，返回值也是 NULL。数组中的 NULL 元素会计入长度。</p>
+<p>该函数别名为 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/cardinality.md">cardinality</a>。</p>
+<h2>语法</h2>
+<pre><code>INT array_length(any_array)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>any_array</code>: ARRAY 表达式，必选。</p>
+<h2>返回值说明</h2>
+<p>返回 INT 类型的值。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select array_length([1,2,3]);
++-----------------------+
+| array_length([1,2,3]) |
++-----------------------+
+|                     3 |
++-----------------------+
+1 row in set (0.00 sec)
+
+mysql&gt; select array_length([1,2,3,null]);
++-------------------------------+
+| array_length([1, 2, 3, NULL]) |
++-------------------------------+
+|                             4 |
++-------------------------------+
+
+mysql&gt; select array_length([[1,2], [3,4]]);
++-----------------------------+
+| array_length([[1,2],[3,4]]) |
++-----------------------------+
+|                           2 |
++-----------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<h2>keywords</h2>
+<p>ARRAY_LENGTH, ARRAY, CARDINALITY</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_length.md">StarRocks 官方中文文档</a></p>
+</body></html>

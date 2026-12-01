@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>st_circle</title></head><body>
+<h2>st_circle</h2>
+<p>将一个 WKT(Well Known Text)转化为地球球面上的一个圆。</p>
+<h2>语法</h2>
+<pre><code>ST_Circle(center_lng, center_lat, radius)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>center_lng</code>: 表示圆心的经度，支持的数据类型为 DOUBLE。</p>
+<p><code>center_lat</code>: 表示圆心的纬度，支持的数据类型为 DOUBLE。</p>
+<p><code>radius</code>: 表示的是圆的半径，单位是「米」，最大支持 9999999，支持的数据类型为 DOUBLE。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 GEOMETRY。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; SELECT ST_AsText(ST_Circle(111, 64, 10000));
++--------------------------------------------+
+| st_astext(st_circle(111.0, 64.0, 10000.0)) |
++--------------------------------------------+
+| CIRCLE ((111 64), 10000)                   |
++--------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/spatial-functions/st_circle.md">StarRocks 官方中文文档</a></p>
+</body></html>

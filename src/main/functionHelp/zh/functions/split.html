@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>split</title></head><body>
+<h2>split</h2>
+<p>根据分隔符拆分字符串，将拆分后的所有字符串以 ARRAY 的格式返回。</p>
+<h2>语法</h2>
+<pre><code>split(content, delimiter)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>content</code>: 支持的数据类型为 VARCHAR。</p>
+<p><code>delimiter</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 ARRAY。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select split(&quot;a,b,c&quot;,&quot;,&quot;);
++---------------------+
+| split(&#39;a,b,c&#39;, &#39;,&#39;) |
++---------------------+
+| [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;]       |
++---------------------+
+mysql&gt; select split(&quot;a,b,c&quot;,&quot;,b,&quot;);
++-----------------------+
+| split(&#39;a,b,c&#39;, &#39;,b,&#39;) |
++-----------------------+
+| [&quot;a&quot;,&quot;c&quot;]             |
++-----------------------+
+mysql&gt; select split(&quot;abc&quot;,&quot;&quot;);
++------------------+
+| split(&#39;abc&#39;, &#39;&#39;) |
++------------------+
+| [&quot;a&quot;,&quot;b&quot;,&quot;c&quot;]    |
++------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/split.md">StarRocks 官方中文文档</a></p>
+</body></html>

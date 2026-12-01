@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>split_part</title></head><body>
+<h2>split_part</h2>
+<p>根据分割符拆分字符串，返回指定的分割部分（从 1 开始计数）。</p>
+<h2>语法</h2>
+<pre><code>split_part(content, delimiter, field)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>content</code>: 需要拆分的字符串。支持的数据类型为 VARCHAR。</p>
+<p><code>delimiter</code>: 用于拆分字符串的分割符。支持的数据类型为 VARCHAR。</p>
+<p><code>field</code>: 需要返回的部分的位置。支持的数据类型为 INT。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select split_part(&quot;hello world&quot;, &quot; &quot;, 1);
++----------------------------------+
+|split_part(&#39;hello world&#39;, &#39; &#39;, 1) |
++----------------------------------+
+| hello                            |
++----------------------------------+
+
+MySQL &gt; select split_part(&quot;hello world&quot;, &quot; &quot;, 2);
++-----------------------------------+
+| split_part(&#39;hello world&#39;, &#39; &#39;, 2) |
++-----------------------------------+
+| world                             |
++-----------------------------------+
+
+MySQL &gt; select split_part(&quot;hello world&quot;, &quot; &quot;, -1);
++----------------------------------+
+|split_part(&#39;hello world&#39;, &#39; &#39;, -1) |
++----------------------------------+
+| world                            |
++----------------------------------+
+
+MySQL &gt; select split_part(&quot;hello world&quot;, &quot; &quot;, -2);
++-----------------------------------+
+| split_part(&#39;hello world&#39;, &#39; &#39;, -2) |
++-----------------------------------+
+| hello                             |
++-----------------------------------+
+
+MySQL &gt; select split_part(&quot;hello world&quot;, &quot;|&quot;, 1);
++----------------------------------+
+| split_part(&#39;hello world&#39;, &#39;|&#39;, 1) |
++----------------------------------+
+| hello world                      |
++----------------------------------+
+
+MySQL &gt; select split_part(&quot;hello world&quot;, &quot;|&quot;, -1);
++-----------------------------------+
+| split_part(&#39;hello world&#39;, &#39;|&#39;, -1) |
++-----------------------------------+
+| hello world                       |
++-----------------------------------+
+
+MySQL &gt; select split_part(&quot;hello world&quot;, &quot;|&quot;, 2);
++----------------------------------+
+| split_part(&#39;hello world&#39;, &#39;|&#39;, 2) |
++----------------------------------+
+|                                  |
++----------------------------------+
+
+MySQL &gt; select split_part(&quot;abca&quot;, &quot;a&quot;, 1);
++----------------------------+
+| split_part(&#39;abca&#39;, &#39;a&#39;, 1) |
++----------------------------+
+|                            |
++----------------------------+
+
+MySQL &gt; select split_part(&quot;abca&quot;, &quot;a&quot;, -1);
++-----------------------------+
+| split_part(&#39;abca&#39;, &#39;a&#39;, -1) |
++-----------------------------+
+|                             |
++-----------------------------+
+
+MySQL &gt; select split_part(&quot;abca&quot;, &quot;a&quot;, -2);
++-----------------------------+
+| split_part(&#39;abca&#39;, &#39;a&#39;, -2) |
++-----------------------------+
+| bc                          |
++-----------------------------+
+
+MySQL &gt; select split_part(&quot;2019年7月8日&quot;, &quot;月&quot;, 1);
++-----------------------------------------+
+| split_part(&#39;2019年7月8日&#39;, &#39;月&#39;, 1)     |
++-----------------------------------------+
+| 2019年7                                 |
++-----------------------------------------+
+</code></pre>
+<h2>keyword</h2>
+<p>SPLIT_PART,SPLIT,PART</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/split_part.md">StarRocks 官方中文文档</a></p>
+</body></html>

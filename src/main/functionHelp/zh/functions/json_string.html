@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>json_string</title></head><body>
+<h2>json_string</h2>
+<p>将 JSON 对象转换为 JSON 字符串</p>
+<p>所有的 JSON 函数和运算符都列在导航栏和<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">概述页面</a></p>
+<p>使用<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/generated_columns.md">生成列</a>加速查询</p>
+<h2>语法</h2>
+<pre><code>json_string(json_object_expr)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>json_object_expr</code>: 表示 JSON 对象的表达式。该对象可以是一个 JSON 列，或者是由 JSON 构造函数如 PARSE_JSON 生成的 JSON 对象。</li>
+</ul>
+<h2>返回值</h2>
+<p>返回一个 VARCHAR 值。</p>
+<h2>示例</h2>
+<p>示例 1: 将 JSON 对象转换为 JSON 字符串</p>
+<pre><code>select json_string(&#39;{&quot;Name&quot;: &quot;Alice&quot;}&#39;);
++----------------------------------+
+| json_string(&#39;{&quot;Name&quot;: &quot;Alice&quot;}&#39;) |
++----------------------------------+
+| {&quot;Name&quot;: &quot;Alice&quot;}                |
++----------------------------------+
+</code></pre>
+<p>示例 1: 将 PARSE_JSON 的结果转换为 JSON 字符串</p>
+<pre><code>select json_string(parse_json(&#39;{&quot;Name&quot;: &quot;Alice&quot;}&#39;));
++----------------------------------+
+| json_string(&#39;{&quot;Name&quot;: &quot;Alice&quot;}&#39;) |
++----------------------------------+
+| {&quot;Name&quot;: &quot;Alice&quot;}                |
++----------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/json_string.md">StarRocks 官方中文文档</a></p>
+</body></html>

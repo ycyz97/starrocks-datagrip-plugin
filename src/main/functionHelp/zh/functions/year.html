@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>year</title></head><body>
+<h2>year</h2>
+<p>返回指定日期中的年份。</p>
+<h2>语法</h2>
+<pre><code>INT YEAR(DATE|DATETIME date)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>date</code>：必填。支持 DATE 和 DATETIME 类型。</p>
+<h2>返回值说明</h2>
+<p>返回 INT 类型的值，范围 1000~9999。
+此函数会对整数和字符串类型的输入进行隐式转换，如果未能从输入中解析出合法年份，如 <code>year(&#39;string&#39;)</code>，则返回 NULL。如果输入数据类型非法，如 <code>year(3.1415)</code>，则返回报错。</p>
+<h2>示例</h2>
+<p>示例一：返回 &#39;1987-01-01&#39; 中的年份 <code>1987</code>。</p>
+<pre><code>
+select year(&#39;1987-01-01&#39;);
++--------------------+
+| year(&#39;1987-01-01&#39;) |
++--------------------+
+|               1987 |
++--------------------+
+1 row in set (0.00 sec)
+</code></pre>
+<p>示例二：返回当前年份。</p>
+<pre><code>select year(now());
++-------------+
+| year(now()) |
++-------------+
+|        2022 |
++-------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/year.md">StarRocks 官方中文文档</a></p>
+</body></html>

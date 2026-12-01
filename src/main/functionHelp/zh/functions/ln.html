@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>ln</title></head><body>
+<h2>ln</h2>
+<p>返回参数 <code>x</code> 的自然对数，以 e 为底数。</p>
+<h2>语法</h2>
+<pre><code>LN(x);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 必填，支持的数据类型为 DOUBLE。<code>x</code> 必须大于 0，否则返回 NULL。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DOUBLE。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select ln(2);
++--------------------+
+| ln(2)              |
++--------------------+
+| 0.6931471805599453 |
++--------------------+
+1 row in set (0.01 sec)
+
+select ln(2);
++--------------------+
+| ln(2)           |
++--------------------+
+| 0.6931471805599453 |
++--------------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/ln.md">StarRocks 官方中文文档</a></p>
+</body></html>

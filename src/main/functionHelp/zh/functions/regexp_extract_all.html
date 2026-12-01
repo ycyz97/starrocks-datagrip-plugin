@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>regexp_extract_all</title></head><body>
+<h2>regexp_extract_all</h2>
+<p>从 <code>str</code> 中提取与正则表达式 <code>pattern</code> 相匹配的子字符串并返回一个字符串数组。字符串必须匹配 <code>pos</code> 指定的正则分组。</p>
+<p>在正则表达式中，分组是用括号 <code>()</code> 包裹起来的。一个 <code>pattern</code> 可能包含多个组，按照括号从左到右进行编号，起始数为 1。比如 <code>([[:lower:]]+)C([[:lower:]]+)</code> 包含两个分组，<code>C</code> 左边的 <code>([[:lower:]]+)</code> 为第一个分组，右边的 <code>([[:lower:]]+)</code> 为第二个分组。该正则表达式匹配大写字母 <code>C</code> 左边和右边的小写字母。</p>
+<p><code>pattern</code> 必须完全匹配 <code>str</code> 的一部分。如果没有匹配的字符串，返回空字符串。</p>
+<p>该函数从 3.1.10 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>ARRAY&lt;VARCHAR&gt; regexp_extract_all(VARCHAR str, VARCHAR pattern, BIGINT pos)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>str</code>：要提取字符的字符串。</p>
+</li>
+<li><p><code>pattern</code>: 待匹配的正则模式。</p>
+</li>
+<li><p><code>pos</code>: <code>pattern</code> 中可能包含多个分组，<code>pos</code> 用于指定第几个组，从 1 开始。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回一个字符串数组。</p>
+<h2>示例</h2>
+<pre><code>-- 返回 pattern 中第一个分组匹配到的所有字符。
+MySQL &gt; SELECT regexp_extract_all(&#39;AbCdE&#39;, &#39;([[:lower:]]+)C([[:lower:]]+)&#39;, 1);
++-------------------------------------------------------------------+
+| regexp_extract_all(&#39;AbCdE&#39;, &#39;([[:lower:]]+)C([[:lower:]]+)&#39;, 1)   |
++-------------------------------------------------------------------+
+| [&#39;b&#39;]                                                             |
++-------------------------------------------------------------------+
+
+-- 返回 pattern 中第二个分组匹配的所有字符。
+MySQL &gt; SELECT regexp_extract_all(&#39;AbCdExCeF&#39;, &#39;([[:lower:]]+)C([[:lower:]]+)&#39;, 2);
++---------------------------------------------------------------------+
+| regexp_extract_all(&#39;AbCdExCeF&#39;, &#39;([[:lower:]]+)C([[:lower:]]+)&#39;, 2) |
++---------------------------------------------------------------------+
+| [&#39;d&#39;,&#39;e&#39;]                                                           |
++---------------------------------------------------------------------+
+</code></pre>
+<h2>Keywords</h2>
+<p>REGEXP_EXTRACT_ALL,REGEXP,EXTRACT</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/like-predicate-functions/regexp_extract_all.md">StarRocks 官方中文文档</a></p>
+</body></html>

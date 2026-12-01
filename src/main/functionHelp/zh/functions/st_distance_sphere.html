@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>st_distance_sphere</title></head><body>
+<h2>st_distance_sphere</h2>
+<p>计算地球两点之间的球面距离，单位是「米」。</p>
+<h2>语法</h2>
+<pre><code>ST_Distance_Sphere(x_lng, x_lat, y_lng, y_lat)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x_lng</code>: X 点的经度，支持的数据类型为 DOUBLE。</p>
+<p><code>x_lat</code>: X 点的纬度，支持的数据类型为 DOUBLE。</p>
+<p><code>y_lng</code>: Y 点的经度，支持的数据类型为 DOUBLE。</p>
+<p><code>y_lat</code>: Y 点的纬度，支持的数据类型为 DOUBLE。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DOUBLE。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select st_distance_sphere(116.35620117, 39.939093, 116.4274406433, 39.9020987219);
++----------------------------------------------------------------------------+
+| st_distance_sphere(116.35620117, 39.939093, 116.4274406433, 39.9020987219) |
++----------------------------------------------------------------------------+
+|                                                          7336.913554999592 |
++----------------------------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/spatial-functions/st_distance_sphere.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>variance_samp</title></head><body>
+<h2>variance_samp</h2>
+<p>返回 <code>expr</code> 表达式的样本方差。从 2.5.10 版本开始，该函数也可以用作窗口函数。</p>
+<h2>语法</h2>
+<pre><code>variance_samp(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 被选取的表达式。当表达式为表中的一列时，支持以下数据类型: TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、DECIMAL。</p>
+<h2>返回值说明</h2>
+<p>返回值为 DOUBLE 类型。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select variance_samp(scan_rows)
+from log_statis
+group by datetime;
++-----------------------+
+| variance_samp(`scan_rows`) |
++-----------------------+
+|    5.6227132145741789 |
++-----------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/var_samp.md">StarRocks 官方中文文档</a></p>
+</body></html>

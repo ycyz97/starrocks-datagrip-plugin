@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>datediff</title></head><body>
+<h2>datediff</h2>
+<p>计算两个日期的差值，结果精确到天。</p>
+<p><code>expr1</code> 和 <code>expr2</code> 参数必须是合法的日期或日期/时间表达式。</p>
+<p>此函数与 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/days_diff.md">days_diff</a> 的区别是：</p>
+<table>
+<thead>
+<tr>
+<th>函数名</th>
+<th>行为</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>datediff</td>
+<td>对日期的判断精确到天级。</td>
+<td>&#39;2020-12-25 23:00:00&#39; 与 &#39;2020-12-24 23:00:01&#39; 的 datediff 为 1。</td>
+</tr>
+<tr>
+<td>days_diff</td>
+<td>对日期的判断精确到秒级，并向下取整数。</td>
+<td>&#39;2020-12-25 23:00:00&#39; 与 &#39;2020-12-24 23:00:01&#39; 的 days_diff 为 0。</td>
+</tr>
+</tbody></table>
+<p>此函数与 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/date_diff.md">date_diff</a> 的区别在于 date_diff 支持指定时间单位参数，可以根据指定的时间单位返回两个日期的差值。</p>
+<h2>语法</h2>
+<pre><code>INT DATEDIFF(DATETIME expr1,DATETIME expr2)
+</code></pre>
+<h2>示例</h2>
+<pre><code>select datediff(CAST(&#39;2007-12-31 23:59:59&#39; AS DATETIME), CAST(&#39;2007-12-30&#39; AS DATETIME));
++-----------------------------------------------------------------------------------+
+| datediff(CAST(&#39;2007-12-31 23:59:59&#39; AS DATETIME), CAST(&#39;2007-12-30&#39; AS DATETIME)) |
++-----------------------------------------------------------------------------------+
+|                                                                                 1 |
++-----------------------------------------------------------------------------------+
+
+select datediff(CAST(&#39;2010-11-30 23:59:59&#39; AS DATETIME), CAST(&#39;2010-12-31&#39; AS DATETIME));
++-----------------------------------------------------------------------------------+
+| datediff(CAST(&#39;2010-11-30 23:59:59&#39; AS DATETIME), CAST(&#39;2010-12-31&#39; AS DATETIME)) |
++-----------------------------------------------------------------------------------+
+|                                                                               -31 |
++-----------------------------------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/datediff.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>avg</title></head><body>
+<h2>avg</h2>
+<p>用于返回选中字段的平均值。</p>
+<h2>语法</h2>
+<pre><code>AVG([DISTINCT] expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>epxr</code>: 被选取的表达式，可选字段 DISTINCT 参数。</p>
+<h2>返回值说明</h2>
+<p>返回值为数值类型。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; SELECT datetime, AVG(cost_time)
+FROM log_statis
+group by datetime;
++---------------------+--------------------+
+| datetime            | avg(`cost_time`)   |
++---------------------+--------------------+
+| 2019-07-03 21:01:20 | 25.827794561933533 |
++---------------------+--------------------+
+
+MySQL &gt; SELECT datetime, AVG(distinct cost_time)
+FROM log_statis
+group by datetime;
++---------------------+---------------------------+
+| datetime            | avg(DISTINCT `cost_time`) |
++---------------------+---------------------------+
+| 2019-07-04 02:23:24 |        20.666666666666668 |
++---------------------+---------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/avg.md">StarRocks 官方中文文档</a></p>
+</body></html>

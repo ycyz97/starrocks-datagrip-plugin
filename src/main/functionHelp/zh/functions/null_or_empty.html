@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>null_or_empty</title></head><body>
+<h2>null_or_empty</h2>
+<p>如果字符串为空字符串或者 NULL 则返回 true，否则返回 false。</p>
+<h2>语法</h2>
+<pre><code>NULL_OR_EMPTY(str)
+BOOLEAN NULL_OR_EMPTY (any_array)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BOOLEAN。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select null_or_empty(null);
++---------------------+
+| null_or_empty(NULL) |
++---------------------+
+|                   1 |
++---------------------+
+
+MySQL &gt; select null_or_empty(&quot;&quot;);
++-------------------+
+| null_or_empty(&#39;&#39;) |
++-------------------+
+|                 1 |
++-------------------+
+
+MySQL &gt; select null_or_empty(&quot;a&quot;);
++--------------------+
+| null_or_empty(&#39;a&#39;) |
++--------------------+
+|                  0 |
++--------------------+
+
+MySQL &gt; select null_or_empty([]);
++-------------------+
+| null_or_empty(&#39;&#39;) |
++-------------------+
+|                 1 |
++-------------------+
+
+MySQL &gt; select null_or_empty([1]);
++--------------------+
+| null_or_empty(&#39;a&#39;) |
++--------------------+
+|                  0 |
++--------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/null_or_empty.md">StarRocks 官方中文文档</a></p>
+</body></html>

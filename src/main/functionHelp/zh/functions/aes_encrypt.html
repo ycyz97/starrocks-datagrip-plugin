@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>aes_encrypt</title></head><body>
+<h2>aes_encrypt</h2>
+<p>使用指定的高级加密标准（AES）算法和加密密钥对字符串进行加密。</p>
+<h2>语法</h2>
+<pre><code>aes_encrypt(str, key_str[, init_vector][, encryption_mode][, aad_str]);
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>str</code>（必须）：待加密的字符串，支持的数据类型为 VARCHAR。</p>
+</li>
+<li><p><code>key_str</code>（必须）：用于加密 <code>str</code> 的密钥字符串，支持的数据类型为 VARCHAR。</p>
+</li>
+<li><p><code>init_vector</code>（可选）：Initialization Vector(IV)，初始化向量是 AES 加密中至关重要的安全参数，用于确保相同明文加密后产生不同的密文。只在СВС/CFB/OFB/CTR/GCM模式下生效。支持的数据类型为 VARCHAR。</p>
+</li>
+<li><p><code>encryption_mode</code>（可选）：加密算法。支持的数据类型为 VARCHAR。默认值：<code>AES_128_ECB</code>。</p>
+<p>支持算法：</p>
+<table>
+<thead>
+<tr>
+<th>ECB</th>
+<th>CBC</th>
+<th>CFB</th>
+<th>CFB1</th>
+<th>CFB8</th>
+<th>CFB128</th>
+<th>OFB</th>
+<th>CTR</th>
+<th>GCM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AES_128_ECB</td>
+<td>AES_128_CBC</td>
+<td>AES_128_CFB</td>
+<td>AES_128_CFB1</td>
+<td>AES_128_CFB8</td>
+<td>AES_128_CFB128</td>
+<td>AES_128_OFB</td>
+<td>AES_128_CTR</td>
+<td>AES_128_GCM</td>
+</tr>
+<tr>
+<td>AES_192_ECB</td>
+<td>AES_192_CBC</td>
+<td>AES_192_CFB</td>
+<td>AES_192_CFB1</td>
+<td>AES_192_CFB8</td>
+<td>AES_192_CFB128</td>
+<td>AES_192_OFB</td>
+<td>AES_192_CTR</td>
+<td>AES_192_GCM</td>
+</tr>
+<tr>
+<td>AES_256_ECB</td>
+<td>AES_256_CBC</td>
+<td>AES_256_CFB</td>
+<td>AES_256_CFB1</td>
+<td>AES_256_CFB8</td>
+<td>AES_256_CFB128</td>
+<td>AES_256_OFB</td>
+<td>AES_256_CTR</td>
+<td>AES_256_GCM</td>
+</tr>
+</tbody></table>
+</li>
+<li><p><code>aad_str</code>（可选）：附加认证数据（AAD）。这是认证加密模式（如GCM）特有的参数。它允许包含必须进行完整性认证（防止篡改）但无需保密性（保持未加密状态）的数据。支持的数据类型为 VARCHAR。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。如果输入值为 NULL，则返回 NULL。</p>
+<h2>示例</h2>
+<p>将字符串 <code>starrocks</code> 进行 AES 编码，并转为 Base64 字符串。</p>
+<pre><code>
+mysql&gt; select to_base64(AES_ENCRYPT(&#39;starrocks&#39;,&#39;F3229A0B371ED2D9441B830D21A390C3&#39;));
++-------------------------------------------------------------------------+
+| to_base64(aes_encrypt(&#39;starrocks&#39;, &#39;F3229A0B371ED2D9441B830D21A390C3&#39;)) |
++-------------------------------------------------------------------------+
+| uv/Lhzm74syo8JlfWarwKA==                                                |
++-------------------------------------------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<pre><code>mysql&gt; select to_base64(AES_ENCRYPT(&#39;starrocks&#39;,&#39;F3229A0B371ED2D9441B830D21A390C3&#39;, NULL, &quot;AES_128_ECB&quot;));
++----------------------------------------------------------------------------------------------+
+| to_base64(aes_encrypt(&#39;starrocks&#39;, &#39;F3229A0B371ED2D9441B830D21A390C3&#39;, NULL, &#39;AES_128_ECB&#39;)) |
++----------------------------------------------------------------------------------------------+
+| uv/Lhzm74syo8JlfWarwKA==                                                                     |
++----------------------------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+<pre><code>mysql&gt; select to_base64(AES_ENCRYPT(&#39;starrocks&#39;,&#39;F3229A0B371ED2D9441B830D21A390C3&#39;, &quot;abcdefg&quot;, &quot;AES_128_CBC&quot;));
++---------------------------------------------------------------------------------------------------+
+| to_base64(aes_encrypt(&#39;starrocks&#39;, &#39;F3229A0B371ED2D9441B830D21A390C3&#39;, &#39;abcdefg&#39;, &#39;AES_128_CBC&#39;)) |
++---------------------------------------------------------------------------------------------------+
+| taXlwIvir9yff94F5Uv/KA==                                                                          |
++---------------------------------------------------------------------------------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+<pre><code>mysql&gt; select to_base64(AES_ENCRYPT(&#39;starrocks&#39;,&#39;F3229A0B371ED2D9441B830D21A390C3&#39;, &quot;abcdefghijklmnop&quot;, &quot;AES_128_GCM&quot;, &quot;abcdefg&quot;));
++-----------------------------------------------------------------------------------------------------------------------+
+| to_base64(aes_encrypt(&#39;starrocks&#39;, &#39;F3229A0B371ED2D9441B830D21A390C3&#39;, &#39;abcdefghijklmnop&#39;, &#39;AES_128_GCM&#39;, &#39;abcdefg&#39;)) |
++-----------------------------------------------------------------------------------------------------------------------+
+| YWJjZGVmZ2hpamtsdpJC2rnrGmvqKQv/WcoO6NuOCXvUnC8pCw==                                                                  |
++-----------------------------------------------------------------------------------------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/crytographic-functions/aes_encrypt.md">StarRocks 官方中文文档</a></p>
+</body></html>

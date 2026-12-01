@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>strcmp</title></head><body>
+<h2>strcmp</h2>
+<p>按字典顺序比较两个字符串。相等返回 0，lhs 排在 rhs 前面返回 -1，排在后面返回 1。任一参数为 NULL 时返回 NULL。</p>
+<h2>语法</h2>
+<pre><code>INT strcmp(VARCHAR lhs, VARCHAR rhs)
+</code></pre>
+<h2>示例</h2>
+<pre><code>SELECT strcmp(&#39;test1&#39;, &#39;test1&#39;); -- 0
+SELECT strcmp(&#39;test1&#39;, &#39;test2&#39;); -- -1
+SELECT strcmp(&#39;test2&#39;, &#39;test1&#39;); -- 1
+</code></pre>
+
+<h3>语法及完整示例</h3>
+<pre><code>INT strcmp(VARCHAR lhs, VARCHAR rhs)</code></pre>
+<pre><code>mysql&gt; select strcmp(&quot;test1&quot;, &quot;test1&quot;);
++--------------------------+
+| strcmp('test1', 'test1') |
++--------------------------+
+|                        0 |
++--------------------------+
+
+mysql&gt; select strcmp(&quot;test1&quot;, &quot;test2&quot;);
++--------------------------+
+| strcmp('test1', 'test2') |
++--------------------------+
+|                       -1 |
++--------------------------+
+
+mysql&gt; select strcmp(&quot;test2&quot;, &quot;test1&quot;);
++--------------------------+
+| strcmp('test2', 'test1') |
++--------------------------+
+|                        1 |
++--------------------------+
+
+mysql&gt; select strcmp(&quot;test1&quot;, NULL);
++-----------------------+
+| strcmp('test1', NULL) |
++-----------------------+
+|                  NULL |
++-----------------------+</code></pre>
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/strcmp.md">StarRocks 官方文档（中文整理）</a></p>
+</body></html>

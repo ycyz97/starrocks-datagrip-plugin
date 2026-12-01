@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>repeat</title></head><body>
+<h2>repeat</h2>
+<p>将字符串 重复 count 次输出，count 小于 1 时返回空字符串。str 或 count 为 NULL 时，返回 NULL。</p>
+<h2>语法</h2>
+<pre><code>repeat(str, count)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 支持的数据类型为 VARCHAR。</p>
+<p><code>count</code>: 支持的数据类型为 INT。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; SELECT repeat(&quot;a&quot;, 3);
++----------------+
+| repeat(&#39;a&#39;, 3) |
++----------------+
+| aaa            |
++----------------+
+
+MySQL &gt; SELECT repeat(&quot;a&quot;, -1);
++-----------------+
+| repeat(&#39;a&#39;, -1) |
++-----------------+
+|                 |
++-----------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/repeat.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>http_request</title></head><body>
+<h2>http_request</h2>
+<p>执行 HTTP 请求，将响应作为 JSON 字符串返回。支持命名参数和位置参数。</p>
+<h2>语法</h2>
+<pre><code>http_request(url [, method [, body [, headers [, timeout_ms [, ssl_verify [, username [, password]]]]]]])
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>url</code>：VARCHAR，必填，目标地址，仅支持 HTTP 和 HTTPS。</li>
+<li><code>method</code>：VARCHAR，默认为 <code>GET</code>，支持 GET、POST、PUT、DELETE、HEAD、OPTIONS。</li>
+<li><code>body</code>：VARCHAR，请求体，默认为空字符串。</li>
+<li><code>headers</code>：VARCHAR，JSON 对象字符串格式的请求头，默认为 <code>&#39;{}&#39;</code>。</li>
+<li><code>timeout_ms</code>：INT，超时时间，范围为 1 至 300000 毫秒，默认 30000。</li>
+<li><code>ssl_verify</code>：BOOLEAN，是否验证 SSL 证书，默认 true。</li>
+<li><code>username</code>、<code>password</code>：VARCHAR，HTTP Basic 认证用户名和密码，默认均为空字符串。</li>
+</ul>
+<p>响应大小上限为 1 MB，重定向次数上限为 20 次。命名参数可以任意顺序传入。</p>
+<h2>返回值</h2>
+<p>返回 VARCHAR 类型的 JSON 字符串。成功时格式为 <code>{&quot;status&quot;: HTTP状态码, &quot;body&quot;: 响应内容}</code>；错误时格式为 <code>{&quot;status&quot;: -1, &quot;body&quot;: null, &quot;error&quot;: &quot;错误信息&quot;}</code>。</p>
+<h2>安全配置</h2>
+<p>内置 SSRF 防护，包括 DNS 重绑定防护和重定向限制。</p>
+<ul>
+<li><code>http_request_security_level</code>：INT，默认 3。1（TRUSTED）允许所有地址，包括私有 IP；2（PUBLIC）阻止私有 IP，允许公网主机；3（RESTRICTED）要求主机命中白名单；4（PARANOID）阻止所有请求。</li>
+<li><code>http_request_host_allowlist_regexp</code>：VARCHAR，主机名白名单正则表达式，默认为空字符串。</li>
+<li><code>http_request_ip_allowlist</code>：VARCHAR，逗号分隔的 IPv4 白名单，默认为空字符串。</li>
+<li><code>http_request_allow_private_in_allowlist</code>：BOOLEAN，是否允许白名单中的私有 IP，默认 false。</li>
+<li><code>http_request_ssl_verification_required</code>：BOOLEAN，是否强制证书验证，默认 true。启用时，用户传入的 <code>ssl_verify = false</code> 不生效。</li>
+</ul>
+<p>PUBLIC 级别允许公网地址；RESTRICTED 级别仅允许白名单中的公网地址。两个级别均阻止未列入白名单的私有地址；仅当私有地址列入白名单且 <code>http_request_allow_private_in_allowlist=true</code> 时允许访问。</p>
+<p>在相应安全级别下拦截的地址范围包括 <code>127.0.0.0/8</code>、<code>10.0.0.0/8</code>、<code>172.16.0.0/12</code>、<code>192.168.0.0/16</code>、<code>169.254.0.0/16</code>、<code>0.0.0.0/8</code>，以及 IPv6 回环地址 <code>::1</code>、链路本地地址 <code>fe80::/10</code> 和唯一本地地址 <code>fc00::/7</code>。</p>
+<h2>示例</h2>
+<pre><code>SELECT http_request(url =&gt; &#39;https://example.com&#39;, method =&gt; &#39;GET&#39;);
+</code></pre>
+
+<h3>语法及完整示例</h3>
+<pre><code>-- Named parameters (recommended)
+http_request(
+    url =&gt; &lt;url&gt;,
+    [method =&gt; &lt;method&gt;,]
+    [body =&gt; &lt;body&gt;,]
+    [headers =&gt; &lt;headers&gt;,]
+    [timeout_ms =&gt; &lt;timeout_ms&gt;,]
+    [ssl_verify =&gt; &lt;ssl_verify&gt;,]
+    [username =&gt; &lt;username&gt;,]
+    [password =&gt; &lt;password&gt;]
+)
+
+-- Positional parameters
+http_request(&lt;url&gt;[, &lt;method&gt;[, &lt;body&gt;[, &lt;headers&gt;[, &lt;timeout_ms&gt;[, &lt;ssl_verify&gt;[, &lt;username&gt;[, &lt;password&gt;]]]]]]])</code></pre>
+<pre><code>{&quot;status&quot;: &lt;http_code&gt;, &quot;body&quot;: &lt;response_content&gt;}</code></pre>
+<pre><code>{&quot;status&quot;: -1, &quot;body&quot;: null, &quot;error&quot;: &quot;&lt;error_message&gt;&quot;}</code></pre>
+<pre><code>SELECT http_request(url =&gt; 'https://httpbin.org/get');</code></pre>
+<pre><code>SELECT json_query(
+    http_request(url =&gt; 'https://httpbin.org/get'),
+    '$.status'
+) AS status_code;</code></pre>
+<pre><code>SELECT http_request(
+    url =&gt; 'https://httpbin.org/post',
+    method =&gt; 'POST',
+    headers =&gt; '{&quot;Content-Type&quot;: &quot;application/json&quot;}',
+    body =&gt; '{&quot;name&quot;: &quot;StarRocks&quot;, &quot;type&quot;: &quot;database&quot;}'
+);</code></pre>
+<pre><code>SELECT http_request(
+    url =&gt; 'https://api.example.com/data',
+    headers =&gt; '{&quot;Authorization&quot;: &quot;Bearer token123&quot;, &quot;Accept&quot;: &quot;application/json&quot;}'
+);</code></pre>
+<pre><code>SELECT http_request(
+    url =&gt; 'https://httpbin.org/basic-auth/user/passwd',
+    username =&gt; 'user',
+    password =&gt; 'passwd'
+);</code></pre>
+<pre><code>SELECT http_request(
+    url =&gt; 'https://slow-api.example.com/data',
+    timeout_ms =&gt; 60000
+);</code></pre>
+<pre><code>SELECT http_request(
+    method =&gt; 'POST',
+    timeout_ms =&gt; 5000,
+    url =&gt; 'https://httpbin.org/post',
+    body =&gt; '{&quot;key&quot;: &quot;value&quot;}'
+);</code></pre>
+<pre><code>SELECT http_request('https://httpbin.org/post', 'POST', '{&quot;key&quot;: &quot;value&quot;}');</code></pre>
+<pre><code>SELECT http_request(
+    url =&gt; 'https://hooks.slack.com/services/YOUR/WEBHOOK/URL',
+    method =&gt; 'POST',
+    headers =&gt; '{&quot;Content-Type&quot;: &quot;application/json&quot;}',
+    body =&gt; '{&quot;text&quot;: &quot;Alert: Daily report generated from StarRocks!&quot;}'
+);</code></pre>
+<pre><code>SELECT json_query(
+    json_query(
+        http_request(url =&gt; 'https://jsonplaceholder.typicode.com/posts/1'),
+        '$.body'
+    ),
+    '$.title'
+) AS post_title;</code></pre>
+<pre><code>SELECT http_request(
+    url =&gt; 'https://self-signed.example.com/api',
+    ssl_verify =&gt; false
+);</code></pre>
+<pre><code>ADMIN SET FRONTEND CONFIG (&quot;http_request_security_level&quot; = &quot;3&quot;);
+ADMIN SET FRONTEND CONFIG (&quot;http_request_host_allowlist_regexp&quot; = &quot;api\\.example\\.com|.*\\.trusted\\.org&quot;);
+ADMIN SET FRONTEND CONFIG (&quot;http_request_ip_allowlist&quot; = &quot;203.0.113.1,198.51.100.0&quot;);</code></pre>
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/scalar-functions/http_request.md">StarRocks 官方文档（中文整理）</a></p>
+</body></html>

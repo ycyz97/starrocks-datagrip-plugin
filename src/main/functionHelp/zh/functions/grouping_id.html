@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>grouping_id</title></head><body>
+<h2>grouping_id</h2>
+<p>用于区分相同分组标准的分组统计结果。</p>
+<h2>语法</h2>
+<pre><code>GROUPING_ID(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>epxr</code>: 条件表达式，表达式的结果需要是 BIGINT 类型。</p>
+<h2>返回值说明</h2>
+<p>返回 BIGINT 类型的值。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; SELECT COL1,GROUPING_ID(COL2) AS &#39;GroupingID&#39; FROM tbl GROUP BY ROLLUP (COL1, COL2);
++------+------------+
+| COL1 | GroupingID |
++------+------------+
+| NULL |          1 |
+| 2.20 |          1 |
+| 2.20 |          0 |
+| 1.10 |          1 |
+| 1.10 |          0 |
++------+------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/grouping_id.md">StarRocks 官方中文文档</a></p>
+</body></html>

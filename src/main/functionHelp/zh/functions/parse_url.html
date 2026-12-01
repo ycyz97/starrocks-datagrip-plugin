@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>parse_url</title></head><body>
+<h2>parse_url</h2>
+<p>从目标 URL 中提取一部分信息。</p>
+<h2>语法</h2>
+<pre><code>parse_url(expr1,expr2);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr1</code>: 目标 URL，支持的数据类型为 VARCHAR。</p>
+<p><code>expr2</code>: 待提取的信息，支持的数据类型为 VARCHAR。取值如下，注意取值<strong>大小写敏感</strong>：</p>
+<ul>
+<li>PROTOCOL</li>
+<li>HOST</li>
+<li>PATH</li>
+<li>REF</li>
+<li>AUTHORITY</li>
+<li>FILE</li>
+<li>USERINFO</li>
+<li>QUERY（不支持返回 QUERY 里面的特定参数。如果您想返回特定参数，可以配合 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/trim.md">trim</a> 函数使用，见示例。）</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。如果输入的 URL 字符串无效，返回报错。如果未找到请求的信息，返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>select parse_url(&#39;http://facebook.com/path/p1.php?query=1&#39;, &#39;HOST&#39;);
++--------------------------------------------------------------+
+| parse_url(&#39;http://facebook.com/path/p1.php?query=1&#39;, &#39;HOST&#39;) |
++--------------------------------------------------------------+
+| facebook.com                                                 |
++--------------------------------------------------------------+
+
+select parse_url(&#39;http://facebook.com/path/p1.php?query=1&#39;, &#39;AUTHORITY&#39;);
++-------------------------------------------------------------------+
+| parse_url(&#39;http://facebook.com/path/p1.php?query=1&#39;, &#39;AUTHORITY&#39;) |
++-------------------------------------------------------------------+
+| facebook.com                                                      |
++-------------------------------------------------------------------+
+
+select parse_url(&#39;http://facebook.com/path/p1.php?query=1&#39;, &#39;QUERY&#39;);
++---------------------------------------------------------------+
+| parse_url(&#39;http://facebook.com/path/p1.php?query=1&#39;, &#39;QUERY&#39;) |
++---------------------------------------------------------------+
+| query=1                                                       |
++---------------------------------------------------------------+
+
+select trim(parse_url(&#39;http://facebook.com/path/p1.php?query=1&#39;, &#39;QUERY&#39;),&#39;query=&#39;);
++-------------------------------------------------------------------------------+
+| trim(parse_url(&#39;http://facebook.com/path/p1.php?query=1&#39;, &#39;QUERY&#39;), &#39;query=&#39;) |
++-------------------------------------------------------------------------------+
+| 1                                                                             |
++-------------------------------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/parse_url.md">StarRocks 官方中文文档</a></p>
+</body></html>

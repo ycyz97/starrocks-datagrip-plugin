@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>utc_time</title></head><body>
+<h2>utc_time</h2>
+<p>返回当前 UTC 时间，格式为 <code>HH:MM:SS</code>，返回类型为 TIME。</p>
+<h2>语法</h2>
+<pre><code>TIME UTC_TIME()
+</code></pre>
+<h2>示例</h2>
+<pre><code>SELECT utc_time();
+-- 12:31:18
+</code></pre>
+
+<h3>语法及完整示例</h3>
+<pre><code>TIME UTC_TIME()</code></pre>
+<pre><code>MySQL &gt; select utc_time();
++----------------+
+| utc_time()     |
++----------------+
+| 12:31:18       |
++----------------+</code></pre>
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/utc_time.md">StarRocks 官方文档（中文整理）</a></p>
+</body></html>

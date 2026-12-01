@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>trim</title></head><body>
+<h2>trim</h2>
+<p>从字符串的左侧和右侧移除连续出现的空格或指定的字符。从 2.5.0 版本开始，支持从字符串中移除指定字符。</p>
+<h2>语法</h2>
+<pre><code>trim(str[,characters]);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 必选，要裁剪的字符串，支持的数据类型为 VARCHAR。</p>
+<p><code>characters</code>: 可选，要移除的字符，支持的数据类型为 VARCHAR。如果不指定该参数，默认移除空格。如果该参数为空字符，返回报错。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<p>示例一：移除字符串左侧和右侧共 5 个空格。</p>
+<pre><code>MySQL &gt; SELECT trim(&quot;   ab c  &quot;);
++-------------------+
+| trim(&#39;   ab c  &#39;) |
++-------------------+
+| ab c              |
++-------------------+
+</code></pre>
+<p>示例二：移除字符串中左侧和右侧的指定字符。</p>
+<pre><code>MySQL &gt; SELECT trim(&quot;abcd&quot;, &quot;ad&quot;);
++--------------------+
+| trim(&#39;abcd&#39;, &#39;ad&#39;) |
++--------------------+
+| bc                 |
++--------------------+
+
+MySQL &gt; SELECT trim(&quot;xxabcdxx&quot;, &quot;x&quot;);
++-----------------------+
+| trim(&#39;xxabcdxx&#39;, &#39;x&#39;) |
++-----------------------+
+| abcd                  |
++-----------------------+
+</code></pre>
+<h2>兼容 MySQL 的 <code>TRIM(... FROM ...)</code> 语法</h2>
+<p>除了 <code>trim(str)</code> 和 <code>trim(str, characters)</code>，StarRocks 还支持 MySQL/SQL 标准的写法：</p>
+<pre><code>TRIM([{BOTH | LEADING | TRAILING}] [remstr] FROM str)
+</code></pre>
+<ul>
+<li><code>BOTH</code>（省略说明符时的默认值）裁剪两端；<code>LEADING</code> 仅裁剪开头；<code>TRAILING</code> 仅裁剪结尾。</li>
+<li><code>remstr</code> 为可选的<strong>字符串字面量</strong>。若省略，则裁剪空格。</li>
+<li><strong><code>remstr</code> 作为一个完整的子串被反复移除</strong>，而不是被当作字符集合。这一点与 <code>trim(str, characters)</code> 不同，后者的第二个参数是字符集合。</li>
+</ul>
+<pre><code>MySQL &gt; SELECT TRIM(LEADING &#39;x&#39; FROM &#39;xxxbarxxx&#39;);
++------------------------------------+
+| TRIM(LEADING &#39;x&#39; FROM &#39;xxxbarxxx&#39;) |
++------------------------------------+
+| barxxx                             |
++------------------------------------+
+
+MySQL &gt; SELECT TRIM(TRAILING &#39;xyz&#39; FROM &#39;barxxyzxyz&#39;);
++----------------------------------------+
+| TRIM(TRAILING &#39;xyz&#39; FROM &#39;barxxyzxyz&#39;) |
++----------------------------------------+
+| barx                                   |
++----------------------------------------+
+
+MySQL &gt; SELECT TRIM(BOTH &#39;ab&#39; FROM &#39;abfooab&#39;);
++--------------------------------+
+| TRIM(BOTH &#39;ab&#39; FROM &#39;abfooab&#39;) |
++--------------------------------+
+| foo                            |
++--------------------------------+
+</code></pre>
+<p>注意子串（<code>FROM</code>）写法与字符集合（逗号）写法的区别：</p>
+<pre><code>-- 子串：将完整的 &#39;xyz&#39; 移除一次，得到 &#39;barx&#39;
+MySQL &gt; SELECT TRIM(TRAILING &#39;xyz&#39; FROM &#39;barxxyz&#39;);  -- &#39;barx&#39;
+
+-- 字符集合：移除结尾处任意的 x/y/z，得到 &#39;bar&#39;
+MySQL &gt; SELECT rtrim(&#39;barxxyz&#39;, &#39;xyz&#39;);              -- &#39;bar&#39;
+</code></pre>
+<p><code>FROM</code> 写法由内置函数 <code>trim_string(str, remstr)</code>、<code>ltrim_string(str, remstr)</code>、<code>rtrim_string(str, remstr)</code> 实现，这些函数也可直接调用。<code>remstr</code> 必须为常量字符串字面量。</p>
+<blockquote>
+<p><strong>注意</strong></p>
+<p><code>remstr</code> 不能为 NULL。向这些内置函数传入 NULL 的 <code>remstr</code>（例如 <code>trim_string(&#39;abc&#39;, CAST(NULL AS STRING))</code>）会返回错误而非 NULL。这与逗号写法 <code>trim(str, characters)</code> 的行为一致，但与 MySQL 不同（MySQL 返回 NULL）。<code>str</code> 为 NULL 时仍会传播为 NULL（例如 <code>TRIM(&#39;x&#39; FROM NULL)</code> 返回 NULL）。</p>
+</blockquote>
+<h2>相关文档</h2>
+<ul>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/ltrim.md">ltrim</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/rtrim.md">rtrim</a></li>
+</ul>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/trim.md">StarRocks 官方中文文档</a></p>
+</body></html>

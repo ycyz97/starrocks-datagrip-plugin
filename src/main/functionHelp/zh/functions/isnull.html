@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>isnull</title></head><body>
+<h2>isnull</h2>
+<p>判断输入值是否为 <code>NULL</code>。如果是 <code>NULL</code>，返回 1。如果不是 <code>NULL</code>，返回 0。</p>
+<h2>语法</h2>
+<pre><code>isnull(v)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>v</code>: 要判断的值。支持所有数据类型。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>如果 <code>v</code> 是 <code>NULL</code>，返回 1。如果 <code>v</code> 不是 <code>NULL</code>，返回 0。</p>
+<h2>示例</h2>
+<pre><code>MYSQL &gt; SELECT c1, isnull(c1) FROM t1;
++------+--------------+
+| c1   | `c1` IS NULL |
++------+--------------+
+| NULL |            1 |
+|    1 |            0 |
++------+--------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/isnull.md">StarRocks 官方中文文档</a></p>
+</body></html>

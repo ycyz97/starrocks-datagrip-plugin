@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>stddev</title></head><body>
+<h2>stddev</h2>
+<p>返回 <code>expr</code> 表达式的总体标准差。从 2.5.10 版本开始，该函数也可以用作窗口函数。</p>
+<h3>语法</h3>
+<pre><code>STDDEV(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 被选取的表达式。当表达式为表中一列时，支持以下数据类型: TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、DECIMAL。</p>
+<h2>返回值说明</h2>
+<p>返回值为 DOUBLE 类型。计算公式如下，其中 <code>n</code> 为该表的行数：</p>
+<p><img src="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/_assets/stddevpop_formula.png" alt="image"></p>
+<h2>示例</h2>
+<pre><code>mysql&gt; SELECT stddev(lo_quantity), stddev(lo_quantity) from lineorder;
++---------------------+-------------------------+
+| stddev(lo_quantity) | stddev(lo_quantity) |
++---------------------+-------------------------+
+|   14.43100708360797 |       14.43100708360797 |
++---------------------+-------------------------+
+</code></pre>
+<h2>相关函数</h2>
+<p><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/stddev_samp.md">stddev_samp</a></p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/stddev.md">StarRocks 官方中文文档</a></p>
+</body></html>

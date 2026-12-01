@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>base64_to_bitmap</title></head><body>
+<h2>base64_to_bitmap</h2>
+<p>导入外部 bitmap 数据到 StarRocks 时，需要先对 bitmap 数据进行序列化和 Base64 编码，生成 Base64 字符串。导入字符串到 StarRocks 时再进行 Base64 到 bitmap 的转化。
+该函数用于将 Base64 编码的字符串转化为 bitmap。</p>
+<p>该函数从 2.3 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>BITMAP base64_to_bitmap(VARCHAR bitmap)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>bitmap</code>：支持的数据类型为 VARCHAR。导入外部 bitmap 数据时，可使用 Java 或者 C++ 接口先<a href="https://github.com/StarRocks/starrocks/blob/main/fe/plugin-common/src/test/java/com/starrocks/types/BitmapValueTest.java">创建 BitmapValue 对象</a>，然后添加元素、序列化、Base64 编码，将得到的 Base64 字符串作为该函数的入参。</p>
+<h2>返回值说明</h2>
+<p>返回 BITMAP 类型的数据。</p>
+<h2>示例</h2>
+<p>创建库表 <code>bitmapdb.bitmap_table</code>，使用 Stream Load 将 JSON 格式数据导入到 <code>bitmap_table</code> 中，过程中使用base64_to_bitmap 函数进行数据转换。</p>
+<ol>
+<li><p>在 StarRocks 中创建库和表，以创建主键表为例。</p>
+<pre><code>CREATE database bitmapdb;
+USE bitmapdb;
+CREATE TABLE `bitmap_table` (
+`tagname` varchar(65533) NOT NULL COMMENT &quot;标签名称&quot;,
+`tagvalue` varchar(65533) NOT NULL COMMENT &quot;标签值&quot;,
+`userid` bitmap NOT NULL COMMENT &quot;访问用户ID&quot;
+) ENGINE=OLAP
+PRIMARY KEY(`tagname`, `tagvalue`)
+COMMENT &quot;OLAP&quot;
+DISTRIBUTED BY HASH(`tagname`)
+PROPERTIES (
+&quot;replication_num&quot; = &quot;3&quot;,
+&quot;storage_format&quot; = &quot;DEFAULT&quot;
+);
+</code></pre>
+</li>
+<li><p>使用 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/loading_unloading/STREAM_LOAD.md">Stream Load</a> 将 JSON 格式数据导入到 <code>bitmap_table</code> 中。</p>
+<p> 假设有 JSON 格式文件<strong>simpledata</strong>, 内容如下，<code>userid</code>为 Base64 编码后的字符串:</p>
+<pre><code>{
+    &quot;tagname&quot;: &quot;持有产品&quot;,
+    &quot;tagvalue&quot;: &quot;保险&quot;,
+    &quot;userid&quot;:&quot;AjowAAABAAAAAAACABAAAAABAAIAAwA=&quot;
+}
+</code></pre>
+<ul>
+<li>导入 JSON 文件中的数据到 <code>bitmap_table</code>，使用 base64_to_bitmap 函数将 <code>userid</code> 转化为bitmap。</li>
+</ul>
+<pre><code>curl --location-trusted -u &lt;username&gt;:&lt;password&gt;\
+    -H &quot;columns: c1,c2,c3,tagname=c1,tagvalue=c2,userid=base64_to_bitmap(c3)&quot;\
+    -H &quot;label:bitmap123&quot;\
+    -H &quot;format: json&quot; -H &quot;jsonpaths: [\&quot;$.tagname\&quot;,\&quot;$.tagvalue\&quot;,\&quot;$.userid\&quot;]&quot;\
+    -T simpleData http://&lt;host:port&gt;/api/bitmapdb/bitmap_table/_stream_load
+</code></pre>
+</li>
+<li><p>查询<code>bitmap_table</code>表中数据。</p>
+<pre><code>mysql&gt; select tagname,tagvalue,bitmap_to_string(userid) from bitmap_table;
++--------------+----------+----------------------------+
+| tagname      | tagvalue | bitmap_to_string(`userid`) |
++--------------+----------+----------------------------+
+| 持有产品      | 保险      | 1,2,3                      |
++--------------+----------+----------------------------+
+1 rows in set (0.01 sec)
+</code></pre>
+</li>
+</ol>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/base64_to_bitmap.md">StarRocks 官方中文文档</a></p>
+</body></html>

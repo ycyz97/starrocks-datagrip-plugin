@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>ds_hll_estimate</title></head><body>
+<h2>ds_hll_estimate</h2>
+<p>从序列化的 HyperLogLog 草图估算近似去重计数。此函数是 DataSketches HLL 近似去重计数函数族的一部分。</p>
+<p><code>ds_hll_estimate</code> 接受由 <code>ds_hll_accumulate</code> 或 <code>ds_hll_combine</code> 创建的 VARBINARY 序列化草图，并返回估算的不同值数量。</p>
+<p>它基于 Apache DataSketches，为近似去重计数提供高精度。更多信息，请参见 <a href="https://datasketches.apache.org/docs/HLL/HllSketches.html">HyperLogLog 草图</a>。</p>
+<h2>语法</h2>
+<pre><code>bigint ds_hll_estimate(sketch)
+</code></pre>
+<h3>参数</h3>
+<ul>
+<li><code>sketch</code>: 包含序列化 HyperLogLog 草图的 VARBINARY 列</li>
+</ul>
+<h2>返回类型</h2>
+<p>返回 BIGINT 类型的估算去重计数。</p>
+<h2>示例</h2>
+<pre><code>-- 创建测试表
+CREATE TABLE t1 (
+  id BIGINT,
+  province VARCHAR(64),
+  age SMALLINT,
+  dt VARCHAR(10)
+)
+DUPLICATE KEY(id)
+DISTRIBUTED BY HASH(id) BUCKETS 3;
+
+-- 插入测试数据
+INSERT INTO t1 SELECT generate_series, generate_series, generate_series % 100, &quot;2024-07-24&quot;
+FROM table(generate_series(1, 1000));
+
+-- 创建包含草图的表
+CREATE TABLE t2 (
+  id BIGINT,
+  dt VARCHAR(10),
+  ds_id VARBINARY,
+  ds_province VARBINARY,
+  ds_age VARBINARY,
+  ds_dt VARBINARY
+)
+DUPLICATE KEY(id, dt)
+DISTRIBUTED BY HASH(id) BUCKETS 3;
+
+-- 插入草图数据
+INSERT INTO t2
+SELECT id, dt,
+       ds_hll_accumulate(id),
+       ds_hll_accumulate(province, 20),
+       ds_hll_accumulate(age, 12, &quot;HLL_6&quot;),
+       ds_hll_accumulate(dt, 10, &quot;HLL_8&quot;)
+FROM t1
+GROUP BY id, dt;
+
+-- 按日期分组估算去重计数
+SELECT dt,
+       ds_hll_estimate(ds_id),
+       ds_hll_estimate(ds_province),
+       ds_hll_estimate(ds_age),
+       ds_hll_estimate(ds_dt)
+FROM t2
+GROUP BY dt
+ORDER BY 1
+LIMIT 3;
+</code></pre>
+<h2>相关函数</h2>
+<ul>
+<li><code>ds_hll_accumulate</code>: 将值累积到序列化草图中</li>
+<li><code>ds_hll_combine</code>: 将多个序列化草图合并为单个草图</li>
+<li><code>ds_hll_count_distinct</code>: 直接近似去重计数函数</li>
+</ul>
+<h2>关键词</h2>
+<p>ds_HLL_ESTIMATE, HLL, HYPERLOGLOG, APPROXIMATE, DISTINCT, COUNT </p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/ds_hll_estimate.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>from_unixtime</title></head><body>
+<h2>from_unixtime</h2>
+<p>将 UNIX 时间戳转化为对应的时间格式。返回的时间格式由 <code>string_format</code> 指定，默认为 <code>yyyy-MM-dd HH:mm:ss</code>，也支持 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/date_format.md">date_format</a> 中的格式。</p>
+<p>目前 <code>string_format</code> 支持如下格式，其余 <code>string_format</code> 格式非法，返回 NULL。</p>
+<pre><code>%Y：年。例：2014，1900
+%m：月。例：12，09
+%d：日。例：11，01
+%H：时。例：23，01，12
+%i：分。例：05，11
+%s：秒。例：59，01
+</code></pre>
+<p>该函数受时区影响，具体参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/administration/management/timezone.md">设置时区</a>。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR FROM_UNIXTIME(INT unix_timestamp[, VARCHAR string_format])
+</code></pre>
+<h2>参数说明</h2>
+<p><code>unix_timestamp</code>: 要转化的 UNIX 时间戳，INT 类型。如果给定的时间戳小于 0 或大于 2147483647，则返回 NULL。即时间戳范围是：</p>
+<p>1970-01-01 00:00:00 ~ 2038-01-19 11:14:07。</p>
+<p><code>string_format</code>: 可选，指定的时间格式。</p>
+<h2>返回值说明</h2>
+<p>返回 VARCHAR 类型的 DATETIME 或 DATE 值。如果 <code>string_format</code> 指定的是 DATE 格式，则返回 VARCHAR 类型的 DATE 值。</p>
+<p>如果输入的时间戳超过范围，返回 NULL。如果 <code>string_format</code> 指定的格式非法，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select from_unixtime(1196440219);
++---------------------------+
+| from_unixtime(1196440219) |
++---------------------------+
+| 2007-12-01 00:30:19       |
++---------------------------+
+
+MySQL &gt; select from_unixtime(1196440219, &#39;yyyy-MM-dd HH:mm:ss&#39;);
++--------------------------------------------------+
+| from_unixtime(1196440219, &#39;yyyy-MM-dd HH:mm:ss&#39;) |
++--------------------------------------------------+
+| 2007-12-01 00:30:19                              |
++--------------------------------------------------+
+
+MySQL &gt; select from_unixtime(1196440219, &#39;%Y-%m-%d&#39;);
++-----------------------------------------+
+| from_unixtime(1196440219, &#39;%Y-%m-%d&#39;)   |
++-----------------------------------------+
+| 2007-12-01                              |
++-----------------------------------------+
+
+MySQL &gt; select from_unixtime(1196440219, &#39;%Y-%m-%d %H:%i:%s&#39;);
++--------------------------------------------------+
+| from_unixtime(1196440219, &#39;%Y-%m-%d %H:%i:%s&#39;)   |
++--------------------------------------------------+
+| 2007-12-01 00:30:19                              |
++--------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/from_unixtime.md">StarRocks 官方中文文档</a></p>
+</body></html>

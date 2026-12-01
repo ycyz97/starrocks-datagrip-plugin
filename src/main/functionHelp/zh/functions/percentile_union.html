@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>percentile_union</title></head><body>
+<h2>percentile_union</h2>
+<p>用于对分组结果进行聚合。</p>
+<h2>语法</h2>
+<pre><code>percentile_union(expr);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 支持的数据类型为 PERCENTILE。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 PERCENTILE。</p>
+<h2>示例</h2>
+<p>示例一：创建 PERCENTILE 类型物化视图。</p>
+<p>创建一张基表。</p>
+<pre><code>CREATE TABLE sales_records(
+    record_id int,
+    seller_id int,
+    store_id int,
+    sale_date date,
+    sale_amt bigint
+)
+DISTRIBUTED BY hash(record_id)
+PROPERTIES (&quot;replication_num&quot; = &quot;3&quot;);
+</code></pre>
+<p>对 <code>sale_amt</code> 列创建 PERCENTILE 类型物化视图。</p>
+<pre><code>CREATE MATERIALIZED VIEW mv AS
+SELECT store_id, percentile_union(percentile_hash(sale_amt)) FROM sales_records GROUP BY store_id;
+</code></pre>
+<p>示例二：导入 PERCENTILE 类型数据。</p>
+<p>创建包含 PERCENTILE 类型的聚合表。</p>
+<pre><code>CREATE TABLE sales_records(
+    record_id int,
+    seller_id int,
+    store_id int,
+    sale_amt_per percentile percentile_union
+) ENGINE=OLAP
+AGGREGATE KEY(`record_id`, `seller_id`, `store_id`)
+COMMENT &quot;OLAP&quot;
+DISTRIBUTED BY HASH(`record_id`)
+PROPERTIES (
+&quot;replication_num&quot; = &quot;3&quot;,
+&quot;storage_format&quot; = &quot;DEFAULT&quot;
+);
+</code></pre>
+<p>查询 PERCENTILE 类型列。</p>
+<pre><code>select percentile_approx_raw(percentile_union(sale_amt_per), 0.99) from sales_records;
+</code></pre>
+<p>导入 PERCENTILE 数据。</p>
+<pre><code>curl --location-trusted -u root -H &quot;columns: record_id, seller_id, store_id,tmp, sale_amt_per =percentile_hash(tmp)&quot; -H &quot;column_separator:,&quot; -T a http://ip:port/api/test/sales_records/_stream_load
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/percentile-functions/percentile_union.md">StarRocks 官方中文文档</a></p>
+</body></html>

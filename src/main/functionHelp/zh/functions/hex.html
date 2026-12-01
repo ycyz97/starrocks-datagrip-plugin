@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>hex</title></head><body>
+<h2>hex</h2>
+<p>若参数 <code>x</code> 是数字，则返回十六进制值的字符串表示形式；若参数 <code>x</code> 是字符串，则将每个字符转化为两个十六进制的字符，将转化后的所有字符拼接为字符串输出。</p>
+<h2>语法</h2>
+<pre><code>HEX(x);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 支持的数据类型为 BIGINT、VARCHAR、VARBINARY (v3.0 及以后)。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select hex(3);
++--------+
+| hex(3) |
++--------+
+| 3      |
++--------+
+1 row in set (0.00 sec)
+
+mysql&gt; select hex(&#39;3&#39;);
++----------+
+| hex(&#39;3&#39;) |
++----------+
+| 33       |
++----------+
+1 row in set (0.00 sec)
+
+-- 输入值为 VARBINARY 类型。
+mysql&gt; select hex(x&#39;abab&#39;);
++-------------+
+| hex(&#39;ABAB&#39;) |
++-------------+
+| ABAB        |
++-------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/hex.md">StarRocks 官方中文文档</a></p>
+</body></html>

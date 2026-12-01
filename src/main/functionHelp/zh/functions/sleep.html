@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>sleep</title></head><body>
+<h2>sleep</h2>
+<p>将当前正在执行的线程休眠 <code>x</code> 秒。返回 BOOLEAN 类型的值，<code>1</code> 表示正常休眠，<code>0</code> 表示休眠失败。</p>
+<h2>语法</h2>
+<pre><code>BOOLEAN sleep(INT x);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 支持的数据类型为 INT。</p>
+<h2>返回值说明</h2>
+<p>返回 BOOLEAN 类型的值。</p>
+<h2>示例</h2>
+<pre><code>select sleep(3);
++----------+
+| sleep(3) |
++----------+
+|        1 |
++----------+
+1 row in set (3.00 sec)
+
+select sleep(NULL);
++-------------+
+| sleep(NULL) |
++-------------+
+|        NULL |
++-------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/sleep.md">StarRocks 官方中文文档</a></p>
+</body></html>

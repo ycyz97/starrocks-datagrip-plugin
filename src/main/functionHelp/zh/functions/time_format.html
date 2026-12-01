@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>time_format</title></head><body>
+<h2>time_format</h2>
+<p>按指定格式格式化 TIME 类型时间值。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR TIME_FORMAT(TIME time, VARCHAR format)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>time</code>（必须）：待格式化的 TIME 类型时间值。</li>
+<li><code>format</code>（必须）：要使用的输出格式。有效值：</li>
+</ul>
+<pre><code>%f	Microseconds (000000 至 999999)
+%H	Hour (00 至 23)
+%h	Hour (00 至 12)
+%i	Minutes (00 至 59)
+%p	AM or PM
+%S	Seconds (00 至 59)
+%s	Seconds (00 至 59)
+</code></pre>
+<h2>示例</h2>
+<pre><code>mysql&gt; SELECT TIME_FORMAT(&quot;19:30:10&quot;, &quot;%h %i %s %p&quot;);
++----------------------------------------+
+| time_format(&#39;19:30:10&#39;, &#39;%h %i %s %p&#39;) |
++----------------------------------------+
+| 12 00 00 AM                            |
++----------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/time_format.md">StarRocks 官方中文文档</a></p>
+</body></html>

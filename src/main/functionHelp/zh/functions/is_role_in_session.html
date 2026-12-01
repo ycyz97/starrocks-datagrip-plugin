@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>is_role_in_session</title></head><body>
+<h2>is_role_in_session</h2>
+<p>用于检查指定的角色（包括嵌套角色）在当前会话下是否已经激活。</p>
+<p>该函数从 3.1.4 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>BOOLEAN is_role_in_session(VARCHAR role_name);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>role_name</code>: 要检查的角色，可以是嵌套角色。支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BOOLEAN。<code>0</code> 表示未激活；<code>1</code> 表示角色已激活。</p>
+<h2>示例</h2>
+<ol>
+<li><p>创建角色和用户。</p>
+<pre><code>-- 创建三个角色。
+create role r1;
+create role r2;
+create role r3;
+
+-- 创建用户 u1。
+create user u1;
+
+-- 将角色一层层传递给角色 r1。然后将角色 r1 赋予给用户 u1，这样用户就拥有了r1, r2, r3 三个角色。
+grant r3 to role r2;
+grant r2 to role r1;
+grant r1 to user u1;
+
+-- 切换到用户 u1，以 u1 身份执行操作。
+execute as u1 with no revert;
+</code></pre>
+</li>
+<li><p>检查角色 <code>r1</code> 是否被激活。结果显示未激活。</p>
+<pre><code>select is_role_in_session(&quot;r1&quot;);
++--------------------------+
+| is_role_in_session(&#39;r1&#39;) |
++--------------------------+
+|                        0 |
++--------------------------+
+</code></pre>
+</li>
+<li><p>使用 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/account-management/SET_ROLE.md">SET ROLE</a> 命令激活角色 <code>r1</code>，然后再做检查。结果显示角色 <code>r1</code> 已经被激活，<code>r1</code> 的两个嵌套角色 <code>r2</code> 和 <code>r3</code> 也同时被激活。</p>
+<pre><code>set role &quot;r1&quot;;
+
+select is_role_in_session(&quot;r1&quot;);
++--------------------------+
+| is_role_in_session(&#39;r1&#39;) |
++--------------------------+
+|                        1 |
++--------------------------+
+
+select is_role_in_session(&quot;r2&quot;);
++--------------------------+
+| is_role_in_session(&#39;r2&#39;) |
++--------------------------+
+|                        1 |
++--------------------------+
+
+select is_role_in_session(&quot;r3&quot;);
++--------------------------+
+| is_role_in_session(&#39;r3&#39;) |
++--------------------------+
+|                        1 |
++--------------------------+
+</code></pre>
+</li>
+</ol>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/is_role_in_session.md">StarRocks 官方中文文档</a></p>
+</body></html>

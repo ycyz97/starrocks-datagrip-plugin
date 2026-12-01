@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>to_json</title></head><body>
+<h2>to_json</h2>
+<p>将 Map 或 Struct 值转换为 JSON 字符串。如果输入值为 NULL，则返回 NULL。</p>
+<p>所有的 JSON 函数和运算符都列在导航栏和<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">概述页面</a>上</p>
+<p>通过<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/generated_columns.md">生成列</a>加速查询</p>
+<p>如果您想转换其他数据类型的值，请参阅<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/cast.md">cast</a>。</p>
+<p>此函数从 v3.1 开始支持。</p>
+<h2>语法</h2>
+<pre><code>to_json(any_value)
+</code></pre>
+<h2>参数</h2>
+<p><code>any_value</code>：您想要转换的 Map 或 Struct 表达式。如果输入值无效，则返回错误。Map 或 Struct 值中的每个键值对的值是可为空的。请参阅最后一个示例。</p>
+<p>输入中任何层级的 <code>GEOGRAPHY</code> 和 <code>GEOMETRY</code> 均不受支持，包括这些类型的 NULL 值。若要在 JSON 中包含地理空间值的 WKT，请先使用 <code>ST_AsText</code> 转换这些值，再构造 Map 或 Struct。</p>
+<h2>返回值</h2>
+<p>返回一个 JSON 值。</p>
+<h2>示例</h2>
+<pre><code>select to_json(map{1:&#39;a&#39;,2:&#39;b&#39;});
++---------------------------+
+| to_json(map{1:&#39;a&#39;,2:&#39;b&#39;}) |
++---------------------------+
+| {&quot;1&quot;: &quot;a&quot;, &quot;2&quot;: &quot;b&quot;}      |
++---------------------------+
+
+select to_json(row(&#39;asia&#39;,&#39;eu&#39;));
++--------------------------------+
+| to_json(row(&#39;asia&#39;, &#39;eu&#39;))     |
++--------------------------------+
+| {&quot;col1&quot;: &quot;asia&quot;, &quot;col2&quot;: &quot;eu&quot;} |
++--------------------------------+
+
+select to_json(map(&#39;a&#39;, named_struct(&#39;b&#39;, 1)));
++----------------------------------------+
+| to_json(map{&#39;a&#39;:named_struct(&#39;b&#39;, 1)}) |
++----------------------------------------+
+| {&quot;a&quot;: {&quot;b&quot;: 1}}                        |
++----------------------------------------+
+
+select to_json(named_struct(&quot;k1&quot;, cast(null as string), &quot;k2&quot;, &quot;v2&quot;));
++-----------------------------------------------------------------------+
+| to_json(named_struct(&#39;k1&#39;, CAST(NULL AS VARCHAR(65533)), &#39;k2&#39;, &#39;v2&#39;)) |
++-----------------------------------------------------------------------+
+| {&quot;k1&quot;: null, &quot;k2&quot;: &quot;v2&quot;}                                              |
++-----------------------------------------------------------------------+
+</code></pre>
+<h2>另请参阅</h2>
+<ul>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/data-types/semi_structured/Map.md">Map 数据类型</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/data-types/semi_structured/STRUCT.md">Struct 数据类型</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/README.md#map-functions">Map 函数</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/README.md#struct-functions">Struct 函数</a></li>
+</ul>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/to_json.md">StarRocks 官方中文文档</a></p>
+</body></html>

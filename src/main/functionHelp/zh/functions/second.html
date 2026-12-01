@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>second</title></head><body>
+<h2>second</h2>
+<p>获得日期中的秒的信息，返回值范围 0~59。</p>
+<p>参数为 DATE 或 DATETIME 类型。</p>
+<h3>Syntax</h3>
+<pre><code>INT SECOND(DATETIME date)
+</code></pre>
+<h2>示例</h2>
+<pre><code>select second(&#39;2018-12-31 23:59:59&#39;);
++-----------------------------+
+|second(&#39;2018-12-31 23:59:59&#39;)|
++-----------------------------+
+|                          59 |
++-----------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/second.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>sinh</title></head><body>
+<h2>sinh</h2>
+<p>计算输入数值的双曲正弦值。</p>
+<p>该函数从 3.0 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>DOUBLE sinh(DOUBLE arg)
+</code></pre>
+<h3>参数说明</h3>
+<p><code>arg</code>：指定一个数值。该函数在计算输入数值的双曲正弦值之前，会先把数值转换为 DOUBLE 类型的值。</p>
+<h2>返回值说明</h2>
+<p>返回一个 DOUBLE 类型的值。</p>
+<h2>使用说明</h2>
+<p>如果入参指定为非数值，则返回 <code>NULL</code>。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select sinh(-1);
++---------------------+
+| sinh(-1)            |
++---------------------+
+| -1.1752011936438014 |
++---------------------+
+
+mysql&gt; select sinh(0);
++---------+
+| sinh(0) |
++---------+
+|       0 |
++---------+
+
+mysql&gt; select sinh(1);
++--------------------+
+| sinh(1)            |
++--------------------+
+| 1.1752011936438014 |
++--------------------+
+
+mysql&gt; select sinh(&quot;&quot;);
++----------+
+| sinh(&#39;&#39;) |
++----------+
+|     NULL |
++----------+
+</code></pre>
+<h2>关键字</h2>
+<p>SINH</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/sinh.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_agg</title></head><body>
+<h2>array_agg</h2>
+<p>将一列中的值（包括空值 null）串联成一个数组（多行转一行）。在 3.0 版本之前，该函数不保证数组里元素的顺序。从 3.0 版本开始，array_agg() 支持使用 ORDER BY 对数组里的元素进行排序。</p>
+<h2>语法</h2>
+<pre><code>ARRAY_AGG([distinct] col [order by col0 [desc | asc] [nulls first | nulls last] ...])
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>col</code>：需要进行数值串联的列。支持的数据类型为 BOOLEAN、TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、VARCHAR、CHAR、DATETIME、DATE、ARRAY (3.1 及以后)、MAP (3.1 及以后)、STRUCT (3.1 及以后)。</p>
+</li>
+<li><p><code>col0</code>: 排序列，决定 <code>col</code> 中元素的顺序。可以有多个排序列。</p>
+</li>
+<li><p><code>[desc | asc]</code>: 对数组元素进行排序时，是基于 <code>col0</code> 的升序还是降序进行排列。默认升序。</p>
+</li>
+<li><p><code>[nulls first | nulls last]</code>: null 值排在元素最前面还是最后面。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 ARRAY。</p>
+<h2>注意事项</h2>
+<ul>
+<li>如果不指定 ORDER BY，数组中元素的顺序是随机的，不能保证与原来列值的顺序相同。</li>
+<li>返回数组中元素的类型与 <code>col</code> 类型一致。</li>
+<li>如果没有满足条件的输入值，返回 NULL。</li>
+<li>ARRAY_AGG_DISTINCT() 是 ARRAY_AGG(DISTINCT) 的别名。</li>
+</ul>
+<h2>示例</h2>
+<p>对于整行进行转换时，如果没有满足条件的数据，聚合结果为 <code>NULL</code>。</p>
+<pre><code>mysql&gt; select array_agg(c2) from test where c1&gt;4;
++-----------------+
+| array_agg(`c2`) |
++-----------------+
+| NULL            |
++-----------------+
+</code></pre>
+<h2>Examples</h2>
+<p>下面的示例使用如下数据表进行介绍：</p>
+<pre><code>mysql&gt; select * from t;
++------+------+------+
+| a    | name | pv   |
++------+------+------+
+|   11 |      |   33 |
+|    2 | NULL |  334 |
+|    1 | fzh  |    3 |
+|    1 | fff  |    4 |
+|    1 | fff  |    5 |
++------+------+------+
+</code></pre>
+<p>示例一: 根据 <code>a</code> 列分组，将 <code>pv</code> 列的值串联成数组，数组元素基于 <code>name</code> 的升序进行排序，null 值排在最前。</p>
+<pre><code>mysql&gt; select a, array_agg(pv order by name nulls first) from t group by a;
++------+---------------------------------+
+| a    | array_agg(pv ORDER BY name ASC) |
++------+---------------------------------+
+|    2 | [334]                           |
+|   11 | [33]                            |
+|    1 | [4,5,3]                         |
++------+---------------------------------+
+
+-- 不使用排序。
+mysql&gt; select a, array_agg(pv) from t group by a;
++------+---------------+
+| a    | array_agg(pv) |
++------+---------------+
+|   11 | [33]          |
+|    2 | [334]         |
+|    1 | [3,4,5]       |
++------+---------------+
+3 rows in set (0.03 sec)
+</code></pre>
+<p>示例二: 将 <code>pv</code> 列的值串联成数组，数组元素基于 <code>name</code> 的降序进行排序，null 值排在最后。</p>
+<pre><code>mysql&gt; select array_agg(pv order by name desc nulls last) from t;
++----------------------------------+
+| array_agg(pv ORDER BY name DESC) |
++----------------------------------+
+| [3,4,5,33,334]                   |
++----------------------------------+
+1 row in set (0.02 sec)
+
+-- 不使用排序。
+mysql&gt; select array_agg(pv) from t;
++----------------+
+| array_agg(pv)  |
++----------------+
+| [3,4,5,33,334] |
++----------------+
+1 row in set (0.03 sec)
+</code></pre>
+<p>示例三: 将 <code>pv</code> 列的值串联成数组，使用 where 子句对 <code>pv</code> 值进行过滤。没有满足条件的值，返回 NULL。</p>
+<pre><code>mysql&gt; select array_agg(pv order by name desc nulls last) from t where a &lt; 0;
++----------------------------------+
+| array_agg(pv ORDER BY name DESC) |
++----------------------------------+
+| NULL                             |
++----------------------------------+
+1 row in set (0.02 sec)
+
+-- Aggregate values with no order.
+mysql&gt; select array_agg(pv) from t where a &lt; 0;
++---------------+
+| array_agg(pv) |
++---------------+
+| NULL          |
++---------------+
+1 row in set (0.03 sec)
+</code></pre>
+<h2>Keywords</h2>
+<p>ARRAY_AGG, ARRAY</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_agg.md">StarRocks 官方中文文档</a></p>
+</body></html>

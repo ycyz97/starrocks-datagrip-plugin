@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>yearweek</title></head><body>
+<h2>yearweek</h2>
+<p>返回给定日期对应的年份和周数。该函数和 MySQL yearweek() 函数原理相同。</p>
+<p>该函数从 3.3 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>INT YEARWEEK(DATETIME|DATE date[, INT mode])
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>date</code>: 支持的数据类型为 DATETIME 或 DATE。</p>
+</li>
+<li><p><code>mode</code>: 可选，支持的数据类型为 INT。用于确定周数计算逻辑，即一周起始于周日还是周一，以及返回值的范围是 0 到 53 还是 1 到 53。该参数取值范围 0~7，默认值为 <code>0</code>。如果未指定该参数，默认按照模式 <code>0</code> 对应的规则计算。具体的语义如下：</p>
+<pre><code>Mode    First day of week    Range    Week 1 is the first week …
+0       Sunday               0-53     with a Sunday in this year
+1       Monday               0-53     with 4 or more days this year
+2       Sunday               1-53     with a Sunday in this year
+3       Monday               1-53     with 4 or more days this year
+4       Sunday               0-53     with 4 or more days this year
+5       Monday               0-53     with a Monday in this year
+6       Sunday               1-53     with 4 or more days this year
+7       Monday               1-53     with a Monday in this year
+</code></pre>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回 INT 类型的值。取值范围 0~53，具体的范围由 <code>mode</code> 参数决定。 如果 <code>date</code> 取值类型不合法或输入为空，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; SELECT YEARWEEK(&#39;2007-01-01&#39;, 0);
++---------------------------+
+| yearweek(&#39;2007-01-01&#39;, 0) |
++---------------------------+
+|                    200653 |
++---------------------------+
+</code></pre>
+<pre><code>mysql&gt; SELECT YEARWEEK(&#39;2007-01-01&#39;, 1);
++---------------------------+
+| yearweek(&#39;2007-01-01&#39;, 1) |
++---------------------------+
+|                    200701 |
++---------------------------+
+</code></pre>
+<pre><code>mysql&gt; SELECT YEARWEEK(&#39;2007-01-01&#39;, 2);
++---------------------------+
+| yearweek(&#39;2007-01-01&#39;, 2) |
++---------------------------+
+|                    200653 |
++---------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/yearweek.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>arrays_zip</title></head><body>
+<h2>arrays_zip</h2>
+<p>根据元素位置合并给定的数组，将其合并为一个 Struct 数组，其中第 n 个 Struct 包含所有输入数组的第 n 个值。当数组长度不同时，缺失的元素用 NULL 填充。</p>
+<h2>语法</h2>
+<pre><code>arrays_zip(array_1, array_2[, ...])
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>array_n</code>：要合并的数组。每个数组可以包含任何支持类型的元素。</li>
+</ul>
+<h2>返回值</h2>
+<p>返回一个 Struct 的数组，其中第 n 个 Struct 包含每个输入数组的第 n 个字段。如果输入数组长度不同，较短的数组用 NULL 值填充。</p>
+<h2>使用说明</h2>
+<ul>
+<li>如果输入数组长度不同，结果数组的长度为输入数组中最长的长度。</li>
+<li>较短数组中的缺失值用 NULL 填充。</li>
+<li>如果任意输入数组为 NULL，结果为 NULL。</li>
+<li>如果所有输入数组为空，结果为一个空数组。</li>
+</ul>
+<h2>示例</h2>
+<p>示例 1：合并两个长度相等的数组。</p>
+<pre><code>mysql&gt; SELECT arrays_zip([1, 2], [&#39;a&#39;, &#39;b&#39;]) AS result;
++---------------------------------------------------+
+| result                                            |
++---------------------------------------------------+
+| [{&quot;col1&quot;:&quot;1&quot;,&quot;col2&quot;:&quot;a&quot;},{&quot;col1&quot;:&quot;2&quot;,&quot;col2&quot;:&quot;b&quot;}] |
++---------------------------------------------------+
+</code></pre>
+<p>示例 2：合并两个长度不同的数组。</p>
+<pre><code>mysql&gt; SELECT arrays_zip([1, 2], [&#39;a&#39;, null, &#39;c&#39;]) AS result;
++-----------------------------------------------------------------------------+
+| result                                                                      |
++-----------------------------------------------------------------------------+
+| [{&quot;col1&quot;:&quot;1&quot;,&quot;col2&quot;:&quot;a&quot;},{&quot;col1&quot;:&quot;2&quot;,&quot;col2&quot;:null},{&quot;col1&quot;:null,&quot;col2&quot;:&quot;c&quot;}] |
++-----------------------------------------------------------------------------+
+</code></pre>
+<p>示例 3：合并三个数组。</p>
+<pre><code>mysql&gt; SELECT arrays_zip([1, 2, 3], [&#39;a&#39;, &#39;b&#39;, &#39;c&#39;], [10, 20, 30]) AS result;
++---------------------------------------------------------------------------------------------------------------+
+| result                                                                                                        |
++---------------------------------------------------------------------------------------------------------------+
+| [{&quot;col1&quot;:&quot;1&quot;,&quot;col2&quot;:&quot;a&quot;,&quot;col3&quot;:&quot;10&quot;},{&quot;col1&quot;:&quot;2&quot;,&quot;col2&quot;:&quot;b&quot;,&quot;col3&quot;:&quot;20&quot;},{&quot;col1&quot;:&quot;3&quot;,&quot;col2&quot;:&quot;c&quot;,&quot;col3&quot;:&quot;30&quot;}] |
++---------------------------------------------------------------------------------------------------------------+
+</code></pre>
+<p>示例 4：合并两个空数组。</p>
+<pre><code>mysql&gt; SELECT arrays_zip([], []) AS result;
++--------+
+| result |
++--------+
+| []     |
++--------+
+</code></pre>
+<p>示例 5：合并单个数组。</p>
+<pre><code>mysql&gt; SELECT arrays_zip([1, 2, 3]) AS result;
++------------------------------------------+
+| result                                   |
++------------------------------------------+
+| [{&quot;col1&quot;:&quot;1&quot;},{&quot;col1&quot;:&quot;2&quot;},{&quot;col1&quot;:&quot;3&quot;}] |
++------------------------------------------+
+</code></pre>
+<p>示例 6：合并其中一个为 NULL 的数组。</p>
+<pre><code>mysql&gt; SELECT arrays_zip(null, [1, 2]) AS result;
++--------+
+| result |
++--------+
+| NULL   |
++--------+
+</code></pre>
+<p>示例 7：合并包含 NULL 值的混合类型数组。</p>
+<pre><code>mysql&gt; SELECT arrays_zip([1, null, 3], [&#39;a&#39;, &#39;b&#39;, null]) AS result;
++-----------------------------------------------------------------------------+
+| result                                                                      |
++-----------------------------------------------------------------------------+
+| [{&quot;col1&quot;:&quot;1&quot;,&quot;col2&quot;:&quot;a&quot;},{&quot;col1&quot;:null,&quot;col2&quot;:&quot;b&quot;},{&quot;col1&quot;:&quot;3&quot;,&quot;col2&quot;:null}] |
++-----------------------------------------------------------------------------+
+</code></pre>
+<p>示例 8：从表数据中合并数组。</p>
+<pre><code>mysql&gt; CREATE TABLE IF NOT EXISTS test (id INT, arr1 ARRAY&lt;INT&gt;, arr2 ARRAY&lt;VARCHAR&gt;) PROPERTIES (&quot;replication_num&quot;=&quot;1&quot;);
+mysql&gt; INSERT INTO test VALUES (1, [1, 2], [&#39;a&#39;, &#39;b&#39;]), (2, [3, 4, 5], [&#39;x&#39;, &#39;y&#39;]);
+mysql&gt; SELECT id, arrays_zip(arr1, arr2) AS result FROM test;
++------+----------------------------------------------------------------------------+
+| id   | result                                                                     |
++------+----------------------------------------------------------------------------+
+|    1 | [{&quot;col1&quot;:&quot;1&quot;,&quot;col2&quot;:&quot;a&quot;},{&quot;col1&quot;:&quot;2&quot;,&quot;col2&quot;:&quot;b&quot;}]                          |
+|    2 | [{&quot;col1&quot;:&quot;3&quot;,&quot;col2&quot;:&quot;x&quot;},{&quot;col1&quot;:&quot;4&quot;,&quot;col2&quot;:&quot;y&quot;},{&quot;col1&quot;:&quot;5&quot;,&quot;col2&quot;:null}] |
++------+----------------------------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/arrays_zip.md">StarRocks 官方中文文档</a></p>
+</body></html>

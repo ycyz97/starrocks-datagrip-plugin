@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>format_bytes</title></head><body>
+<h2>format_bytes</h2>
+<p>将字节数转换为带有适当单位（B、KB、MB、GB、TB、PB、EB）的易读字符串。</p>
+<p>此函数用于以用户友好的格式显示文件大小、表大小、内存使用情况和其他与存储相关的指标。它使用基于1024的计算（二进制前缀），但为了简单和习惯，显示单位为KB、MB、GB。</p>
+<p>此函数从v3.4开始支持。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR format_bytes(BIGINT bytes)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>bytes</code>：要格式化的字节数。支持BIGINT。必须是非负整数值。</li>
+</ul>
+<h2>返回值</h2>
+<p>返回一个VARCHAR值，表示带有适当单位的格式化字节大小。</p>
+<ul>
+<li>对于小于1024的值：返回带有“B”（字节）的确切数字</li>
+<li>对于较大的值：返回带有2位小数和适当单位（KB、MB、GB、TB、PB、EB）的格式化字符串</li>
+<li>如果输入为负或NULL，则返回NULL</li>
+</ul>
+<h2>使用说明</h2>
+<ul>
+<li>该函数内部使用基于1024的（二进制）计算（1 KB = 1024字节，1 MB = 1024²字节，等等）</li>
+<li>单位显示为KB、MB、GB、TB、PB、EB以迎合用户习惯，尽管它们代表二进制前缀（KiB、MiB、GiB等）</li>
+<li>大于或等于1 KB的值以精确到2位小数显示</li>
+<li>字节值（小于1024）以整数显示，不带小数位</li>
+<li>负值返回NULL</li>
+<li>支持的最大值为8 EB（艾字节），覆盖BIGINT的完整范围</li>
+</ul>
+<h2>示例</h2>
+<p>示例1：格式化各种字节大小。</p>
+<pre><code>SELECT format_bytes(0);
+-- 0 B
+
+SELECT format_bytes(123);
+-- 123 B
+
+SELECT format_bytes(1024);
+-- 1.00 KB
+
+SELECT format_bytes(4096);
+-- 4.00 KB
+
+SELECT format_bytes(123456789);
+-- 117.74 MB
+
+SELECT format_bytes(10737418240);
+-- 10.00 GB
+</code></pre>
+<p>示例2：处理边缘情况和空值。</p>
+<pre><code>SELECT format_bytes(-1);
+-- NULL
+
+SELECT format_bytes(NULL);
+-- NULL
+
+SELECT format_bytes(0);
+-- 0 B
+</code></pre>
+<p>示例3：用于表大小监控的实际应用。</p>
+<pre><code>-- 创建一个包含大小信息的示例表
+CREATE TABLE storage_info (
+    table_name VARCHAR(64),
+    size_bytes BIGINT
+);
+
+INSERT INTO storage_info VALUES
+(&#39;user_profiles&#39;, 1073741824),
+(&#39;transaction_logs&#39;, 5368709120),
+(&#39;product_catalog&#39;, 524288000),
+(&#39;analytics_data&#39;, 2199023255552);
+
+-- 以易读格式显示表大小
+SELECT
+    table_name,
+    size_bytes,
+    format_bytes(size_bytes) as formatted_size
+FROM storage_info
+ORDER BY size_bytes DESC;
+
+-- 预期输出:
+-- +------------------+---------------+----------------+
+-- | table_name       | size_bytes    | formatted_size |
+-- +------------------+---------------+----------------+
+-- | analytics_data   | 2199023255552 | 2.00 TB        |
+-- | transaction_logs | 5368709120    | 5.00 GB        |
+-- | user_profiles    | 1073741824    | 1.00 GB        |
+-- | product_catalog  | 524288000     | 500.00 MB      |
+-- +------------------+---------------+----------------+
+</code></pre>
+<p>示例4：精度和舍入行为。</p>
+<pre><code>SELECT format_bytes(1536);       -- 1.50 KB (精确到1.5 KB)
+SELECT format_bytes(1025);       -- 1.00 KB (舍入到2位小数)
+SELECT format_bytes(1048576 + 52429);  -- 1.05 MB (舍入到2位小数)
+</code></pre>
+<p>示例5：支持单位的完整范围。</p>
+<pre><code>SELECT format_bytes(512);                    -- 512 B
+SELECT format_bytes(2048);                   -- 2.00 KB
+SELECT format_bytes(1572864);                -- 1.50 MB
+SELECT format_bytes(2147483648);             -- 2.00 GB
+SELECT format_bytes(1099511627776);          -- 1.00 TB
+SELECT format_bytes(1125899906842624);       -- 1.00 PB
+SELECT format_bytes(1152921504606846976);    -- 1.00 EB
+</code></pre>
+<h2>Keyword</h2>
+<p>FORMAT_BYTES</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/format_bytes.md">StarRocks 官方中文文档</a></p>
+</body></html>

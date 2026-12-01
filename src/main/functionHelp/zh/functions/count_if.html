@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>count_if</title></head><body>
+<h2>count_if</h2>
+<p>计算满足指定条件（即条件表达试的结果为 <code>true</code>）的记录数。</p>
+<p>该函数不支持 <code>DISTINCT</code>，举例：<code>count_if(DISTINCT x)</code>。</p>
+<p>该函数会内部转化为 <code>COUNT</code> + <code>IF</code>:</p>
+<ul>
+<li>转化前：<code>COUNT_IF(x)</code>  </li>
+<li>转化后：<code>COUNT(IF(x, 1, NULL))</code></li>
+</ul>
+<h2>语法</h2>
+<pre><code>COUNT_IF(condition)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>condition</code>: 条件表达式。可以在一条语句中指定多个 count_if 条件。</p>
+<h2>返回值说明</h2>
+<p>返回一个整数数值。如果没有匹配的记录，返回 0。该函数忽略 NULL 值。</p>
+<h2>示例</h2>
+<p>假设有表 <code>test_count_if</code>。</p>
+<pre><code>CREATE TABLE `test_count_if` (
+  `v1` varchar(65533) NULL COMMENT &quot;&quot;,
+  `v2` varchar(65533) NULL COMMENT &quot;&quot;,
+  `v3` datetime NULL COMMENT &quot;&quot;,
+  `v4` int null
+) ENGINE=OLAP
+DUPLICATE KEY(v1, v2, v3)
+PARTITION BY RANGE(`v3`)
+(PARTITION p20220418 VALUES [(&quot;2022-04-18 00:00:00&quot;), (&quot;2022-04-19 00:00:00&quot;)),
+PARTITION p20220419 VALUES [(&quot;2022-04-19 00:00:00&quot;), (&quot;2022-04-20 00:00:00&quot;)),
+PARTITION p20220420 VALUES [(&quot;2022-04-20 00:00:00&quot;), (&quot;2022-04-21 00:00:00&quot;)),
+PARTITION p20220421 VALUES [(&quot;2022-04-21 00:00:00&quot;), (&quot;2022-04-22 00:00:00&quot;)))
+DISTRIBUTED BY HASH(`v1`) BUCKETS 4;
+
+INSERT INTO test_count_if VALUES
+(&#39;a&#39;,&#39;a&#39;, &#39;2022-04-18 01:01:00&#39;, 1),
+(&#39;a&#39;,&#39;b&#39;, &#39;2022-04-18 02:01:00&#39;, NULL),
+(&#39;a&#39;,NULL, &#39;2022-04-18 02:05:00&#39;, 1),
+(&#39;a&#39;,&#39;b&#39;, &#39;2022-04-18 02:15:00&#39;, 3),
+(&#39;a&#39;,&#39;b&#39;, &#39;2022-04-18 03:15:00&#39;, 7),
+(&#39;c&#39;,NULL, &#39;2022-04-18 03:45:00&#39;, NULL),
+(&#39;c&#39;,NULL, &#39;2022-04-18 03:25:00&#39;, 2),
+(&#39;c&#39;,&#39;a&#39;, &#39;2022-04-18 03:27:00&#39;, 3);
+
+SELECT * FROM test_count_if;
++------+------+---------------------+------+
+| v1   | v2   | v3                  | v4   |
++------+------+---------------------+------+
+| a    | NULL | 2022-04-18 02:05:00 |    1 |
+| a    | a    | 2022-04-18 01:01:00 |    1 |
+| a    | b    | 2022-04-18 02:01:00 | NULL |
+| a    | b    | 2022-04-18 02:15:00 |    3 |
+| a    | b    | 2022-04-18 03:15:00 |    7 |
+| c    | NULL | 2022-04-18 03:25:00 |    2 |
+| c    | NULL | 2022-04-18 03:45:00 | NULL |
+| c    | a    | 2022-04-18 03:27:00 |    3 |
++------+------+---------------------+------+
+</code></pre>
+<p>示例一：计算表中 <code>v2</code> 列的值为 NULL 的行数。</p>
+<pre><code>select count_if(v2 is null) from test_count_if;
++----------------------+
+| count_if(v2 IS NULL) |
++----------------------+
+|                    3 |
++----------------------+
+</code></pre>
+<p>示例二：计算满足条件 <code>v1 &gt;= v2 or v4 = 1</code> 的行数。</p>
+<pre><code>select count_if(v1 &gt;= v2 or v4 = 1)from test_count_if;
++----------------------------------+
+| count_if((v1 &gt;= v2) OR (v4 = 1)) |
++----------------------------------+
+|                                3 |
++----------------------------------+
+</code></pre>
+<p>示例三：指定多个 count_if 条件。</p>
+<pre><code>select count_if(v1 &gt;= v2), count_if(v1 &gt;= v2 or v4 = 1), count_if(v1 &gt;= v2 and v4 = 1)
+from test_count_if;
++--------------------+----------------------------------+-----------------------------------+
+| count_if(v1 &gt;= v2) | count_if((v1 &gt;= v2) OR (v4 = 1)) | count_if((v1 &gt;= v2) AND (v4 = 1)) |
++--------------------+----------------------------------+-----------------------------------+
+|                  2 |                                3 |                                 1 |
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/count_if.md">StarRocks 官方中文文档</a></p>
+</body></html>

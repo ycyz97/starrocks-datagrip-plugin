@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>substr</title></head><body>
+<h2>substr</h2>
+<p>从指定位置开始提取字符，并返回指定长度的子字符串。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR substr(VARCHAR str, pos[, len])
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><code>str</code>：必需，待提取字符的字符串。必须是 VARCHAR 值。</li>
+<li><code>pos</code>：必需，指定起始位置的整数。注意，字符串中的第一个字符是 1，而不是 0。<ul>
+<li>如果 <code>pos</code> 为 0，则返回空字符串。</li>
+<li><code>pos</code> 可以是负整数。在这种情况下，该函数从字符串末尾开始提取字符。参见示例 2。</li>
+<li>如果 <code>pos</code> 指定的位置超出字符串范围，则返回空字符串。参见示例 3。</li>
+</ul>
+</li>
+<li><code>len</code>：可选，指定要提取字符数的正整数。<ul>
+<li>如果指定了 <code>len</code>，该函数从 <code>pos</code> 指定的位置开始提取 <code>len</code> 个字符。</li>
+<li>如果未指定 <code>len</code>，该函数提取从 <code>pos</code> 开始的所有字符。参见示例 1。</li>
+<li>如果 <code>len</code> 超过匹配字符的实际长度，则返回所有匹配字符。参见示例 4。</li>
+</ul>
+</li>
+</ul>
+<h2>返回值</h2>
+<p>返回 VARCHAR 类型的值。</p>
+<h2>示例</h2>
+<pre><code>-- 从第一个字符 &quot;s&quot; 开始提取所有字符。
+MySQL &gt; select substr(&quot;starrockscluster&quot;, 1);
++-------------------------------------+
+| substr(&#39;starrockscluster&#39;, 1)    |
++-------------------------------------+
+| starrockscluster                    |
++-------------------------------------+
+
+-- 从第一个字符 &quot;s&quot; 开始提取前 9 个字符。
+MySQL &gt; select substr(&quot;starrockscluster&quot;, 1, 9);
++-------------------------------------+
+| substr(&#39;starrockscluster&#39;, 1, 9) |
++-------------------------------------+
+| starrocks                           |
++-------------------------------------+
+
+-- 位置为负数，从字符串末尾开始计数。
+MySQL &gt; select substr(&quot;starrocks&quot;, -5, 5);
++-------------------------------+
+| substr(&#39;starrocks&#39;, -5, 5) |
++-------------------------------+
+| rocks                         |
++-------------------------------+
+
+-- 位置超出字符串长度，返回空字符串。
+MySQL &gt; select substr(&quot;apple&quot;, 8, 2);
++--------------------------------+
+| substr(&#39;apple&#39;, 8, 2)       |
++--------------------------------+
+|                                |
++--------------------------------+
+
+-- 有 5 个匹配字符。长度 9 超过匹配字符的长度，返回所有匹配字符。
+MySQL &gt; select substr(&quot;apple&quot;, 1, 9);
++--------------------------+
+| substr(&#39;apple&#39;, 1, 9) |
++--------------------------+
+| apple                    |
++--------------------------+
+</code></pre>
+<h2>关键词</h2>
+<p>substring,string,sub</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/substring.md">StarRocks 官方中文文档</a></p>
+</body></html>

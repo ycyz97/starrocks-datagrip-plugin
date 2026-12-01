@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_contains_seq</title></head><body>
+<h2>array_contains_seq</h2>
+<h2>描述</h2>
+<p>检查数组 <code>array2</code> 的所有元素是否以完全相同的顺序出现在数组 <code>array1</code> 中。当且仅当 <code>array1 = prefix + array2 + suffix</code> 时，函数返回 <code>1</code>。</p>
+<p>举例：</p>
+<ul>
+<li><code>select array_contains_seq([1,2,3,4], [1,2,3]);</code> 返回 1。</li>
+<li><code>select array_contains_seq([1,2,3,4], [4,3]);</code> 返回 0。</li>
+</ul>
+<p>该函数从 3.3 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>BOOLEAN array_contains_seq(arr1, arr2)
+</code></pre>
+<h2>参数</h2>
+<p><code>arr</code>: 要比较的两个数组。此语法检查 <code>arr2</code> 是否是 <code>arr1</code> 的子集，并且元素的顺序完全相同。</p>
+<p>两个数组中元素的数据类型必须相同。有关 StarRocks 支持的数组元素数据类型，请参阅 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/data-types/semi_structured/Array.md">ARRAY</a>。</p>
+<h2>返回值</h2>
+<p>返回 BOOLEAN 类型的值。</p>
+<ul>
+<li>如果 <code>arr2</code> 是 <code>arr1</code> 的子集，并且元素的顺序完全相同，则返回 <code>1</code>。否则，返回 <code>0</code>。</li>
+<li>空数组默认为所有数组的子集。因此，如果 <code>arr1</code> 为有效数组，而 <code>arr2</code> 为空，返回 <code>1</code>。</li>
+<li>如果任何一个输入数组 为 NULL，返回 NULL。</li>
+<li>数组中的 Null 值作为正常值处理，比如 <code>SELECT array_contains_seq([1, 2, NULL, 3, 4], [2,3])</code> 返回 0。 <code>SELECT array_contains_seq([1, 2, NULL, 3, 4], [2,NULL,3])</code> 返回 1。</li>
+</ul>
+<h2>示例</h2>
+<pre><code>
+MySQL &gt; select array_contains_seq([1,2,3,4], [1,2,3]);
++---------------------------------------------+
+| array_contains_seq([1, 2, 3, 4], [1, 2, 3]) |
++---------------------------------------------+
+|                                           1 |
++---------------------------------------------+
+
+MySQL &gt; select array_contains_seq([1,2,3,4], [3,2]);
++------------------------------------------+
+| array_contains_seq([1, 2, 3, 4], [3, 2]) |
++------------------------------------------+
+|                                        0 |
++------------------------------------------+
+
+MySQL &gt; select array_contains_seq([1, 2, NULL, 3, 4], [&#39;a&#39;]);
++-----------------------------------------------+
+| array_contains_all([1, 2, NULL, 3, 4], [&#39;a&#39;]) |
++-----------------------------------------------+
+|                                             0 |
++-----------------------------------------------+
+
+MySQL &gt; select array_contains_seq([1,2,3,4,null], null);
++------------------------------------------+
+| array_contains([1, 2, 3, 4, NULL], NULL) |
++------------------------------------------+
+|                                     NULL |
++------------------------------------------+
+
+MySQL &gt; select array_contains_seq([1,2,3,4], []);
++--------------------------------------+
+| array_contains_seq([1, 2, 3, 4], []) |
++--------------------------------------+
+|                                    1 |
++--------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_contains_seq.md">StarRocks 官方中文文档</a></p>
+</body></html>

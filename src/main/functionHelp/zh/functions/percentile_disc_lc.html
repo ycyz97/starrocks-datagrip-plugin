@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>percentile_disc_lc</title></head><body>
+<h2>percentile_disc_lc</h2>
+<p>计算百分位数。和 percentile_disc 行为一致. 但是实现算法不同 percentile_disc 需要获取所有的输入数据，通过归并排序获取百分位的值需要消耗的内存为所有输入数据的内存。而 percentile_disc_lc 是构建一个 key-&gt;count的一个hash表，因此当输入的基数比较低的时候即使输入的数据量很大也没有明显的内存增长。</p>
+<p>该函数从 3.4 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>PERCENTILE_DISC_LC (expr, percentile)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>expr</code>: 要计算百分位数的列，列值支持任意可排序的类型。</p>
+</li>
+<li><p><code>percentile</code>: 指定的百分位，介于 0 和 1 之间的浮点常量。如果要计算中位数，则设置为 0.5。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回指定的百分位对应的值。如果没有找到与百分位完全匹配的值，则返回临近两个数值中较大的值。</p>
+<p>返回值类型与 <code>expr</code> 内的数据类型相同。</p>
+<h2>使用说明</h2>
+<p>该函数忽略 Null 值。</p>
+<h2>示例</h2>
+<p>创建表 <code>exam</code>，插入数据。</p>
+<pre><code>CREATE TABLE exam (
+    subject STRING,
+    score INT
+)
+DISTRIBUTED BY HASH(`subject`);
+
+INSERT INTO exam VALUES
+(&#39;chemistry&#39;,80),
+(&#39;chemistry&#39;,100),
+(&#39;chemistry&#39;,null),
+(&#39;math&#39;,60),
+(&#39;math&#39;,70),
+(&#39;math&#39;,85),
+(&#39;physics&#39;,75),
+(&#39;physics&#39;,80),
+(&#39;physics&#39;,85),
+(&#39;physics&#39;,99);
+</code></pre>
+<pre><code>select * from exam order by subject;
++-----------+-------+
+| subject   | score |
++-----------+-------+
+| chemistry |    80 |
+| chemistry |   100 |
+| chemistry |  NULL |
+| math      |    60 |
+| math      |    70 |
+| math      |    85 |
+| physics   |    75 |
+| physics   |    80 |
+| physics   |    85 |
+| physics   |    99 |
++-----------+-------+
+</code></pre>
+<p>计算每个科目得分的中位数，忽略 Null 值。</p>
+<p>查询语句：</p>
+<pre><code>select subject, percentile_disc_lc (score, 0.5)
+from exam group by subject;
+</code></pre>
+<p>返回结果：</p>
+<pre><code>+-----------+--------------------------------+
+| subject   | percentile_disc_lc(score, 0.5) |
++-----------+--------------------------------+
+| physics   |                             85 |
+| chemistry |                            100 |
+| math      |                             70 |
++-----------+--------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/percentile_disc_lc.md">StarRocks 官方中文文档</a></p>
+</body></html>

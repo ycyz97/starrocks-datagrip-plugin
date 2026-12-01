@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_concat</title></head><body>
+<h2>array_concat</h2>
+<p>将多个数组拼接成一个数组。拼接后的数组包含多个数组里的所有元素。待拼接的数组元素类型可以相同，也可以不同，但是建议对相同元素类型的数组进行拼接。</p>
+<p>NULL 值会作为正常值处理。</p>
+<h2>语法</h2>
+<pre><code>array_concat(input0, input1, ...)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>input</code>：表示不限数量、具有相同元素类型的数组。数组元素可以是以下数据类型：BOOLEAN、TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、DECIMALV2、VARCHAR、DATETIME、DATE、JSON。<strong>从 2.5 版本开始，该函数支持 JSON 类型的数组元素。</strong></p>
+<h2>返回值说明</h2>
+<p>返回 (input0, input1, ...) 中所有元素有序拼接后的数组。</p>
+<p>返回的数组元素类型与 <code>input</code> 中数组的元素类型一致。</p>
+<h2>示例</h2>
+<p><strong>示例一：对数值元素的数组进行拼接。</strong></p>
+<pre><code>mysql&gt; select array_concat([57.73,97.32,128.55,null,324.2], [3], [5]) as res;
++-------------------------------------+
+| res                                 |
++-------------------------------------+
+| [57.73,97.32,128.55,null,324.2,3,5] |
++-------------------------------------+
+</code></pre>
+<p><strong>示例二：对字符串元素的数组进行拼接。</strong></p>
+<pre><code>mysql&gt; select array_concat([&quot;sql&quot;,&quot;storage&quot;,&quot;execute&quot;], [&quot;Query&quot;], [&quot;Vectorized&quot;, &quot;cbo&quot;]);
++----------------------------------------------------------------------------+
+| array_concat([&#39;sql&#39;,&#39;storage&#39;,&#39;execute&#39;], [&#39;Query&#39;], [&#39;Vectorized&#39;,&#39;cbo&#39;]) |
++----------------------------------------------------------------------------+
+| [&quot;sql&quot;,&quot;storage&quot;,&quot;execute&quot;,&quot;Query&quot;,&quot;Vectorized&quot;,&quot;cbo&quot;]                     |
++----------------------------------------------------------------------------+
+</code></pre>
+<p><strong>示例三：对不同元素类型的数组进行拼接。</strong></p>
+<pre><code>select array_concat([57,65], [&quot;pear&quot;,&quot;apple&quot;]);
++-------------------------------------------+
+| array_concat([57, 65], [&#39;pear&#39;, &#39;apple&#39;]) |
++-------------------------------------------+
+| [&quot;57&quot;,&quot;65&quot;,&quot;pear&quot;,&quot;apple&quot;]                |
++-------------------------------------------+
+</code></pre>
+<p><strong>示例四：null作为正常值处理。</strong></p>
+<pre><code>mysql&gt; select array_concat([&quot;sql&quot;,null], [null], [&quot;Vectorized&quot;, null]);
++---------------------------------------------------------+
+| array_concat([&#39;sql&#39;,NULL], [NULL], [&#39;Vectorized&#39;,NULL]) |
++---------------------------------------------------------+
+| [&quot;sql&quot;,null,null,&quot;Vectorized&quot;,null]                     |
++---------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_concat.md">StarRocks 官方中文文档</a></p>
+</body></html>

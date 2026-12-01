@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>to_bitmap</title></head><body>
+<h2>to_bitmap</h2>
+<p>输入为取值在 0 ~ 18446744073709551615 区间的 unsigned bigint，输出为包含该元素的 bitmap。如果输入值不在该范围内，会返回 NULL。</p>
+<p>该函数主要用于 Stream Load 导入时将整型字段导入 StarRocks 表中的 bitmap 字段，如下例:</p>
+<pre><code>cat data | curl --location-trusted -u user:passwd -T - \
+    -H &quot;columns: dt,page,user_id, user_id=to_bitmap(user_id)&quot; \
+    http://host:8410/api/test/testDb/_stream_load
+</code></pre>
+<h2>语法</h2>
+<pre><code>TO_BITMAP(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 支持的数据类型为 unsigned BIGINT。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BITMAP。</p>
+<h2>示例</h2>
+<pre><code>select bitmap_count(to_bitmap(10));
++-----------------------------+
+| bitmap_count(to_bitmap(10)) |
++-----------------------------+
+|                           1 |
++-----------------------------+
+
+select bitmap_to_string(to_bitmap(10));
++---------------------------------+
+| bitmap_to_string(to_bitmap(10)) |
++---------------------------------+
+| 10                              |
++---------------------------------+
+
+select bitmap_to_string(to_bitmap(-5));
++---------------------------------+
+| bitmap_to_string(to_bitmap(-5)) |
++---------------------------------+
+| NULL                            |
++---------------------------------+
+
+select bitmap_to_string(to_bitmap(null));
++-----------------------------------+
+| bitmap_to_string(to_bitmap(NULL)) |
++-----------------------------------+
+| NULL                              |
++-----------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/to_bitmap.md">StarRocks 官方中文文档</a></p>
+</body></html>

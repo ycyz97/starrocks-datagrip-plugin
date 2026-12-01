@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>to_iso8601</title></head><body>
+<h2>to_iso8601</h2>
+<p>将某一个日期转换为 ISO 8601 标准格式的字符串。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR TO_ISO8601(DATETIME | DATE date)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>date</code>：待计算转换的日期，取值必须是合法的日期或日期表达式。</p>
+<h2>示例</h2>
+<p>示例一：将日期 <code>2020-01-01</code> 转换为 ISO 8601 标准格式的字符串。</p>
+<pre><code>MySQL &gt; select to_iso8601(date&#39;2020-01-01&#39;);
++--------------------------+
+| to_iso8601(&#39;2020-01-01&#39;) |
++--------------------------+
+| 2020-01-01               |
++--------------------------+
+</code></pre>
+<p>示例二：将日期 <code>2020-01-01 00:00:00.01</code> 转换为 ISO 8601 标准格式的字符串。</p>
+<pre><code>MySQL &gt; select to_iso8601(datetime&#39;2020-01-01 00:00:00.01&#39;);
++------------------------------------------+
+| to_iso8601(&#39;2020-01-01 00:00:00.010000&#39;) |
++------------------------------------------+
+| 2020-01-01T00:00:00.010000               |
++------------------------------------------+
+</code></pre>
+<h2>关键字</h2>
+<p>TO_ISO8601</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/to_iso8601.md">StarRocks 官方中文文档</a></p>
+</body></html>

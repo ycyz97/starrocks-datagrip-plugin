@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>to_days</title></head><body>
+<h2>to_days</h2>
+<p>返回指定日期距离 <code>0000-01-01</code> 的天数。</p>
+<p>参数必须为 DATE 或 DATETIME 类型。</p>
+<h2>语法</h2>
+<pre><code>INT TO_DAYS(DATETIME date)
+</code></pre>
+<h2>示例</h2>
+<pre><code>select to_days(&#39;2007-10-07&#39;);
++-----------------------+
+| to_days(&#39;2007-10-07&#39;) |
++-----------------------+
+|                733321 |
++-----------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/to_days.md">StarRocks 官方中文文档</a></p>
+</body></html>

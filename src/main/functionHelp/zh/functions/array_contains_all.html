@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_contains_all</title></head><body>
+<h2>array_contains_all</h2>
+<p>检查数组<code>arr1</code>是否包含数组<code>arr2</code>中的所有元素，即<code>arr2</code>是否为<code>arr1</code>的子集。是的话返回<code>1</code>，否则返回<code>0</code>。</p>
+<p>该函数从 2.4 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>BOOLEAN array_contains_all(arr1, arr2)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>arr</code>: 用来比较的两个数组。上述语法检查<code>arr2</code>是否为<code>arr1</code>的子集。</p>
+<p><code>arr1</code>和<code>arr2</code>内元素的数据类型必须一致。关于 StarRocks 支持的数组元素数据类型，请参见<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/data-types/semi_structured/Array.md">ARRAY</a>。</p>
+<h2>返回值说明</h2>
+<p>返回 BOOLEAN 类型的值。</p>
+<p>如果 <code>arr2</code> 是 <code>arr1</code> 的子集，则返回 <code>1</code>。否则，返回 <code>0</code>。</p>
+<p>如果 <code>arr1</code> 或 <code>arr2</code>为 NULL，则返回 NULL。</p>
+<h2>使用说明</h2>
+<ul>
+<li><p>如果数组元素包含 <code>null</code>，系统会按照正常值处理。</p>
+</li>
+<li><p>空数组默认为所有数组的子集。</p>
+</li>
+<li><p>两个数组中的元素顺序无需保持一致。</p>
+</li>
+</ul>
+<h2>示例</h2>
+<ol>
+<li><p>创建表 <code>t1</code>，并向表中插入数据。</p>
+<pre><code>CREATE TABLE t1 (
+    c0 INT,
+    c1 ARRAY&lt;INT&gt;,
+    c2 ARRAY&lt;INT&gt;
+) ENGINE=OLAP
+DUPLICATE KEY(c0)
+DISTRIBUTED BY HASH(c0);
+
+INSERT INTO t1 VALUES
+    (1,[1,2,3],[1,2]),
+    (2,[1,2,3],[1,4]),
+    (3,NULL,[1]),
+    (4,[1,2,null],NULL),
+    (5,[1,2,null],[null]),
+    (6,[2,3],[]);
+</code></pre>
+</li>
+<li><p>查询表中数据。</p>
+<pre><code>SELECT * FROM t1 ORDER BY c0;
++------+------------+----------+
+| c0   | c1         | c2       |
++------+------------+----------+
+|    1 | [1,2,3]    | [1,2]    |
+|    2 | [1,2,3]    | [1,4]    |
+|    3 | NULL       | [1]      |
+|    4 | [1,2,null] | NULL     |
+|    5 | [1,2,null] | [null]   |
+|    6 | [2,3]      | []       |
++------+------------+----------+
+</code></pre>
+</li>
+<li><p>检查 <code>c2</code> 的每行数据是否为 <code>c1</code> 的子集。</p>
+<pre><code>SELECT c0, c1, c2, array_contains_all(c1, c2) FROM t1 ORDER BY c0;
++------+------------+----------+----------------------------+
+| c0   | c1         | c2       | array_contains_all(c1, c2) |
++------+------------+----------+----------------------------+
+|    1 | [1,2,3]    | [1,2]    |                          1 |
+|    2 | [1,2,3]    | [1,4]    |                          0 |
+|    3 | NULL       | [1]      |                       NULL |
+|    4 | [1,2,null] | NULL     |                       NULL |
+|    5 | [1,2,null] | [null]   |                          1 |
+|    6 | [2,3]      | []       |                          1 |
++------+------------+----------+----------------------------+
+</code></pre>
+<p> 在返回结果中：</p>
+<p> <code>c0</code> 为 1 时，<code>c2</code> 为 <code>c1</code>的子集，返回 1；</p>
+<p> <code>c0</code> 为 2 时，<code>c2</code> 不是 <code>c1</code> 的子集，返回 0；</p>
+<p> <code>c0</code> 为 3 时，<code>c1</code> 为 NULL，<code>c0</code> 为 4 时，<code>c2</code> 为 NULL，故均返回 NULL；</p>
+<p> <code>c0</code> 为 5 时，两个数组包含数组元素 <code>null</code>，系统会按照正常值处理，返回 <code>1</code>；</p>
+<p> <code>c0</code> 为 6 时，<code>c2</code> 为空数组，默认为所有数组的子集，返回 <code>1</code>。</p>
+</li>
+</ol>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_contains_all.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>substring_index</title></head><body>
+<h2>substring_index</h2>
+<p>从给定字符串中截取第 <code>count</code> 个分隔符之前或之后的字符串。</p>
+<ul>
+<li><p>如果 <code>count</code> 是正数，从字符串左边开始截取第 <code>count</code> 个分隔符之前的字符串。比如，<code>select substring_index(&#39;https://www.starrocks.io&#39;, &#39;.&#39;, 2);</code> 从左往右数截取第二个 <code>.</code> 分隔符前面的字符串，返回 <code>https://www.starrocks</code>。</p>
+</li>
+<li><p>如果 <code>count</code> 是负数，从字符串右边开始截取第 <code>count</code> 个分隔符之后的字符串。比如，<code>select substring_index(&#39;https://www.starrocks.io&#39;, &#39;.&#39;, -2);</code> 从右往左数截取第二个 <code>.</code> 分隔符之后的字符串，返回 <code>starrocks.io</code>。</p>
+</li>
+</ul>
+<p>如何任一输入参数为 NULL，返回 NULL。</p>
+<p>该函数从 3.2 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR substring_index(VARCHAR str, VARCHAR delimiter, INT count)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>str</code>：必填，待截取的字符串。</li>
+<li><code>delimiter</code>：必填，使用的分隔符。</li>
+<li><code>count</code>：必填，分隔符出现的位置。不能为 0，否则返回 NULL。如果该参数值大于 <code>delimiter</code> 实际出现的次数，则返回整个字符串。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回一个 VARCHAR 字符串。</p>
+<h2>示例</h2>
+<pre><code>-- 从左往右数截取第二个 `.` 分隔符前面的字符串。
+mysql&gt; select substring_index(&#39;https://www.starrocks.io&#39;, &#39;.&#39;, 2);
++-----------------------------------------------------+
+| substring_index(&#39;https://www.starrocks.io&#39;, &#39;.&#39;, 2) |
++-----------------------------------------------------+
+| https://www.starrocks                               |
++-----------------------------------------------------+
+
+-- Count 为负，从右往左数截取第二个 `.` 分隔符之后的字符串，
+mysql&gt; select substring_index(&#39;https://www.starrocks.io&#39;, &#39;.&#39;, -2);
++------------------------------------------------------+
+| substring_index(&#39;https://www.starrocks.io&#39;, &#39;.&#39;, -2) |
++------------------------------------------------------+
+| starrocks.io                                         |
++------------------------------------------------------+
+
+mysql&gt; select substring_index(&quot;hello world&quot;, &quot; &quot;, 1);
++----------------------------------------+
+| substring_index(&quot;hello world&quot;, &quot; &quot;, 1) |
++----------------------------------------+
+| hello                                  |
++----------------------------------------+
+
+mysql&gt; select substring_index(&quot;hello world&quot;, &quot; &quot;, -1);
++-----------------------------------------+
+| substring_index(&#39;hello world&#39;, &#39; &#39;, -1) |
++-----------------------------------------+
+| world                                   |
++-----------------------------------------+
+
+-- Count 为 0，返回 NULL。
+mysql&gt; select substring_index(&quot;hello world&quot;, &quot; &quot;, 0);
++----------------------------------------+
+| substring_index(&#39;hello world&#39;, &#39; &#39;, 0) |
++----------------------------------------+
+| NULL                                   |
++----------------------------------------+
+
+-- Count 大于 `delimiter` 实际出现的次数，返回整个字符串。
+mysql&gt; select substring_index(&quot;hello world&quot;, &quot; &quot;, 2);
++----------------------------------------+
+| substring_index(&quot;hello world&quot;, &quot; &quot;, 2) |
++----------------------------------------+
+| hello world                            |
++----------------------------------------+
+
+-- Count 大于 `delimiter` 实际出现的次数，返回整个字符串。
+mysql&gt; select substring_index(&quot;hello world&quot;, &quot; &quot;, -2);
++-----------------------------------------+
+| substring_index(&quot;hello world&quot;, &quot; &quot;, -2) |
++-----------------------------------------+
+| hello world                             |
++-----------------------------------------+
+</code></pre>
+<h2>keywords</h2>
+<p>substring_index</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/substring_index.md">StarRocks 官方中文文档</a></p>
+</body></html>

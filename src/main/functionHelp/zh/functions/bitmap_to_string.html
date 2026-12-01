@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bitmap_to_string</title></head><body>
+<h2>bitmap_to_string</h2>
+<p>将一个 bitmap 转化成一个逗号分隔的字符串。字符串中包含 bitmap 中所有 bit 位。输入是 null 的话会返回 null。</p>
+<h2>语法</h2>
+<pre><code>BITMAP_TO_STRING(input)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>input</code>: 支持的数据类型为 BITMAP。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>select bitmap_to_string(null);
++------------------------+
+| bitmap_to_string(NULL) |
++------------------------+
+| NULL                   |
++------------------------+
+
+select bitmap_to_string(bitmap_empty());
++----------------------------------+
+| bitmap_to_string(bitmap_empty()) |
++----------------------------------+
+|                                  |
++----------------------------------+
+
+select bitmap_to_string(to_bitmap(1));
++--------------------------------+
+| bitmap_to_string(to_bitmap(1)) |
++--------------------------------+
+| 1                              |
++--------------------------------+
+
+select bitmap_to_string(bitmap_or(to_bitmap(1), to_bitmap(2)));
++---------------------------------------------------------+
+| bitmap_to_string(bitmap_or(to_bitmap(1), to_bitmap(2))) |
++---------------------------------------------------------+
+| 1,2                                                     |
++---------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/bitmap_to_string.md">StarRocks 官方中文文档</a></p>
+</body></html>

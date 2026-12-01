@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_position</title></head><body>
+<h2>array_position</h2>
+<p>获取数组中某个元素位置，是的话返回位置，否则返回0.</p>
+<h2>语法</h2>
+<pre><code>array_position(any_array, any_element)
+</code></pre>
+<h2>示例</h2>
+<pre><code>mysql&gt; select array_position([&quot;apple&quot;,&quot;orange&quot;,&quot;pear&quot;], &quot;orange&quot;);
++-----------------------------------------------------+
+| array_position([&#39;apple&#39;,&#39;orange&#39;,&#39;pear&#39;], &#39;orange&#39;) |
++-----------------------------------------------------+
+|                                                   2 |
++-----------------------------------------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<p>也可以获取数组NULL的位置。</p>
+<pre><code>mysql&gt; select array_position([1, NULL], NULL);
++--------------------------------+
+| array_position([1,NULL], NULL) |
++--------------------------------+
+|                              2 |
++--------------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+<p>也可以应用在多维数组中，获取某个子数组的位置，此时要求子数组元素完全匹配，包括元素排列顺序</p>
+<pre><code>mysql&gt; select array_position([[1,2,3], [4,5,6]], [4,5,6]);
++--------------------------------------------+
+| array_position([[1,2,3],[4,5,6]], [4,5,6]) |
++--------------------------------------------+
+|                                          2 |
++--------------------------------------------+
+1 row in set (0.00 sec)
+
+mysql&gt; select array_position([[1,2,3], [4,5,6]], [4,6,5]);
++--------------------------------------------+
+| array_position([[1,2,3],[4,5,6]], [4,6,5]) |
++--------------------------------------------+
+|                                          0 |
++--------------------------------------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_position.md">StarRocks 官方中文文档</a></p>
+</body></html>

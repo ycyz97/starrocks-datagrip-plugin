@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bitmap_union_count</title></head><body>
+<h2>bitmap_union_count</h2>
+<p>计算输入的一组 bitmap 值的并集，并返回并集的基数。该函数从 2.3 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>BITMAP_UNION_COUNT(value)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>value</code> ：输入的一组 bitmap 值，支持的数据类型为 BITMAP。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BIGINT。</p>
+<h2>示例</h2>
+<p>使用该函数计算网页的 UV 数据。假设 <code>user_id</code> 字段类型为 INT，下面两个查询是等价的。</p>
+<pre><code>mysql&gt; select * from test
++---------+---------+
+| page_id | user_id |
++---------+---------+
+|       1 |       1 |
+|       1 |       2 |
+|       2 |       1 |
++---------+---------+
+
+mysql&gt; select page_id,count(distinct user_id) from test group by page_id;
++---------+-------------------------+
+| page_id | count(DISTINCT user_id) |
++---------+-------------------------+
+|       1 |                       2 |
+|       2 |                       1 |
++---------+-------------------------+
+
+mysql&gt; select page_id,bitmap_union_count(to_bitmap(user_id)) from test group by page_id;
++---------+----------------------------------------+
+| page_id | bitmap_union_count(to_bitmap(user_id)) |
++---------+----------------------------------------+
+|       1 |                                      2 |
+|       2 |                                      1 |
++---------+----------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/bitmap_union_count.md">StarRocks 官方中文文档</a></p>
+</body></html>

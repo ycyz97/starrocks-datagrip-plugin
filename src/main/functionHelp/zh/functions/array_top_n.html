@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>array_top_n</title></head><body>
+<h2>array_top_n</h2>
+<p>对给定数组的元素按自然降序排序，并返回数组中的前 n 个元素。如果 n 大于输入数组的长度，则返回数组的长度将与输入相同，而不是 n。</p>
+<h2>语法</h2>
+<pre><code>array_top_n(array, count)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><p><code>array</code>：要从中提取前 n 个元素的数组。该数组可以包含 StarRocks 支持的任何可比较数据类型的元素。</p>
+</li>
+<li><p><code>count</code>：要返回的前 n 个元素的数量。必须是非负整数。</p>
+</li>
+</ul>
+<h2>返回值</h2>
+<p>返回一个包含输入数组中前 n 个元素的数组，按降序排序。返回值与输入数组的数据类型都是相同的 ARRAY 类型。</p>
+<h2>使用说明</h2>
+<ul>
+<li>元素根据其自然顺序按降序排序。</li>
+<li>如果 <code>count</code> 为 0 或负数，则返回空数组。</li>
+<li>如果 <code>count</code> 大于数组长度，则返回整个数组，按降序排序。</li>
+<li>如果输入的 <code>array</code> 或 <code>count</code> 为 NULL，则结果为 NULL。</li>
+<li>数组中的 NULL 元素被视为比任何非 NULL 值小，如果包含在结果中，将出现在末尾。</li>
+</ul>
+<h2>示例</h2>
+<p>示例 1：从整数数组中获取前 3 个元素。</p>
+<pre><code>mysql&gt; SELECT array_top_n([1, 100, 2, 5, 3], 3);
++-----------------------------------+
+| array_top_n([1,100,2,5,3], 3)    |
++-----------------------------------+
+| [100,5,3]                         |
++-----------------------------------+
+</code></pre>
+<p>示例 2：从包含两个整数的数组中获取前 5 个元素（<code>count</code> 大于数组长度）。</p>
+<pre><code>mysql&gt; SELECT array_top_n([1, 100], 5);
++--------------------------+
+| array_top_n([1,100], 5)  |
++--------------------------+
+| [100,1]                  |
++--------------------------+
+</code></pre>
+<p>示例 3：从字符串数组中获取前 3 个元素。</p>
+<pre><code>mysql&gt; SELECT array_top_n([&#39;a&#39;, &#39;zzz&#39;, &#39;zz&#39;, &#39;b&#39;, &#39;g&#39;, &#39;f&#39;], 3);
++----------------------------------------------------+
+| array_top_n([&#39;a&#39;,&#39;zzz&#39;,&#39;zz&#39;,&#39;b&#39;,&#39;g&#39;,&#39;f&#39;], 3)      |
++----------------------------------------------------+
+| [&#39;zzz&#39;,&#39;zz&#39;,&#39;g&#39;]                                   |
++----------------------------------------------------+
+</code></pre>
+<p>示例 4：当 <code>count</code> 为 0 时调用函数。</p>
+<pre><code>mysql&gt; SELECT array_top_n([1, 2, 3], 0);
++--------------------------+
+| array_top_n([1,2,3], 0)  |
++--------------------------+
+| []                       |
++--------------------------+
+</code></pre>
+<p>示例 5：从包含 NULL 元素的整数数组中获取前 3 个元素。</p>
+<pre><code>mysql&gt; SELECT array_top_n([1, NULL, 3, 2], 3);
++---------------------------------+
+| array_top_n([1,null,3,2], 3)   |
++---------------------------------+
+| [3,2,1]                         |
++---------------------------------+
+</code></pre>
+<p>示例 6：使用表数据调用函数。</p>
+<pre><code>mysql&gt; CREATE TABLE IF NOT EXISTS test (id INT, arr ARRAY&lt;INT&gt;) PROPERTIES (&quot;replication_num&quot;=&quot;1&quot;);
+mysql&gt; INSERT INTO test VALUES (1, [5, 2, 8, 1, 9]), (2, [10, 3, 7]);
+mysql&gt; SELECT id, array_top_n(arr, 2) FROM test;
++------+----------------------+
+| id   | array_top_n(arr, 2)  |
++------+----------------------+
+|    1 | [9,8]                |
+|    2 | [10,7]               |
++------+----------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/array_top_n.md">StarRocks 官方中文文档</a></p>
+</body></html>

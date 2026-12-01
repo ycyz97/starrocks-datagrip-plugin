@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>timediff</title></head><body>
+<h2>timediff</h2>
+<p>返回两个 DATETIME 类型值之间的差值。</p>
+<h2>语法</h2>
+<pre><code>TIME TIMEDIFF(DATETIME expr1, DATETIME expr2)`
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr1</code>: 结束时间，支持的数据类型为 DATETIME。</p>
+<p><code>expr2</code>: 开始时间，支持的数据类型为 DATETIME。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 TIME 类型。如果日期不存在，则返回 NULL。如果日期为 DATE 类型，则按照该日期的零点进行计算。</p>
+<h2>示例</h2>
+<pre><code>SELECT TIMEDIFF(now(),utc_timestamp());
++----------------------------------+
+| timediff(now(), utc_timestamp()) |
++----------------------------------+
+| 08:00:00                         |
++----------------------------------+
+
+SELECT TIMEDIFF(&#39;2019-07-11 16:59:30&#39;,&#39;2019-07-11 16:59:21&#39;);
++--------------------------------------------------------+
+| timediff(&#39;2019-07-11 16:59:30&#39;, &#39;2019-07-11 16:59:21&#39;) |
++--------------------------------------------------------+
+| 00:00:09                                               |
++--------------------------------------------------------+
+
+SELECT TIMEDIFF(&#39;2019-01-01 00:00:00&#39;, NULL);
++---------------------------------------+
+| timediff(&#39;2019-01-01 00:00:00&#39;, NULL) |
++---------------------------------------+
+| NULL                                  |
++---------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/timediff.md">StarRocks 官方中文文档</a></p>
+</body></html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>get_json_int</title></head><body>
+<h2>get_json_int</h2>
+<p>此函数用于分析并从 JSON 字符串中指定路径获取整数值。</p>
+<p>所有的 JSON 函数和操作符都列在导航栏和<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">概述页面</a>上。</p>
+<p>通过<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/generated_columns.md">生成列</a>加速查询。</p>
+<p>json_path 必须以 <code>$</code> 开头，并使用 <code>.</code> 作为路径分隔符。</p>
+<p>如果路径中包含 <code>.</code>，可以用 <code>&quot;</code> 和 <code>&quot;</code> 包围。</p>
+<p><code>[ ]</code> 用作数组下标，从 0 开始。</p>
+<p>路径中的内容不应包含 <code>&quot;</code> 、<code>[</code> 和 <code>]</code>。</p>
+<p>如果 json_string 或 json_path 的格式错误，此函数将返回 NULL。</p>
+<h2>语法</h2>
+<pre><code>BIGINT get_json_int(VARCHAR json_str, VARCHAR json_path)
+</code></pre>
+<h2>示例</h2>
+<ol>
+<li><p>获取键为 &quot;k1&quot; 的值</p>
+<pre><code>MySQL &gt; SELECT get_json_int(&#39;{&quot;k1&quot;:1, &quot;k2&quot;:&quot;2&quot;}&#39;, &quot;$.k1&quot;);
++--------------------------------------------+
+| get_json_int(&#39;{&quot;k1&quot;:1, &quot;k2&quot;:&quot;2&quot;}&#39;, &#39;$.k1&#39;) |
++--------------------------------------------+
+|                                          1 |
++--------------------------------------------+
+</code></pre>
+</li>
+<li><p>获取键为 &quot;my.key&quot; 的数组中的第二个元素</p>
+<pre><code>MySQL &gt; SELECT get_json_int(&#39;{&quot;k1&quot;:&quot;v1&quot;, &quot;my.key&quot;:[1, 2, 3]}&#39;, &#39;$.&quot;my.key&quot;[1]&#39;);
++------------------------------------------------------------------+
+| get_json_int(&#39;{&quot;k1&quot;:&quot;v1&quot;, &quot;my.key&quot;:[1, 2, 3]}&#39;, &#39;$.&quot;my.key&quot;[1]&#39;) |
++------------------------------------------------------------------+
+|                                                                2 |
++------------------------------------------------------------------+
+</code></pre>
+</li>
+<li><p>获取路径为 k1.key -&gt; k2 的数组中的第一个元素。</p>
+<pre><code>MySQL &gt; SELECT get_json_int(&#39;{&quot;k1.key&quot;:{&quot;k2&quot;:[1, 2]}}&#39;, &#39;$.&quot;k1.key&quot;.k2[0]&#39;);
++--------------------------------------------------------------+
+| get_json_int(&#39;{&quot;k1.key&quot;:{&quot;k2&quot;:[1, 2]}}&#39;, &#39;$.&quot;k1.key&quot;.k2[0]&#39;) |
++--------------------------------------------------------------+
+|                                                            1 |
++--------------------------------------------------------------+
+</code></pre>
+</li>
+</ol>
+<h2>关键词</h2>
+<p>GET_JSON_INT,GET,JSON,INT</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/get_json_int.md">StarRocks 官方中文文档</a></p>
+</body></html>

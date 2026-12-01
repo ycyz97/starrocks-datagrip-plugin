@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>md5</title></head><body>
+<h2>md5</h2>
+<p>使用 MD5 加密算法将给定字符串进行加密，输出一个 128-bit 的校验和 (checksum)。校验和以 32 字符的十六进制字符串表示。</p>
+<p>MD5 信息摘要算法 (MD5 Message-Digest Algorithm)，是一种广泛使用的密码散列函数，用于确保信息传输完整一致。</p>
+<h2>语法</h2>
+<pre><code>md5(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 待计算的字符串，支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。如果输入 为 NULL，返回结果为 NULL。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select md5(&#39;abc&#39;);
++----------------------------------+
+| md5(&#39;abc&#39;)                       |
++----------------------------------+
+| 900150983cd24fb0d6963f7d28e17f72 |
++----------------------------------+
+1 row in set (0.01 sec)
+
+mysql&gt; select md5(null);
++-----------+
+| md5(NULL) |
++-----------+
+| NULL      |
++-----------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/crytographic-functions/md5.md">StarRocks 官方中文文档</a></p>
+</body></html>

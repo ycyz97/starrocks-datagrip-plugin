@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>cbrt</title></head><body>
+<h2>cbrt</h2>
+<p>计算参数的立方根。</p>
+<p>该函数从 3.3 版本起支持。</p>
+<h2>语法</h2>
+<pre><code>DOUBLE cbrt(DOUBLE arg)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>arg</code>: 该函数在计算参数的立方根之前，会将数值转换为 DOUBLE 类型。</p>
+<h2>返回值说明</h2>
+<p>返回 DOUBLE 类型的值。如果参数为NULL，则返回 <code>NULL</code>。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select cbrt(8);
++---------+
+| cbrt(8) |
++---------+
+|       2 |
++---------+
+
+mysql&gt; select cbrt(-8);
++----------+
+| cbrt(-8) |
++----------+
+|       -2 |
++----------+
+
+mysql&gt; select cbrt(0);
++---------+
+| cbrt(0) |
++---------+
+|       0 |
++---------+
+
+mysql&gt; select cbrt(&quot;&quot;);
++----------+
+| cbrt(&#39;&#39;) |
++----------+
+|     NULL |
++----------+
+</code></pre>
+<h2>keywords</h2>
+<p>cbrt, cube root</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/cbrt.md">StarRocks 官方中文文档</a></p>
+</body></html>

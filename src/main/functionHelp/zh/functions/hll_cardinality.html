@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>hll_cardinality</title></head><body>
+<h2>hll_cardinality</h2>
+<p>用于计算 HLL 类型值的基数。</p>
+<h2>语法</h2>
+<pre><code>HLL_CARDINALITY(hll)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>hll</code>: 通过其它列或者导入数据里面的数据生成的 HLL 列。</p>
+<h2>返回值说明</h2>
+<p>返回 BIGINT 类型的值。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select HLL_CARDINALITY(uv_set) from test_uv;
++---------------------------+
+| hll_cardinality(`uv_set`) |
++---------------------------+
+|                         3 |
++---------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/scalar-functions/hll_cardinality.md">StarRocks 官方中文文档</a></p>
+</body></html>

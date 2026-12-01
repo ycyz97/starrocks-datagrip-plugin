@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>replace</title></head><body>
+<h2>replace</h2>
+<p>将一个字符串 (<code>str</code>) 中符合指定模式的字符 (<code>pattern</code>) 全部替换成其他字符 (<code>repl</code>)。注意替换时会区分大小写。</p>
+<p>该函数从 3.0 版本开始支持。</p>
+<blockquote>
+<p><strong>注意</strong></p>
+<p>在 3.0 版本之前，该函数是 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/like-predicate-functions/regexp_replace.md">regexp_replace</a> 的别名。</p>
+</blockquote>
+<h2>语法</h2>
+<pre><code>VARCHAR replace(VARCHAR str, VARCHAR pattern, VARCHAR repl)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>str</code>: 原始字符串。</p>
+</li>
+<li><p><code>pattern</code>: 用于匹配字符的表达式。不能是正则表达式。</p>
+</li>
+<li><p><code>repl</code>: 用于替换 <code>pattern</code> 中指定的字符。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回一个字符串。</p>
+<p>如果任意一个输入参数为 NULL，则返回 NULL。</p>
+<p>如果未找到符合条件的字符，则返回原始的字符串。</p>
+<h2>示例</h2>
+<pre><code>-- 将字符串 &#39;a.b.c&#39; 里的 &#39;.&#39; 都替换成 &#39;+&#39;。
+
+MySQL &gt; SELECT replace(&#39;a.b.c&#39;, &#39;.&#39;, &#39;+&#39;);
++----------------------------+
+| replace(&#39;a.b.c&#39;, &#39;.&#39;, &#39;+&#39;) |
++----------------------------+
+| a+b+c                      |
++----------------------------+
+
+-- 未找到符合条件的字符，返回原始字符串。
+
+MySQL &gt; SELECT replace(&#39;a b c&#39;, &#39;&#39;, &#39;*&#39;);
++----------------------------+
+| replace(&#39;a b c&#39;, &#39;&#39;, &#39;*&#39;) |
++----------------------------+
+| a b c                      |
++----------------------------+
+
+-- 将 &#39;like&#39; 替换为空字符串。
+
+MySQL &gt; SELECT replace(&#39;We like StarRocks&#39;, &#39;like&#39;, &#39;&#39;);
++------------------------------------------+
+| replace(&#39;We like StarRocks&#39;, &#39;like&#39;, &#39;&#39;) |
++------------------------------------------+
+| We  StarRocks                            |
++------------------------------------------+
+
+-- 未找到符合条件的字符，返回原始字符串。
+
+MySQL &gt; SELECT replace(&#39;He is awesome&#39;, &#39;handsome&#39;, &#39;smart&#39;);
++-----------------------------------------------+
+| replace(&#39;He is awesome&#39;, &#39;handsome&#39;, &#39;smart&#39;) |
++-----------------------------------------------+
+| He is awesome                                 |
++-----------------------------------------------+
+</code></pre>
+<h2>keywords</h2>
+<p>REPLACE, replace</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/replace.md">StarRocks 官方中文文档</a></p>
+</body></html>

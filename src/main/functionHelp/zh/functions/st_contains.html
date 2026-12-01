@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>st_contains</title></head><body>
+<h2>st_contains</h2>
+<p>判断点是否位于多边形内部。位于外环边界或孔洞边界上的点不视为被包含。</p>
+<h2>语法</h2>
+<pre><code>ST_Contains(GEOGRAPHY polygon, GEOGRAPHY point)
+ST_Contains(GEOMETRY polygon, GEOMETRY point)
+ST_Contains(VARCHAR shape1, VARCHAR shape2)
+</code></pre>
+<p>原生重载要求第二个参数为 XY <code>POINT</code>，第一个参数为 XY <code>POLYGON</code> 或 <code>MULTIPOLYGON</code>。两个 <code>GEOMETRY</code> 参数的描述符必须匹配。混合原生 <code>GEOGRAPHY</code>/<code>GEOMETRY</code> 调用会被拒绝。<code>NULL</code> 传递，<code>EMPTY</code> 输入返回 <code>false</code>。</p>
+<p><code>VARCHAR</code> 签名是现有旧版重载，其行为保持不变。</p>
+<h2>示例</h2>
+<pre><code>SELECT ST_Contains(
+    ST_GeomFromText(&#39;POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))&#39;, &#39;EPSG:3857&#39;),
+    ST_GeomFromText(&#39;POINT (5 5)&#39;, &#39;EPSG:3857&#39;));
+-- true
+
+SELECT ST_Contains(
+    ST_GeogFromText(&#39;POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))&#39;),
+    ST_GeogFromText(&#39;POINT (0 5)&#39;));
+-- false：点位于边界上
+</code></pre>
+<h2>关键词</h2>
+<p>ST_CONTAINS,ST,CONTAINS</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/spatial-functions/st_contains.md">StarRocks 官方中文文档</a></p>
+</body></html>

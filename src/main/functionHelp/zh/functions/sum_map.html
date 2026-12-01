@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>sum_map</title></head><body>
+<h2>sum_map</h2>
+<p>将多行 MAP 中相同键对应的数值求和，返回包含所有不同键和累计值的 MAP。返回 MAP 的键和值类型与输入相同。</p>
+<h2>语法与参数</h2>
+<pre><code>sum_map(map_expr)
+</code></pre>
+<p><code>map_expr</code> 的值类型必须为数值类型：TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT 或 DOUBLE。</p>
+<h2>NULL 处理</h2>
+<ul>
+<li>跳过整个值为 NULL 的 MAP，空 MAP 不贡献任何条目。</li>
+<li>忽略值为 NULL 的条目，即使键也为 NULL。</li>
+<li>保留键为 NULL 且值非 NULL 的条目，并将它们归入同一个 NULL 键求和。</li>
+</ul>
+<h2>示例</h2>
+<pre><code>SELECT sum_map(counters) FROM (
+    VALUES (map{1:10, 2:20}), (map{1:5, 3:15}), (NULL)
+) AS t(counters);
+-- {1:15, 2:20, 3:15}
+</code></pre>
+
+<h3>语法及完整示例</h3>
+<pre><code>sum_map(map_expr)</code></pre>
+<pre><code>-- Map entries: {1:10, NULL:5, 2:NULL}
+-- After aggregation:
+--   - {1:10} is included
+--   - {NULL:5} is included (NULL key with non-NULL value)
+--   - {2:NULL} is excluded (NULL value)
+-- Result: {1:10, NULL:5}</code></pre>
+<pre><code>CREATE TABLE metrics (
+    id INT,
+    counters MAP&lt;VARCHAR(10), BIGINT&gt;
+) DUPLICATE KEY(id)
+DISTRIBUTED BY HASH(id) BUCKETS 3;
+
+INSERT INTO metrics VALUES
+    (1, map{&quot;clicks&quot;:100, &quot;views&quot;:200}),
+    (2, map{&quot;clicks&quot;:50, &quot;impressions&quot;:150}),
+    (3, map{&quot;views&quot;:250, &quot;impressions&quot;:350});
+
+SELECT sum_map(counters) FROM metrics;
+-- Result: {&quot;clicks&quot;:150, &quot;views&quot;:450, &quot;impressions&quot;:500}</code></pre>
+<pre><code>CREATE TABLE daily_stats (
+    date DATE,
+    category VARCHAR(20),
+    metrics MAP&lt;VARCHAR(20), DOUBLE&gt;
+) DUPLICATE KEY(date)
+DISTRIBUTED BY HASH(date) BUCKETS 3;
+
+INSERT INTO daily_stats VALUES
+    ('2024-01-01', 'A', map{&quot;revenue&quot;:100.5, &quot;cost&quot;:50.2}),
+    ('2024-01-01', 'B', map{&quot;revenue&quot;:200.3, &quot;cost&quot;:80.1}),
+    ('2024-01-02', 'A', map{&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3});
+
+SELECT date, sum_map(metrics) as total_metrics
+FROM daily_stats
+GROUP BY date
+ORDER BY date;
+
+-- Result:
+-- 2024-01-01  {&quot;revenue&quot;:300.8, &quot;cost&quot;:130.3}
+-- 2024-01-02  {&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3}</code></pre>
+<pre><code>-- Create a table with nullable map keys and values
+CREATE TABLE events (
+    id INT,
+    tags MAP&lt;VARCHAR(10), INT&gt;
+) DUPLICATE KEY(id)
+DISTRIBUTED BY HASH(id) BUCKETS 3;
+
+-- Insert data with NULL keys and NULL values
+INSERT INTO events VALUES
+    (1, map{&quot;user&quot;:100, &quot;system&quot;:50}),
+    (2, map{&quot;user&quot;:25, NULL:30}),        -- NULL key with non-NULL value
+    (3, map{&quot;system&quot;:40, &quot;admin&quot;:NULL}), -- NULL value (will be excluded)
+    (4, map{NULL:15});                   -- NULL key with non-NULL value
+
+SELECT sum_map(tags) FROM events;
+-- Result: {&quot;user&quot;:125, &quot;system&quot;:90, NULL:45}
+-- Explanation:
+--   - &quot;user&quot;: 100 + 25 = 125
+--   - &quot;system&quot;: 50 + 40 = 90
+--   - NULL key: 30 + 15 = 45
+--   - &quot;admin&quot;:NULL was excluded (NULL value)</code></pre>
+<pre><code>SELECT sum_map(counters) FROM (
+    VALUES
+        (map{1:10, 2:20}),
+        (map{1:5, 3:15}),
+        (NULL)                -- Entire map is NULL (ignored)
+) AS t(counters);
+-- Result: {1:15, 2:20, 3:15}
+-- NULL maps are ignored in aggregation</code></pre>
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/aggregate-functions/sum_map.md">StarRocks 官方文档（中文整理）</a></p>
+</body></html>

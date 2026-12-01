@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>window_funnel</title></head><body>
+<h2>window_funnel</h2>
+<p>搜索滑动时间窗口内的事件列表，计算条件匹配的事件链里的最大连续事件数。该函数是一种漏斗函数，是比较常见的转化分析方法，用于分析用户在各阶段行为的转化率。</p>
+<p>该函数遵循如下规则：</p>
+<ul>
+<li><p>从事件链中的第一个条件开始判断。如果数据中包含符合条件的事件，则向计数器加 1，并以此事件对应的时间作为滑动窗口的起始时间。如果未能找到符合第一个条件的数据，则返回为 0.</p>
+</li>
+<li><p>在滑动窗口内，如果事件链中的事件按顺序发生，则计数器递增；如果超出了时间窗口，则计数器不再增加。</p>
+</li>
+<li><p>如有多条符合条件的事件链，则输出最长的事件链。</p>
+</li>
+</ul>
+<p>该函数从 2.3 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>BIGINT window_funnel(BIGINT window, DATE|DATETIME time, INT mode, array[cond1, cond2, ..., condN])
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><p><code>window</code>：滑动窗口的大小，类型为 BIGINT。单位取决于 <code>time</code> 参数，如果 <code>time</code> 的取值类型为DATE，窗口单位为天；如果 <code>time</code> 的取值类型为 DATETIME，窗口单位为秒。</p>
+</li>
+<li><p><code>time</code>：包含时间戳的列。目前支持 DATE 和 DATETIME 类型。</p>
+</li>
+<li><p><code>mode</code>：事件链的筛选模式，类型为 INT。取值范围：0，1，2，4。</p>
+<ul>
+<li>默认值为 <code>0</code>，表示执行最一般的漏斗计算。</li>
+<li>模式为 <code>1</code> 时（bits 设置第 1 位）表示 <code>DEDUPLICATION</code> 模式，即筛选出的事件链不能有重复的事件。假设 <code>array</code> 参数为 <code>[event_type=&#39;A&#39;, event_type=&#39;B&#39;, event_type=&#39;C&#39;, event_type=&#39;D&#39;]</code>，原事件链为 &quot;A-B-C-B-D&quot;。由于事件 B 重复，那么筛选出的事件链只能是 &quot;A-B-C&quot;。</li>
+<li>模式为 <code>2</code> 时（bits 设置第 2 位）表示 <code>FIXED</code> 模式，即筛选出的事件链不能有跳跃的事件，假设 <code>array</code> 参数如上不变，原事件链为 &quot;A-B-D-C&quot;，由于事件 D 跳跃，那么筛选出的事件链只能是 &quot;A-B&quot;。</li>
+<li>模式为 <code>4</code> 时（bits 设置第3位）表示 <code>INCREASE</code> 模式，即筛选出的事件链中，连续事件的时间戳必须严格递增。<strong>此模式自 2.5 版本开始支持。</strong></li>
+</ul>
+</li>
+<li><p><code>array</code>：定义的事件链，类型为 ARRAY 。</p>
+</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回 BIGINT 类型的值，值为滑动窗口内满足条件的最大连续事件数。</p>
+<h2>示例</h2>
+<p>示例一：筛选出不同 <code>uid</code> 对应的最大连续事件数，窗口为 1800s，筛选模式为 <code>0</code>。</p>
+<p>假设有表 <code>action</code>，数据以 <code>uid</code> 排序：</p>
+<pre><code>SELECT * FROM action;
++------+------------+---------------------+
+| uid  | event_type | time                |
++------+------------+---------------------+
+| 1    | 浏览       | 2020-01-02 11:00:00 |
+| 1    | 点击       | 2020-01-02 11:10:00 |
+| 1    | 下单       | 2020-01-02 11:20:00 |
+| 1    | 支付       | 2020-01-02 11:30:00 |
+| 1    | 浏览       | 2020-01-02 11:00:00 |
+| 2    | 下单       | 2020-01-02 11:00:00 |
+| 2    | 支付       | 2020-01-02 11:10:00 |
+| 3    | 浏览       | 2020-01-02 11:20:00 |
+| 3    | 点击       | 2020-01-02 12:00:00 |
+| 4    | 浏览       | 2020-01-02 11:50:00 |
+| 4    | 点击       | 2020-01-02 12:00:00 |
+| 5    | 浏览       | 2020-01-02 11:50:00 |
+| 5    | 点击       | 2020-01-02 12:00:00 |
+| 5    | 下单       | 2020-01-02 11:10:00 |
+| 6    | 浏览       | 2020-01-02 11:50:00 |
+| 6    | 点击       | 2020-01-02 12:00:00 |
+| 6    | 下单       | 2020-01-02 12:10:00 |
++------+------------+---------------------+
+17 rows in set (0.01 sec)
+</code></pre>
+<p>执行如下SQL语句计算最大连续事件数：</p>
+<pre><code>SELECT uid,
+       window_funnel(1800,time,0,[event_type=&#39;浏览&#39;, event_type=&#39;点击&#39;,
+        event_type=&#39;下单&#39;, event_type=&#39;支付&#39;])
+        AS level
+FROM action
+GROUP BY uid
+ORDER BY uid;
++------+-------+
+| uid  | level |
++------+-------+
+| 1    |     4 |
+| 2    |     0 |
+| 3    |     1 |
+| 4    |     2 |
+| 5    |     2 |
+| 6    |     3 |
++------+-------+
+</code></pre>
+<p>可以看到：</p>
+<ul>
+<li><p>uid=1 匹配的事件链为“浏览-点击-下单-支付”，输出为 4，因为最后一个浏览事件的时间不符合条件，未计入；</p>
+</li>
+<li><p>uid=2 对应的事件链未从第一个事件“浏览”开始，输出为 0；</p>
+</li>
+<li><p>uid=3 对应的事件链为“浏览”，输出为 1，因为“点击”事件超过 1800s窗口，未计入；</p>
+</li>
+<li><p>uid=4 对应的事件链为“浏览-点击”，输出为 2；</p>
+</li>
+<li><p>uid=5 的事件链为“浏览-点击”，输出为 2，因为下单时间不属于该事件链，未计入；</p>
+</li>
+<li><p>uid=6 事件链为“浏览-点击-下单”，输出为 3。</p>
+</li>
+</ul>
+<p>示例二：筛选出不同 <code>uid</code> 对应的最大连续事件数，窗口为 1800s，分别计算筛选模式为 <code>0</code> 和 <code>1</code> 的结果。</p>
+<p>假设有表 <code>action1</code>，数据以 <code>time</code> 排序：</p>
+<pre><code>mysql&gt; select * from action1 order by time;
++------+------------+---------------------+
+| uid  | event_type | time                |
++------+------------+---------------------+
+| 1    | 浏览       | 2020-01-02 11:00:00 |
+| 2    | 浏览       | 2020-01-02 11:00:01 |
+| 1    | 点击       | 2020-01-02 11:10:00 |
+| 1    | 下单       | 2020-01-02 11:29:00 |
+| 1    | 点击       | 2020-01-02 11:29:50 |
+| 1    | 支付       | 2020-01-02 11:30:00 |
+| 1    | 点击       | 2020-01-02 11:40:00 |
++------+------------+---------------------+
+7 rows in set (0.03 sec)
+</code></pre>
+<p>执行如下 SQL 语句计算最大连续事件数：</p>
+<pre><code>SELECT uid,
+       window_funnel(1800,time,0,[event_type=&#39;浏览&#39;,
+        event_type=&#39;点击&#39;, event_type=&#39;下单&#39;, event_type=&#39;支付&#39;])
+        AS level
+FROM action1
+GROUP BY uid
+ORDER BY uid;
+
++------+-------+
+| uid  | level |
++------+-------+
+| 1    |     4 |
+| 2    |     1 |
++------+-------+
+2 rows in set (0.02 sec)
+</code></pre>
+<p>可以看到，对于 uid=1，即使“点击事件 (2020-01-02 11:29:50) ”已经重复出现，但是依然计入，最终输出 <code>4</code>，因为使用了模式 <code>0</code>。</p>
+<p>将 <code>mode</code> 改为 <code>1</code>，进行去重，再次执行 SQL:</p>
+<pre><code>+------+-------+
+| uid  | level |
++------+-------+
+| 1    |     3 |
+| 2    |     1 |
++------+-------+
+2 rows in set (0.05 sec)
+</code></pre>
+<p>可以看到输出为 <code>3</code>，去重后筛选出的最长事件链为“浏览-点击-下单”。</p>
+<p>示例三：筛选出 <code>uid</code> 对应的最大连续事件数，窗口为1900s，分别计算筛选模式为 <code>0</code> 和 <code>2</code> 的结果。</p>
+<p>假设有表 <code>action2</code>，数据以 <code>time</code>排序：</p>
+<pre><code>mysql&gt; select * from action2 order by time;
++------+------------+---------------------+
+| uid  | event_type | time                |
++------+------------+---------------------+
+| 1    | 浏览       | 2020-01-02 11:00:00 |
+| 2    | 浏览       | 2020-01-02 11:00:01 |
+| 1    | 点击       | 2020-01-02 11:10:00 |
+| 1    | 支付       | 2020-01-02 11:30:00 |
+| 1    | 下单       | 2020-01-02 11:31:00 |
++------+------------+---------------------+
+5 rows in set (0.01 sec)
+</code></pre>
+<p>执行如下 SQL 语句：</p>
+<pre><code>SELECT uid,
+       window_funnel(1900,time,0,[event_type=&#39;浏览&#39;, event_type=&#39;点击&#39;,
+        event_type=&#39;下单&#39;, event_type=&#39;支付&#39;])
+        AS level
+FROM action2
+GROUP BY uid
+ORDER BY uid;
++------+-------+
+| uid  | level |
++------+-------+
+| 1    |     3 |
+| 2    |     1 |
++------+-------+
+2 rows in set (0.02 sec)
+</code></pre>
+<p>可以看到对于 uid=1，输出为 <code>3</code>，因为使用了模式 <code>0</code>，所以“支付 (2020-01-02 11:30:00)” 这一跳跃的事件并没有阻断筛选出的事件链。</p>
+<p>将 <code>mode</code> 改为 <code>2</code>，再次执行 SQL：</p>
+<pre><code>SELECT uid,
+       window_funnel(1900,time,2,[event_type=&#39;浏览&#39;, event_type=&#39;点击&#39;,
+        event_type=&#39;下单&#39;, event_type=&#39;支付&#39;])
+        AS level
+FROM action2
+GROUP BY uid
+ORDER BY uid;
++------+-------+
+| uid  | level |
++------+-------+
+| 1    |     2 |
+| 2    |     1 |
++------+-------+
+2 rows in set (0.06 sec)
+</code></pre>
+<p>输出为 <code>2</code>，因为“支付”事件跳跃，停止计数，此时筛选出的最大事件链是“浏览-点击”。</p>
+<p>示例四：筛选出 <code>uid</code> 对应的最大连续事件数，窗口为 1900s，分别计算筛选模式为 <code>0</code>（时间戳不需要严格递增）和 <code>4</code>（时间戳需要严格递增）的结果。</p>
+<p>假设有表 <code>action3</code>，数据以 <code>time</code> 排序：</p>
+<pre><code>select * from action3 order by time;
++------+------------+---------------------+
+| uid  | event_type | time                |
++------+------------+---------------------+
+| 1    | 浏览       | 2020-01-02 11:00:00 |
+| 1    | 点击       | 2020-01-02 11:00:01 |
+| 2    | 浏览       | 2020-01-02 11:00:03 |
+| 1    | 下单       | 2020-01-02 11:00:31 |
+| 2    | 点击       | 2020-01-02 11:00:03 |
+| 2    | 下单       | 2020-01-02 11:01:03 |
++------+------------+---------------------+
+3 rows in set (0.02 sec)
+</code></pre>
+<p>执行如下 SQL 语句：</p>
+<pre><code>SELECT uid,
+       window_funnel(1900,time,0,[event_type=&#39;浏览&#39;, event_type=&#39;点击&#39;,
+        event_type=&#39;下单&#39;])
+        AS level
+FROM action3
+GROUP BY uid
+ORDER BY uid;
++------+-------+
+| uid  | level |
++------+-------+
+|    1 |     3 |
+|    2 |     3 |
++------+-------+
+</code></pre>
+<p>对于 uid=1 和 2，输出均为 3。</p>
+<p>将 <code>mode</code> 改为 <code>4</code>，再次执行 SQL：</p>
+<pre><code>SELECT uid, window_funnel(1900,time,4,[event_type=&#39;浏览&#39;, event_type=&#39;点击&#39;,
+        event_type=&#39;下单&#39;])
+        AS level
+FROM action3
+GROUP BY uid
+ORDER BY uid;
++------+-------+
+| uid  | level |
++------+-------+
+|    1 |     3 |
+|    2 |     1 |
++------+-------+
+1 row in set (0.02 sec)
+</code></pre>
+<p>对于 uid=2，输出为 1，因为指定了时间戳严格递增，该用户的“点击”和“浏览”发生在同一秒，因此“浏览”及其后行为均被忽略。</p>
+<h2>Keywords</h2>
+<p>漏斗，漏斗函数，转化率，funnel</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/window_funnel.md">StarRocks 官方中文文档</a></p>
+</body></html>

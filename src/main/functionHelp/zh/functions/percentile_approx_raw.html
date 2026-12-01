@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>percentile_approx_raw</title></head><body>
+<h2>percentile_approx_raw</h2>
+<p>计算给定参数 <code>x</code> 的百分位数。<code>x</code> 可以是列或者数值。如果 <code>x</code> 是列，则先对该列进行升序排序，然后取精确的第 <code>y</code> 位百分数。</p>
+<h2>语法</h2>
+<pre><code>PERCENTILE_APPROX_RAW(x, y);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>x</code>: 可以为列或数值。支持的数据类型为 PERCENTILE。</p>
+<p><code>y</code>: 指定的百分位，支持的数据类型为 DOUBLE，取值为 [0.0,1.0]。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 DOUBLE。</p>
+<h2>示例</h2>
+<p>创建一张表 <code>aggregate_tbl</code>。其中 <code>percent</code> 列为 percentile_approx_raw() 函数的输入。</p>
+<pre><code>CREATE TABLE `aggregate_tbl` (
+  `site_id` largeint(40) NOT NULL COMMENT &quot;id of site&quot;,
+  `date` date NOT NULL COMMENT &quot;time of event&quot;,
+  `city_code` varchar(20) NULL COMMENT &quot;city_code of user&quot;,
+  `pv` bigint(20) SUM NULL DEFAULT &quot;0&quot; COMMENT &quot;total page views&quot;,
+  `percent` PERCENTILE PERCENTILE_UNION COMMENT &quot;others&quot;
+) ENGINE=OLAP
+AGGREGATE KEY(`site_id`, `date`, `city_code`)
+COMMENT &quot;OLAP&quot;
+DISTRIBUTED BY HASH(`site_id`)
+PROPERTIES (&quot;replication_num&quot; = &quot;3&quot;);
+</code></pre>
+<p>向表中插入数据。</p>
+<pre><code>insert into aggregate_tbl values (5, &#39;2020-02-23&#39;, &#39;city_code&#39;, 555, percentile_hash(1));
+insert into aggregate_tbl values (5, &#39;2020-02-23&#39;, &#39;city_code&#39;, 555, percentile_hash(2));
+insert into aggregate_tbl values (5, &#39;2020-02-23&#39;, &#39;city_code&#39;, 555, percentile_hash(3));
+insert into aggregate_tbl values (5, &#39;2020-02-23&#39;, &#39;city_code&#39;, 555, percentile_hash(4));
+</code></pre>
+<p>计算第 0.5 百分位对应的值。</p>
+<pre><code>mysql&gt; select percentile_approx_raw(percent, 0.5) from aggregate_tbl;
++-------------------------------------+
+| percentile_approx_raw(percent, 0.5) |
++-------------------------------------+
+|                                 2.5 |
++-------------------------------------+
+1 row in set (0.03 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/percentile-functions/percentile_approx_raw.md">StarRocks 官方中文文档</a></p>
+</body></html>

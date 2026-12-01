@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>bitmap_from_string</title></head><body>
+<h2>bitmap_from_string</h2>
+<p>将一个字符串转化为一个 bitmap，字符串由逗号分隔的一组 UInt64 数字组成。比如将 &quot;0, 1, 2&quot; 字符串转化为一个 bitmap，会对其中的第 0，1，2 位会进行设置，当输入字段不合法时返回 NULL。</p>
+<p>该函数在转换过程中会对字符串里的数值做去重操作。bitmap_from_string() 单独使用无法返回可视化结果，需要与其他函数配合使用，比如 bitmap_to_string()。</p>
+<h2>语法</h2>
+<pre><code>BITMAP_FROM_STRING(input)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>input</code>: 输入的字符串，支持的数据类型为 VARCHAR。字符串里的每个值必须是 UInt64 类型数字。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BITMAP。如果输入字段不合法，则返回 <code>NULL</code>。如果输入字段为空字符串，则返回空。</p>
+<h2>示例</h2>
+<pre><code>-- 返回空字符串。
+MySQL &gt; select bitmap_to_string(bitmap_from_string(&quot;&quot;));
++--------------------------------------------+
+|  bitmap_to_string(bitmap_from_string(&#39;&#39;))  |
++--------------------------------------------+
+|                                            |
++--------------------------------------------+
+
+-- 返回 `0,1,2`。
+MySQL &gt; select bitmap_to_string(bitmap_from_string(&quot;0, 1, 2&quot;));
++-------------------------------------------------+
+| bitmap_to_string(bitmap_from_string(&#39;0, 1, 2&#39;)) |
++-------------------------------------------------+
+| 0,1,2                                           |
++-------------------------------------------------+
+
+-- -1 输入非法，返回 NULL。
+MySQL &gt; select bitmap_to_string(bitmap_from_string(&quot;-1, 0, 1, 2&quot;));
++-----------------------------------------------------+
+| bitmap_to_string(bitmap_from_string(&#39;-1, 0, 1, 2&#39;)) |
++-----------------------------------------------------+
+| NULL                                                |
++-----------------------------------------------------+
+
+-- 2^64 输入非法，返回 NULL。
+MySQL &gt; select bitmap_to_string(bitmap_from_string(&quot;0, 18446744073709551616&quot;));
++-----------------------------------------------------------------+
+| bitmap_to_string(bitmap_from_string(&#39;0, 18446744073709551616&#39;)) |
++-----------------------------------------------------------------+
+| NULL                                                            |
++-----------------------------------------------------------------+
+
+
+-- 对字符串里的重复数值进行去重。
+
+MySQL &gt; select bitmap_to_string(bitmap_from_string(&quot;0, 1, 1&quot;));
++-------------------------------------------------+
+| bitmap_to_string(bitmap_from_string(&#39;0, 1, 1&#39;)) |
++-------------------------------------------------+
+| 0,1                                             |
++-------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bitmap-functions/bitmap_from_string.md">StarRocks 官方中文文档</a></p>
+</body></html>

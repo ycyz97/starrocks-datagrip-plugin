@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>to_datetime</title></head><body>
+<h2>to_datetime</h2>
+<p>将 Unix 时间戳转换为 <strong>基于当前时区设置</strong> 的 DATETIME 类型值。</p>
+<p>有关设置时区的详细说明，请参阅 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/administration/management/timezone.md">配置时区</a>。</p>
+<p>如果您想将 Unix 时间戳转换为与当前会话时区设置无关的 DATETIME 类型值，可以使用 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/to_datetime_ntz.md">to_datetime_ntz</a>。</p>
+<h2>语法</h2>
+<pre><code>DATETIME to_datetime(BIGINT unix_ts, INT scale)
+</code></pre>
+<h2>参数</h2>
+<table>
+<thead>
+<tr>
+<th>名称</th>
+<th>类型</th>
+<th>是否必需</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unix_ts</code></td>
+<td>BIGINT</td>
+<td>是</td>
+<td>要转换的 Unix 时间戳。例如，<code>1598306400</code>（秒）和 <code>1598306400123</code>（毫秒）。</td>
+</tr>
+<tr>
+<td><code>scale</code></td>
+<td>INT</td>
+<td>否</td>
+<td>时间精度。有效值：<ul><li><code>0</code> 表示秒（默认）。</li><li><code>3</code> 表示毫秒。</li><li><code>6</code> 表示微秒。</li></ul></td>
+</tr>
+</tbody></table>
+<h2>返回值</h2>
+<ul>
+<li>成功时：返回基于当前会话时区的 <code>DATETIME</code> 值。</li>
+<li>失败时：返回 <code>NULL</code>。常见原因包括：<ul>
+<li>无效的 <code>scale</code>（不是 0、3 或 6）</li>
+<li>值超出 DATETIME 范围（0001-01-01 到 9999-12-31）</li>
+</ul>
+</li>
+</ul>
+<h2>示例</h2>
+<pre><code>SET time_zone = &#39;Asia/Shanghai&#39;;
+
+SELECT to_datetime(1598306400);
+-- 返回: 2020-08-25 06:00:00
+
+SELECT to_datetime(1598306400123, 3);
+-- 返回: 2020-08-25 06:00:00.123000
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/to_datetime.md">StarRocks 官方中文文档</a></p>
+</body></html>

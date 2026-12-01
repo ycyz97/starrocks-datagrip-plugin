@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>map_size</title></head><body>
+<h2>map_size</h2>
+<p>计算 Map 中元素的个数。MAP 里保存的是键值对 (key-value pair)，比如 <code>{&quot;a&quot;:1, &quot;b&quot;:2}</code>。一个键值对算作一个元素，比如 <code>{&quot;a&quot;:1, &quot;b&quot;:2}</code> 的元素个数为 2。</p>
+<p>该函数别名为 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/map-functions/cardinality.md">cardinality</a>。</p>
+<p>该函数从 2.5 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>map_size(any_map)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>any_map</code>: 要获取元素个数的 MAP 值。</p>
+<h2>返回值说明</h2>
+<p>返回 INT 类型的值。如果输入参数是 NULL，结果也是 NULL。</p>
+<p>MAP 中的 Key 和 Value 可以是 NULL，会正常计算。</p>
+<h2>示例</h2>
+<h3>查询 StarRocks 本地表中的 MAP 数据</h3>
+<p>3.1 版本支持在建表时定义 MAP 类型的列，以创建表 <code>test_map</code> 为例。</p>
+<pre><code>CREATE TABLE test_map(
+    col_int INT,
+    col_map MAP&lt;VARCHAR(50),INT&gt;
+  )
+DUPLICATE KEY(col_int);
+
+INSERT INTO test_map VALUES
+(1,map{&quot;a&quot;:1,&quot;b&quot;:2}),
+(2,map{&quot;c&quot;:3}),
+(3,map{&quot;d&quot;:4,&quot;e&quot;:5});
+
+SELECT * FROM test_map ORDER BY col_int;
++---------+---------------+
+| col_int | col_map       |
++---------+---------------+
+|       1 | {&quot;a&quot;:1,&quot;b&quot;:2} |
+|       2 | {&quot;c&quot;:3}       |
+|       3 | {&quot;d&quot;:4,&quot;e&quot;:5} |
++---------+---------------+
+</code></pre>
+<p>计算 <code>col_map</code> 列每行的元素个数。</p>
+<pre><code>SELECT map_size(col_map) FROM test_map ORDER BY col_int;
++-------------------+
+| map_size(col_map) |
++-------------------+
+|                 2 |
+|                 1 |
+|                 2 |
++-------------------+
+</code></pre>
+<h3>查询外部数据湖中的 MAP 数据</h3>
+<p>假设 Hive 中有表 <code>hive_map</code>，数据如下：</p>
+<pre><code>select * from hive_map order by col_int;
++---------+---------------+
+| col_int | col_map       |
++---------+---------------+
+|       1 | {&quot;a&quot;:1,&quot;b&quot;:2} |
+|       2 | {&quot;c&quot;:3}       |
+|       3 | {&quot;d&quot;:4,&quot;e&quot;:5} |
++---------+---------------+
+3 rows in set (0.05 sec)
+</code></pre>
+<p>通过在 StarRocks 集群中<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/data_source/catalog/hive_catalog.md#%E5%88%9B%E5%BB%BA-hive-catalog">创建 Hive catalog</a>来访问该表，计算 <code>col_map</code> 列每行的元素个数。</p>
+<pre><code>select map_size(col_map) from hive_map order by col_int;
++-------------------+
+| map_size(col_map) |
++-------------------+
+|                 2 |
+|                 1 |
+|                 2 |
++-------------------+
+3 rows in set (0.05 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/map-functions/map_size.md">StarRocks 官方中文文档</a></p>
+</body></html>

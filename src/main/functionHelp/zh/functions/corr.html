@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>corr</title></head><body>
+<h2>corr</h2>
+<p>返回两个随机变量的皮尔逊相关系数（correlation coefficient）。该函数从 2.5.10 版本开始支持，也可用作窗口函数。</p>
+<h2>语法</h2>
+<pre><code>CORR(expr1, expr2)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr1</code>: 选取的表达式 1。</p>
+<p><code>expr2</code>: 选取的表达式 2。</p>
+<p>当表达式为表中一列时，用于计算两列值之间的相关系数。支持以下数据类型: TINYINT、SMALLINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、DECIMAL。</p>
+<h2>返回值说明</h2>
+<p>返回值为 DOUBLE 类型。计算公式如下，其中 <code>n</code> 为该表的行数：</p>
+<p><img src="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/_assets/corr_formula.png" alt="corr_formula"></p>
+<h2>使用说明</h2>
+<ul>
+<li><p>计算相关系数时，只有同一行的两列数据都不为 null 时，该行数据才会被统计到最终结果中，否则该行数据会被忽略。</p>
+</li>
+<li><p>当 <code>n</code> 为 1 时，返回值为 0。</p>
+</li>
+</ul>
+<h2>示例</h2>
+<p>对于以下数据表：</p>
+<pre><code>mysql&gt; select * from agg;
++------+-------+-------+
+| no   | k     | v     |
++------+-------+-------+
+|    1 | 10.00 |  NULL |
+|    2 | 10.00 | 11.00 |
+|    2 | 20.00 | 22.00 |
+|    2 | 25.00 |  NULL |
+|    2 | 30.00 | 35.00 |
++------+-------+-------+
+</code></pre>
+<p>计算列 <code>k</code> 和 列 <code>v</code> 的相关系数:</p>
+<pre><code>mysql&gt; select no,CORR(k,v) from agg group by no;
++------+--------------------+
+| no   | corr(k, v)         |
++------+--------------------+
+|    1 |               NULL |
+|    2 | 0.9988445981121532 |
++------+--------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/corr.md">StarRocks 官方中文文档</a></p>
+</body></html>

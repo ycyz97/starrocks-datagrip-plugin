@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>years_diff</title></head><body>
+<h2>years_diff</h2>
+<p>计算开始时间和结束时间相差几年 （<code>expr1</code> - <code>expr2</code>），结果精确到年。</p>
+<h2>语法</h2>
+<pre><code>BIGINT years_diff(DATETIME expr1,DATETIME expr2);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr1</code>: 结束时间，支持的数据类型为 DATETIME。</p>
+<p><code>expr2</code>: 开始时间，支持的数据类型为 DATETIME。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BIGINT。如果日期不存在，则返回 NULL。如果相差不满一年，则返回 0。</p>
+<h2>示例</h2>
+<pre><code>select years_diff(&#39;2010-11-30 23:59:59&#39;, &#39;2000-11-1 23:59:59&#39;);
++---------------------------------------------------------+
+| years_diff(&#39;2010-11-30 23:59:59&#39;, &#39;2000-11-1 23:59:59&#39;) |
++---------------------------------------------------------+
+|                                                      10 |
++---------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/years_diff.md">StarRocks 官方中文文档</a></p>
+</body></html>

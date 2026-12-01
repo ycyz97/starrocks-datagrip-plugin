@@ -123,6 +123,9 @@ intellijPlatform {
 tasks {
     named<ProcessResources>("processResources") {
         dependsOn(starRocksFunctionHelpZip)
+        from(starRocksFunctionHelpSource.dir("zh")) {
+            into("help/zh")
+        }
         from(starRocksFunctionHelpZip) {
             into("help")
         }
@@ -147,15 +150,30 @@ tasks {
             check(starRocksFunctionHelpSource.asFile.isDirectory) {
                 "Missing StarRocks function help source directory: ${starRocksFunctionHelpSource.asFile}"
             }
-            requiredFunctions.forEach { function ->
-                val file = starRocksFunctionHelpSource.file("functions/$function.html").asFile
+            for (language in listOf("", "zh/")) requiredFunctions.forEach { function ->
+                val file = starRocksFunctionHelpSource.file("${language}functions/$function.html").asFile
                 check(file.isFile) { "Missing StarRocks function help: ${file.relativeTo(projectDir)}" }
                 val content = file.readText()
+                if (language == "zh/") check("lang=\"zh-CN\"" in content && Regex("[\\u4e00-\\u9fff]").containsMatchIn(content)) {
+                    "Chinese function help must contain Chinese text: ${file.relativeTo(projectDir)}"
+                }
+                if (language == "zh/") check("<h2>$function</h2>" in content) {
+                    "Function help must have its own function heading: ${file.relativeTo(projectDir)}"
+                }
+                if (language == "zh/") check(Regex("\\b${Regex.escape(function)}\\s*\\(", RegexOption.IGNORE_CASE).containsMatchIn(content)) {
+                    "Function help must include its own callable syntax: ${file.relativeTo(projectDir)}"
+                }
                 check("<title>$function</title>" in content) {
                     "Function help title must match $function: ${file.relativeTo(projectDir)}"
                 }
                 check("<pre><code>" in content) {
                     "Function help must include a SQL example: ${file.relativeTo(projectDir)}"
+                }
+                if (function == "schema") check(
+                    "<h2>schema</h2>" in content && "SCHEMA()" in content && "FILES(" !in content &&
+                        "utility-functions/database.md" in content
+                ) {
+                    "SCHEMA help must describe the current database function: ${file.relativeTo(projectDir)}"
                 }
             }
         }

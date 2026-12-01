@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>current_role</title></head><body>
+<h2>current_role</h2>
+<p>获取当前用户激活的角色。该函数从 3.0 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>current_role();
+current_role;
+</code></pre>
+<h2>参数说明</h2>
+<p>无</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select current_role();
++----------------+
+| current_role() |
++----------------+
+| db_admin       |
++----------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/utility-functions/current_role.md">StarRocks 官方中文文档</a></p>
+</body></html>

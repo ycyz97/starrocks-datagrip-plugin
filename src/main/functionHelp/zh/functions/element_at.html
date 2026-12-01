@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>element_at</title></head><body>
+<h2>element_at</h2>
+<p>获取 Array 数组中指定位置的元素。如果输入值为 NULL 或指定的位置不存在，则返回 NULL。</p>
+<p>该函数是数组下标 <code>[]</code> 操作符的别名。</p>
+<p>如果您想从 MAP 数据中查询指定 Key 对应的 Value，参见 Map 函数中的 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/map-functions/element_at.md">element_at</a>。</p>
+<p>该函数从 3.0 版本开始支持。</p>
+<h2>语法</h2>
+<pre><code>element_at(any_array, position)
+</code></pre>
+<h2>参数说明</h2>
+<ul>
+<li><code>any_array</code>: ARRAY 表达式。</li>
+<li><code>position</code>: 数组下标，从 1 开始。必须是正整数，取值不能超过数组的长度。如果 <code>position</code> 不存在，返回 NULL。</li>
+</ul>
+<h2>返回值说明</h2>
+<p>返回 <code>position</code> 对应位置的元素。</p>
+<h2>示例</h2>
+<pre><code>mysql&gt; select element_at([2,3,11],3);
++---------------+
+| [2, 3, 11][3] |
++---------------+
+|            11 |
++---------------+
+
+mysql&gt; select element_at([&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],1);
++--------------------+
+| [&#39;a&#39;, &#39;b&#39;, &#39;c&#39;][1] |
++--------------------+
+| a                  |
++--------------------+
+</code></pre>
+<h2>keyword</h2>
+<p>ELEMENT_AT, ARRAY</p>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/element_at.md">StarRocks 官方中文文档</a></p>
+</body></html>

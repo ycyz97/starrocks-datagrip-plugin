@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>max</title></head><body>
+<h2>max</h2>
+<p>返回 expr 表达式的最大值。</p>
+<h2>语法</h2>
+<pre><code>MAX(expr)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>epxr</code>: 被选取的表达式。</p>
+<h2>返回值说明</h2>
+<p>返回值为数值类型。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; select max(scan_rows)
+from log_statis
+group by datetime;
++------------------+
+| max(`scan_rows`) |
++------------------+
+|          4671587 |
++------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/max.md">StarRocks 官方中文文档</a></p>
+</body></html>

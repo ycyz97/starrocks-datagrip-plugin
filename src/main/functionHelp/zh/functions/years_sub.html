@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>years_sub</title></head><body>
+<h2>years_sub</h2>
+<p>从指定日期时间或日期减去指定年数。</p>
+<h2>语法</h2>
+<pre><code>DATETIME YEARS_SUB(DATETIME date, INT years)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>date</code>: 原始日期，类型为 DATETIME 或者 DATE。</p>
+<p><code>years</code>: 需要减去的年数。该值可以为负数，但需满足 <code>date</code> 的年份减去 <code>years</code> 不能超过 10000。假如 <code>date</code> 中的年份为 2022，那么 <code>years</code> 不能小于 -7979。同时，该值不能超过 <code>date</code> 中的年份，假如 <code>date</code> 中的年份为 2022，那么 <code>years</code> 不能大于 2022。</p>
+<h2>返回值说明</h2>
+<p>返回值与参数 <code>date</code> 类型一致。如果计算出的结果年份超出范围[0, 9999]，则返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>select years_sub(&quot;2022-12-20 15:50:21&quot;, 2);
++-------------------------------------+
+| years_sub(&#39;2022-12-20 15:50:21&#39;, 2) |
++-------------------------------------+
+| 2020-12-20 15:50:21                 |
++-------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/date-time-functions/years_sub.md">StarRocks 官方中文文档</a></p>
+</body></html>

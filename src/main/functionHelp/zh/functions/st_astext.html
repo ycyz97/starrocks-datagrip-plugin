@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>st_astext</title></head><body>
+<h2>st_astext</h2>
+<p>将 <code>GEOMETRY</code> 或 <code>GEOGRAPHY</code> 值转换为 WKT（Well-Known Text）格式。<code>ST_AsWKT</code> 是 <code>ST_AsText</code> 的别名。</p>
+<h2>语法</h2>
+<pre><code>VARCHAR ST_AsText(GEOMETRY geo)
+VARCHAR ST_AsText(GEOGRAPHY geography)
+VARCHAR st_astext(GEOMETRY geo)
+VARCHAR st_astext(GEOGRAPHY geography)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>geo</code> 或 <code>geography</code>：待转换的 <code>GEOMETRY</code> 或 <code>GEOGRAPHY</code> 值。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; SELECT ST_AsText(ST_Point(24.7, 56.7));
++---------------------------------+
+| st_astext(st_point(24.7, 56.7)) |
++---------------------------------+
+| POINT (24.7 56.7)               |
++---------------------------------+
+</code></pre>
+<p>对于原生 <code>GEOMETRY</code> 和 <code>GEOGRAPHY</code>，该函数保留全部七种 OGC 几何类型、<code>EMPTY</code> 和空子元素。输入为 <code>NULL</code> 时返回 <code>NULL</code>。序列化不会更改输入 CRS 或坐标。</p>
+<pre><code>SELECT ST_AsText(ST_GeogFromText(&#39;GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING (1 2, 3 4))&#39;));
+</code></pre>
+<pre><code>GEOMETRYCOLLECTION (POINT EMPTY, LINESTRING (1 2, 3 4))
+</code></pre>
+<pre><code>SELECT ST_AsText(ST_GeomFromText(&#39;POINT (1000000 2000000)&#39;, &#39;EPSG:3857&#39;));
+</code></pre>
+<pre><code>POINT (1000000 2000000)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/spatial-functions/st_astext.md">StarRocks 官方中文文档</a></p>
+</body></html>

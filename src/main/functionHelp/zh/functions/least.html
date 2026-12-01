@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>least</title></head><body>
+<h2>least</h2>
+<p>返回多个输入参数中的最小值。</p>
+<p>通常情况下，返回值的数据类型与输入值相同。</p>
+<p>该函数在对比时遵循的原则同 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/greatest.md">greatest</a> 。</p>
+<h2>语法</h2>
+<pre><code>LEAST(expr1,...);
+</code></pre>
+<h2>参数</h2>
+<p><code>expr1</code>: 支持的数据类型为 SMALLINT、TINYINT、INT、BIGINT、LARGEINT、FLOAT、DOUBLE、DECIMALV2、DECIMAL32、DECIMAL64、DECIMAL128、DATETIME、VARCHAR。</p>
+<h2>示例</h2>
+<p>示例一：输入值为单值。</p>
+<pre><code>select least(3);
++----------+
+| least(3) |
++----------+
+|        3 |
++----------+
+1 row in set (0.00 sec)
+</code></pre>
+<p>示例二：返回一组数值中的最小值。</p>
+<pre><code>select least(3,4,5,5,6);
++----------------------+
+| least(3, 4, 5, 5, 6) |
++----------------------+
+|                    3 |
++----------------------+
+1 row in set (0.01 sec)
+</code></pre>
+<p>示例三：输入值中包含 DOUBLE 类型值，所有值按照 DOUBLE 类型进行比较，并返回 DOUBLE 类型的值。</p>
+<pre><code>select least(4,4.5,5.5);
++--------------------+
+| least(4, 4.5, 5.5) |
++--------------------+
+|                4.0 |
++--------------------+
+</code></pre>
+<p>示例四：输入值包含数值和字符串类型且字符串可以转换为数值，按照数值进行比较。</p>
+<pre><code>select least(7,&#39;5&#39;);
++---------------+
+| least(7, &#39;5&#39;) |
++---------------+
+| 5             |
++---------------+
+1 row in set (0.01 sec)
+</code></pre>
+<p>示例五：输入值包含数值和字符串类型，且字符串不可以转换为数值，按照字符串进行比较。字符串 <code>&#39;1&#39;</code> 小于<code>&#39;at&#39;</code>。</p>
+<pre><code>select least(1,&#39;at&#39;);
++----------------+
+| least(1, &#39;at&#39;) |
++----------------+
+| 1              |
++----------------+
+</code></pre>
+<p>示例六：输入值全部为字符型，最小值为字母表第一位 <code>A</code>。</p>
+<pre><code>mysql&gt; select least(&#39;A&#39;,&#39;B&#39;,&#39;Z&#39;);
++----------------------+
+| least(&#39;A&#39;, &#39;B&#39;, &#39;Z&#39;) |
++----------------------+
+| A                    |
++----------------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/math-functions/least.md">StarRocks 官方中文文档</a></p>
+</body></html>

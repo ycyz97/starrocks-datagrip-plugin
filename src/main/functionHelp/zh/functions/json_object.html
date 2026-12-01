@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>json_object</title></head><body>
+<h2>json_object</h2>
+<p>将一个或多个键值对转换为由这些键值对组成的 JSON 对象。键值对按字典顺序排序。</p>
+<p>所有的 JSON 函数和操作符都列在导航栏和<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">概述页面</a></p>
+<p>通过<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-statements/generated_columns.md">生成列</a>加速查询</p>
+<h2>语法</h2>
+<pre><code>json_object(key, value, ...)
+</code></pre>
+<h2>参数</h2>
+<ul>
+<li><p><code>key</code>：JSON 对象中的键。仅支持 VARCHAR 数据类型。</p>
+</li>
+<li><p><code>value</code>：JSON 对象中的值。仅支持 <code>NULL</code> 值和以下数据类型：STRING、VARCHAR、CHAR、JSON、TINYINT、SMALLINT、INT、BIGINT、LARGEINT、DOUBLE、FLOAT 和 BOOLEAN。</p>
+</li>
+</ul>
+<h2>返回值</h2>
+<p>返回一个 JSON 对象。</p>
+<blockquote>
+<p>如果键和值的总数是奇数，JSON_OBJECT 函数将在最后一个字段填充 <code>NULL</code>。</p>
+</blockquote>
+<h2>示例</h2>
+<p>示例 1：构造一个由不同数据类型的值组成的 JSON 对象。</p>
+<pre><code>mysql&gt; SELECT json_object(&#39;name&#39;, &#39;starrocks&#39;, &#39;active&#39;, true, &#39;published&#39;, 2020);
+
+       -&gt; {&quot;active&quot;: true, &quot;name&quot;: &quot;starrocks&quot;, &quot;published&quot;: 2020}
+</code></pre>
+<p>示例 2：使用嵌套的 JSON_OBJECT 函数构造一个 JSON 对象。</p>
+<pre><code>mysql&gt; SELECT json_object(&#39;k1&#39;, 1, &#39;k2&#39;, json_object(&#39;k2&#39;, 2), &#39;k3&#39;, json_array(4, 5));
+
+       -&gt; {&quot;k1&quot;: 1, &quot;k2&quot;: {&quot;k2&quot;: 2}, &quot;k3&quot;: [4, 5]}
+</code></pre>
+<p>示例 3：构造一个空的 JSON 对象。</p>
+<pre><code>mysql&gt; SELECT json_object();
+
+       -&gt; {}
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/json-functions/json-constructor-functions/json_object.md">StarRocks 官方中文文档</a></p>
+</body></html>

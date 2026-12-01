@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>st_polygonfromtext</title></head><body>
+<h2>st_polygonfromtext</h2>
+<p>将一个 WKT（Well Known Text）转化为对应的多边形内存形式。</p>
+<h2>语法</h2>
+<pre><code>st_polygonfromtext(wkt)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>wkt</code>: 待转化的 WKT，支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 GEOMETRY。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; SELECT ST_AsText(st_polygonfromtext(&quot;POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))&quot;));
++------------------------------------------------------------------+
+| st_astext(st_polygonfromtext(&#39;POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))&#39;)) |
++------------------------------------------------------------------+
+| POLYGON ((0 0, 10 0, 10 10, 0 10, 0 0))                          |
++------------------------------------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/spatial-functions/st_polygon.md">StarRocks 官方中文文档</a></p>
+</body></html>

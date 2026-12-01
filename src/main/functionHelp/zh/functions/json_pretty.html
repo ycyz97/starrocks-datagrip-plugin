@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>json_pretty</title></head><body>
+<h2>json_pretty</h2>
+<p>将 JSON 文档格式化为便于阅读的字符串，使用换行和空格缩进，输出中的对象键按字母顺序排列。</p>
+<h2>语法与参数</h2>
+<pre><code>json_pretty(json_object_expr)
+</code></pre>
+<p><code>json_object_expr</code> 可以是 JSON 列、有效 JSON 字符串或 PARSE_JSON 等函数生成的 JSON 对象。支持对象、数组、字符串、数字、布尔值和 JSON null。输入为 SQL NULL 时返回 NULL。</p>
+<h2>示例</h2>
+<pre><code>SELECT json_pretty(&#39;{&quot;b&quot;: 2, &quot;a&quot;: 1}&#39;);
+</code></pre>
+
+<h3>语法及完整示例</h3>
+<pre><code>json_pretty(json_object_expr)</code></pre>
+<pre><code>mysql&gt; SELECT json_pretty('{&quot;b&quot;: 2, &quot;a&quot;: 1}');
+       -&gt; {
+            &quot;a&quot;: 1,
+            &quot;b&quot;: 2
+          }</code></pre>
+<pre><code>mysql&gt; SELECT json_pretty('[1, 2, 3]');
+       -&gt; [
+            1,
+            2,
+            3
+          ]</code></pre>
+<pre><code>mysql&gt; SELECT json_pretty('{&quot;level1&quot;: {&quot;level2&quot;: {&quot;level3&quot;: &quot;value&quot;}}}');
+       -&gt; {
+            &quot;level1&quot;: {
+              &quot;level2&quot;: {
+                &quot;level3&quot;: &quot;value&quot;
+              }
+            }
+          }</code></pre>
+<pre><code>
+mysql&gt; CREATE TABLE json_test (id INT, data JSON);
+mysql&gt; INSERT INTO json_test VALUES (1, parse_json('{&quot;name&quot;: &quot;Alice&quot;, &quot;details&quot;: {&quot;age&quot;: 25, &quot;city&quot;: &quot;NYC&quot;}}'));
+mysql&gt; SELECT json_pretty(data) FROM json_test;
+       -&gt; {
+            &quot;details&quot;: {
+              &quot;age&quot;: 25,
+              &quot;city&quot;: &quot;NYC&quot;
+            },
+            &quot;name&quot;: &quot;Alice&quot;
+          }</code></pre>
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/json_pretty.md">StarRocks 官方文档（中文整理）</a></p>
+</body></html>

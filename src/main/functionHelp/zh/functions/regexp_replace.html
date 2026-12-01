@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>regexp_replace</title></head><body>
+<h2>regexp_replace</h2>
+<p>对字符串 str 进行正则匹配，将命中 pattern 的部分使用 repl 来进行替换。</p>
+<h3>语法</h3>
+<pre><code>regexp_replace(str, pattern, repl)
+</code></pre>
+<h2>参数说明</h2>
+<p><code>str</code>: 支持的数据类型为 VARCHAR。</p>
+<p><code>pattern</code>: 支持的数据类型为 VARCHAR。</p>
+<p><code>repl</code>: 支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 VARCHAR。</p>
+<h2>示例</h2>
+<pre><code>MySQL &gt; SELECT regexp_replace(&#39;a b c&#39;, &quot; &quot;, &quot;-&quot;);
++-----------------------------------+
+| regexp_replace(&#39;a b c&#39;, &#39; &#39;, &#39;-&#39;) |
++-----------------------------------+
+| a-b-c                             |
++-----------------------------------+
+
+MySQL &gt; SELECT regexp_replace(&#39;a b c&#39;,&#39;(b)&#39;,&#39;&lt;\\1&gt;&#39;);
++----------------------------------------+
+| regexp_replace(&#39;a b c&#39;, &#39;(b)&#39;, &#39;&lt;\1&gt;&#39;) |
++----------------------------------------+
+| a &lt;b&gt; c                                |
++----------------------------------------+
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/like-predicate-functions/regexp_replace.md">StarRocks 官方中文文档</a></p>
+</body></html>

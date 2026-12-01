@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>like</title></head><body>
+<h2>like</h2>
+<p>判断字符串 <code>expr</code> 是否<strong>模糊匹配</strong>给定的模式 <code>pattern</code>，匹配成功返回 1，否则返回 0。LIKE 通常与 <code>%</code>、<code>_</code> 结合使用，<code>%</code> 表示 0 个、一个或多个字符，<code>_</code> 表示单个字符。</p>
+<h2>语法</h2>
+<pre><code>BOOLEAN like(VARCHAR expr, VARCHAR pattern);
+</code></pre>
+<h2>参数说明</h2>
+<p><code>expr</code>: 目标字符串，支持的数据类型为 VARCHAR。</p>
+<p><code>pattern</code>: 字符串需匹配的模式，支持的数据类型为 VARCHAR。</p>
+<h2>返回值说明</h2>
+<p>返回值的数据类型为 BOOLEAN。</p>
+<h2>示例</h2>
+<pre><code>
+mysql&gt; select like(&quot;star&quot;,&quot;star&quot;);
++----------------------+
+| like(&#39;star&#39;, &#39;star&#39;) |
++----------------------+
+|                    1 |
++----------------------+
+
+
+mysql&gt; select like(&quot;starrocks&quot;,&quot;star%&quot;);
++----------------------+
+| like(&#39;star&#39;, &#39;star&#39;) |
++----------------------+
+|                    1 |
++----------------------+
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/like-predicate-functions/like.md">StarRocks 官方中文文档</a></p>
+</body></html>
