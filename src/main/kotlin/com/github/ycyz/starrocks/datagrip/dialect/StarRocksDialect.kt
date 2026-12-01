@@ -45,6 +45,10 @@ class StarRocksDialect private constructor() : SqlLanguageDialectBase("StarRocks
         StarRocksDataType.entries.forEach { type ->
             SqlFunctionsUtil.addSimpleType(types, type.sqlName, type.sqlName, this)
         }
+        // Additional types used by built-in function signatures.
+        listOf("GEOMETRY", "GEOGRAPHY", "DECIMAL256").forEach { name ->
+            SqlFunctionsUtil.addSimpleType(types, name, name, this)
+        }
     }
     override fun isOperatorSupported(token: IElementType?): Boolean = true
     override fun getSystemVariables(): Set<String> = emptySet()

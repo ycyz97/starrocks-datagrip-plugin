@@ -883,8 +883,12 @@ object StarRocksScenarioValidator {
         val functionsXml = projectDir.resolve(
             "src/main/resources/com/github/ycyz/starrocks/datagrip/dialect/functions.xml"
         ).readText()
-        check(Regex("<function(?:\\s[^>]*)?>").findAll(functionsXml).count() >= 525) {
+        // The old count included 15 constants/suffixes without callable registrations.
+        check(Regex("<function(?:\\s[^>]*)?>").findAll(functionsXml).count() >= 510) {
             "The platform function catalog must contain the StarRocks server function set."
+        }
+        check("(arg:ANY...):ANY" !in functionsXml) {
+            "Callable functions must publish argument shapes instead of placeholder signatures."
         }
         listOf(
             "REGEXP_COUNT",
@@ -920,8 +924,8 @@ object StarRocksScenarioValidator {
             "MAX" to "([set_quantifier] expr:ANY):ANY",
             "MIN" to "([set_quantifier] expr:ANY):ANY",
             "SUM" to "([set_quantifier] expr:X):P0",
-            "ARRAY_AGG" to "([set_quantifier] expr:ANY [agg_order_by]):ANY",
-            "ARRAY_AGG_DISTINCT" to "(expr:ANY [agg_order_by]):ANY",
+            "ARRAY_AGG" to "([set_quantifier] expr:ANY [agg_order_by]):array",
+            "ARRAY_AGG_DISTINCT" to "(expr:ANY [agg_order_by]):array",
             "GROUP_CONCAT" to "([set_quantifier] expr:str... [agg_order_by] [SEPARATOR expr:str]):str",
             "STRING_AGG" to "([set_quantifier] expr:str, delimiter:str [agg_order_by]):str"
         ).forEach { (function, prototype) ->
@@ -935,8 +939,8 @@ object StarRocksScenarioValidator {
             }
         }
         mapOf(
-            "TIMESTAMPADD" to listOf("(timestamp_unit, interval:ANY, datetime_expr:ANY):ANY"),
-            "TIMESTAMPDIFF" to listOf("(timestamp_unit, datetime_expr1:ANY, datetime_expr2:ANY):N"),
+            "TIMESTAMPADD" to listOf("(timestamp_unit, interval:INT, datetime_expr:DATETIME):DATETIME"),
+            "TIMESTAMPDIFF" to listOf("(timestamp_unit, datetime_expr1:DATETIME, datetime_expr2:DATETIME):BIGINT"),
             "TRIM" to listOf(
                 "(str:str):str",
                 "(str:str, characters:str):str",

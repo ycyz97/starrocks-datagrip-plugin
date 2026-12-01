@@ -9,218 +9,461 @@
   <macro name="timestamp_unit">
     {MICROSECOND | MILLISECOND | SECOND | MINUTE | HOUR | DAY | WEEK | MONTH | QUARTER | YEAR}
   </macro>
-  <!-- StarRocks built-in function names. Keep signatures generic until typed metadata is available. -->
+  <!-- StarRocks built-in signatures. Types and overloads follow gensrc/script/functions.py;
+       parameter names and SQL-only forms follow the bundled function help.
+       Sources: https://github.com/StarRocks/starrocks/blob/main/gensrc/script/functions.py
+                https://github.com/StarRocks/starrocks/blob/main/fe/fe-core/src/main/java/com/starrocks/catalog/FunctionSet.java
+       ANY describes polymorphic values, SQL interval expressions and lambda expressions
+       (the platform does not model their types). It is not an unknown argument list.
+       Constants without callable registrations and aggregate-state suffixes are not functions. -->
   <function>
     <name>ABS</name>
     <prototype>(X:X):X</prototype>
   </function>
   <function>
     <name>ACOS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(left:X, right:X):X</prototype>
   </function>
   <function>
     <name>ADDDATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, days:INT):DATETIME</prototype>
+    <prototype>(date:DATETIME, interval:ANY):DATETIME</prototype>
   </function>
   <function>
     <name>ADD_MONTHS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, months:INT):DATETIME</prototype>
   </function>
   <function>
     <name>AES_DECRYPT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, key_str:VARCHAR):VARCHAR</prototype>
+    <prototype>(str:VARCHAR, key_str:VARCHAR, init_vector:VARCHAR, encryption_mode:VARCHAR):VARCHAR</prototype>
+    <prototype>(str:VARCHAR, key_str:VARCHAR, init_vector:VARCHAR, encryption_mode:VARCHAR, aad_str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>AES_ENCRYPT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>ALIGNMENT_TIMESTAMP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, key_str:VARCHAR):VARCHAR</prototype>
+    <prototype>(str:VARCHAR, key_str:VARCHAR, init_vector:VARCHAR, encryption_mode:VARCHAR):VARCHAR</prototype>
+    <prototype>(str:VARCHAR, key_str:VARCHAR, init_vector:VARCHAR, encryption_mode:VARCHAR, aad_str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>ALL_MATCH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lambda_function:ANY, array:array...):BOOLEAN</prototype>
   </function>
   <function>
     <name>ANY_MATCH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lambda_function:ANY, array:array...):BOOLEAN</prototype>
   </function>
   <function>
     <name>ANY_VALUE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):P0</prototype>
   </function>
   <function>
     <name>APPEND_TRAILING_CHAR_IF_ABSENT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, trailing_char:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>APPROX_COSINE_SIMILARITY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:FLOAT[], value2:FLOAT[]):FLOAT</prototype>
   </function>
   <function>
     <name>APPROX_COUNT_DISTINCT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>APPROX_COUNT_DISTINCT_HLL_SKETCH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>APPROX_L2_DISTANCE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:FLOAT[], value2:FLOAT[]):FLOAT</prototype>
   </function>
   <function>
     <name>APPROX_TOP_K</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY [, k:INT [, counter_num:INT]]):array</prototype>
   </function>
   <function>
     <name>ARRAYS_OVERLAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input0:DATE[], input1:DATE[]):BOOLEAN</prototype>
+    <prototype>(input0:DATETIME[], input1:DATETIME[]):BOOLEAN</prototype>
+    <prototype>(input0:BOOLEAN[], input1:BOOLEAN[]):BOOLEAN</prototype>
+    <prototype>(input0:TINYINT[], input1:TINYINT[]):BOOLEAN</prototype>
+    <prototype>(input0:SMALLINT[], input1:SMALLINT[]):BOOLEAN</prototype>
+    <prototype>(input0:INT[], input1:INT[]):BOOLEAN</prototype>
+    <prototype>(input0:BIGINT[], input1:BIGINT[]):BOOLEAN</prototype>
+    <prototype>(input0:LARGEINT[], input1:LARGEINT[]):BOOLEAN</prototype>
+    <prototype>(input0:FLOAT[], input1:FLOAT[]):BOOLEAN</prototype>
+    <prototype>(input0:DECIMAL32[], input1:DECIMAL32[]):BOOLEAN</prototype>
+    <prototype>(input0:DECIMAL64[], input1:DECIMAL64[]):BOOLEAN</prototype>
+    <prototype>(input0:DECIMAL128[], input1:DECIMAL128[]):BOOLEAN</prototype>
+    <prototype>(input0:DOUBLE[], input1:DOUBLE[]):BOOLEAN</prototype>
+    <prototype>(input0:VARCHAR[], input1:VARCHAR[]):BOOLEAN</prototype>
+    <prototype>(input0:array, input1:array):BOOLEAN</prototype>
   </function>
   <function>
     <name>ARRAYS_ZIP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array_1:array...):array</prototype>
   </function>
   <function aggregate="true">
     <name>ARRAY_AGG</name>
-    <prototype>([set_quantifier] expr:ANY [agg_order_by]):ANY</prototype>
+    <prototype>([set_quantifier] expr:ANY [agg_order_by]):array</prototype>
   </function>
   <function aggregate="true">
     <name>ARRAY_AGG_DISTINCT</name>
-    <prototype>(expr:ANY [agg_order_by]):ANY</prototype>
+    <prototype>(expr:ANY [agg_order_by]):array</prototype>
   </function>
   <function>
     <name>ARRAY_APPEND</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_array:array, any_element:ANY):array</prototype>
   </function>
   <function>
     <name>ARRAY_AVG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BOOLEAN[]):DOUBLE</prototype>
+    <prototype>(value:TINYINT[]):DOUBLE</prototype>
+    <prototype>(value:SMALLINT[]):DOUBLE</prototype>
+    <prototype>(value:INT[]):DOUBLE</prototype>
+    <prototype>(value:BIGINT[]):DOUBLE</prototype>
+    <prototype>(value:LARGEINT[]):DOUBLE</prototype>
+    <prototype>(value:DECIMAL128[]):DECIMAL128</prototype>
+    <prototype>(value:DECIMAL32[]):DECIMAL128</prototype>
+    <prototype>(value:DECIMAL64[]):DECIMAL128</prototype>
+    <prototype>(value:FLOAT[]):DOUBLE</prototype>
+    <prototype>(value:DOUBLE[]):DOUBLE</prototype>
   </function>
   <function>
     <name>ARRAY_CONCAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input0:DATE[]...):DATE[]</prototype>
+    <prototype>(input0:DATETIME[]...):DATETIME[]</prototype>
+    <prototype>(input0:BOOLEAN[]...):BOOLEAN[]</prototype>
+    <prototype>(input0:TINYINT[]...):TINYINT[]</prototype>
+    <prototype>(input0:SMALLINT[]...):SMALLINT[]</prototype>
+    <prototype>(input0:INT[]...):INT[]</prototype>
+    <prototype>(input0:BIGINT[]...):BIGINT[]</prototype>
+    <prototype>(input0:LARGEINT[]...):LARGEINT[]</prototype>
+    <prototype>(input0:FLOAT[]...):FLOAT[]</prototype>
+    <prototype>(input0:DECIMAL32[]...):DECIMAL32[]</prototype>
+    <prototype>(input0:DECIMAL64[]...):DECIMAL64[]</prototype>
+    <prototype>(input0:DECIMAL128[]...):DECIMAL128[]</prototype>
+    <prototype>(input0:DOUBLE[]...):DOUBLE[]</prototype>
+    <prototype>(input0:VARCHAR[]...):VARCHAR[]</prototype>
+    <prototype>(input0:JSON[]...):JSON[]</prototype>
+    <prototype>(input0:array...):array</prototype>
   </function>
   <function>
     <name>ARRAY_CONTAINS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_array:array, any_element:ANY):BOOLEAN</prototype>
+    <prototype>(any_array:BOOLEAN[], any_element:BOOLEAN):BOOLEAN</prototype>
+    <prototype>(any_array:TINYINT[], any_element:TINYINT):BOOLEAN</prototype>
+    <prototype>(any_array:SMALLINT[], any_element:SMALLINT):BOOLEAN</prototype>
+    <prototype>(any_array:INT[], any_element:INT):BOOLEAN</prototype>
+    <prototype>(any_array:BIGINT[], any_element:BIGINT):BOOLEAN</prototype>
+    <prototype>(any_array:LARGEINT[], any_element:LARGEINT):BOOLEAN</prototype>
+    <prototype>(any_array:DECIMAL128[], any_element:DECIMAL128):BOOLEAN</prototype>
+    <prototype>(any_array:DECIMAL32[], any_element:DECIMAL32):BOOLEAN</prototype>
+    <prototype>(any_array:DECIMAL64[], any_element:DECIMAL64):BOOLEAN</prototype>
+    <prototype>(any_array:FLOAT[], any_element:FLOAT):BOOLEAN</prototype>
+    <prototype>(any_array:DOUBLE[], any_element:DOUBLE):BOOLEAN</prototype>
+    <prototype>(any_array:VARCHAR[], any_element:VARCHAR):BOOLEAN</prototype>
+    <prototype>(any_array:DATE[], any_element:DATE):BOOLEAN</prototype>
+    <prototype>(any_array:DATETIME[], any_element:DATETIME):BOOLEAN</prototype>
   </function>
   <function>
     <name>ARRAY_CONTAINS_ALL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:array, value2:array):BOOLEAN</prototype>
+    <prototype>(value1:BOOLEAN[], value2:BOOLEAN[]):BOOLEAN</prototype>
+    <prototype>(value1:TINYINT[], value2:TINYINT[]):BOOLEAN</prototype>
+    <prototype>(value1:SMALLINT[], value2:SMALLINT[]):BOOLEAN</prototype>
+    <prototype>(value1:INT[], value2:INT[]):BOOLEAN</prototype>
+    <prototype>(value1:BIGINT[], value2:BIGINT[]):BOOLEAN</prototype>
+    <prototype>(value1:LARGEINT[], value2:LARGEINT[]):BOOLEAN</prototype>
+    <prototype>(value1:DECIMAL128[], value2:DECIMAL128[]):BOOLEAN</prototype>
+    <prototype>(value1:DECIMAL32[], value2:DECIMAL32[]):BOOLEAN</prototype>
+    <prototype>(value1:DECIMAL64[], value2:DECIMAL64[]):BOOLEAN</prototype>
+    <prototype>(value1:FLOAT[], value2:FLOAT[]):BOOLEAN</prototype>
+    <prototype>(value1:DOUBLE[], value2:DOUBLE[]):BOOLEAN</prototype>
+    <prototype>(value1:VARCHAR[], value2:VARCHAR[]):BOOLEAN</prototype>
+    <prototype>(value1:DATE[], value2:DATE[]):BOOLEAN</prototype>
+    <prototype>(value1:DATETIME[], value2:DATETIME[]):BOOLEAN</prototype>
   </function>
   <function>
     <name>ARRAY_CONTAINS_SEQ</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:array, value2:array):BOOLEAN</prototype>
+    <prototype>(value1:BOOLEAN[], value2:BOOLEAN[]):BOOLEAN</prototype>
+    <prototype>(value1:TINYINT[], value2:TINYINT[]):BOOLEAN</prototype>
+    <prototype>(value1:SMALLINT[], value2:SMALLINT[]):BOOLEAN</prototype>
+    <prototype>(value1:INT[], value2:INT[]):BOOLEAN</prototype>
+    <prototype>(value1:BIGINT[], value2:BIGINT[]):BOOLEAN</prototype>
+    <prototype>(value1:LARGEINT[], value2:LARGEINT[]):BOOLEAN</prototype>
+    <prototype>(value1:DECIMAL128[], value2:DECIMAL128[]):BOOLEAN</prototype>
+    <prototype>(value1:DECIMAL32[], value2:DECIMAL32[]):BOOLEAN</prototype>
+    <prototype>(value1:DECIMAL64[], value2:DECIMAL64[]):BOOLEAN</prototype>
+    <prototype>(value1:FLOAT[], value2:FLOAT[]):BOOLEAN</prototype>
+    <prototype>(value1:DOUBLE[], value2:DOUBLE[]):BOOLEAN</prototype>
+    <prototype>(value1:VARCHAR[], value2:VARCHAR[]):BOOLEAN</prototype>
+    <prototype>(value1:DATE[], value2:DATE[]):BOOLEAN</prototype>
+    <prototype>(value1:DATETIME[], value2:DATETIME[]):BOOLEAN</prototype>
   </function>
   <function>
     <name>ARRAY_CUM_SUM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BIGINT[]):BIGINT[]</prototype>
+    <prototype>(value:DOUBLE[]):DOUBLE[]</prototype>
   </function>
   <function>
     <name>ARRAY_DIFFERENCE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:BOOLEAN[]):BIGINT[]</prototype>
+    <prototype>(input:TINYINT[]):BIGINT[]</prototype>
+    <prototype>(input:SMALLINT[]):BIGINT[]</prototype>
+    <prototype>(input:INT[]):BIGINT[]</prototype>
+    <prototype>(input:BIGINT[]):BIGINT[]</prototype>
+    <prototype>(input:LARGEINT[]):LARGEINT[]</prototype>
+    <prototype>(input:FLOAT[]):DOUBLE[]</prototype>
+    <prototype>(input:DECIMAL128[]):DECIMAL128[]</prototype>
+    <prototype>(input:DECIMAL32[]):DECIMAL32[]</prototype>
+    <prototype>(input:DECIMAL64[]):DECIMAL64[]</prototype>
+    <prototype>(input:DOUBLE[]):DOUBLE[]</prototype>
   </function>
   <function>
     <name>ARRAY_DISTINCT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array:BOOLEAN[]):BOOLEAN[]</prototype>
+    <prototype>(array:TINYINT[]):TINYINT[]</prototype>
+    <prototype>(array:SMALLINT[]):SMALLINT[]</prototype>
+    <prototype>(array:INT[]):INT[]</prototype>
+    <prototype>(array:BIGINT[]):BIGINT[]</prototype>
+    <prototype>(array:LARGEINT[]):LARGEINT[]</prototype>
+    <prototype>(array:FLOAT[]):FLOAT[]</prototype>
+    <prototype>(array:DECIMAL32[]):DECIMAL32[]</prototype>
+    <prototype>(array:DECIMAL64[]):DECIMAL64[]</prototype>
+    <prototype>(array:DECIMAL128[]):DECIMAL128[]</prototype>
+    <prototype>(array:DOUBLE[]):DOUBLE[]</prototype>
+    <prototype>(array:VARCHAR[]):VARCHAR[]</prototype>
+    <prototype>(array:DATETIME[]):DATETIME[]</prototype>
+    <prototype>(array:DATE[]):DATE[]</prototype>
+    <prototype>(array:array):array</prototype>
   </function>
   <function>
     <name>ARRAY_FILTER</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array:array, filter:BOOLEAN[]):array</prototype>
+    <prototype>(lambda_function:ANY, array:array...):array</prototype>
   </function>
   <function>
     <name>ARRAY_FLATTEN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(param:array):ANY</prototype>
   </function>
   <function>
     <name>ARRAY_GENERATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(end:BIGINT):BIGINT[]</prototype>
+    <prototype>(start:BIGINT, end:BIGINT [, step:BIGINT]):BIGINT[]</prototype>
+    <prototype>(start:DATETIME, end:DATETIME [, step:INT [, unit:VARCHAR]]):DATETIME[]</prototype>
   </function>
   <function>
     <name>ARRAY_INTERSECT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input0:DATE[]...):DATE[]</prototype>
+    <prototype>(input0:DATETIME[]...):DATETIME[]</prototype>
+    <prototype>(input0:BOOLEAN[]...):BOOLEAN[]</prototype>
+    <prototype>(input0:TINYINT[]...):TINYINT[]</prototype>
+    <prototype>(input0:SMALLINT[]...):SMALLINT[]</prototype>
+    <prototype>(input0:INT[]...):INT[]</prototype>
+    <prototype>(input0:BIGINT[]...):BIGINT[]</prototype>
+    <prototype>(input0:LARGEINT[]...):LARGEINT[]</prototype>
+    <prototype>(input0:FLOAT[]...):FLOAT[]</prototype>
+    <prototype>(input0:DECIMAL32[]...):DECIMAL32[]</prototype>
+    <prototype>(input0:DECIMAL64[]...):DECIMAL64[]</prototype>
+    <prototype>(input0:DECIMAL128[]...):DECIMAL128[]</prototype>
+    <prototype>(input0:DOUBLE[]...):DOUBLE[]</prototype>
+    <prototype>(input0:VARCHAR[]...):VARCHAR[]</prototype>
+    <prototype>(input0:array...):array</prototype>
   </function>
   <function>
     <name>ARRAY_JOIN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array:VARCHAR[], sep:VARCHAR):VARCHAR</prototype>
+    <prototype>(array:VARCHAR[], sep:VARCHAR, null_replace_str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>ARRAY_LENGTH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_array:array):INT</prototype>
   </function>
   <function>
     <name>ARRAY_MAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lambda_function:ANY, array:array...):array</prototype>
+    <prototype>(array:array..., lambda_function:ANY):array</prototype>
   </function>
   <function>
     <name>ARRAY_MAX</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BOOLEAN[]):BOOLEAN</prototype>
+    <prototype>(value:TINYINT[]):TINYINT</prototype>
+    <prototype>(value:SMALLINT[]):SMALLINT</prototype>
+    <prototype>(value:INT[]):INT</prototype>
+    <prototype>(value:BIGINT[]):BIGINT</prototype>
+    <prototype>(value:LARGEINT[]):LARGEINT</prototype>
+    <prototype>(value:FLOAT[]):FLOAT</prototype>
+    <prototype>(value:DECIMAL32[]):DECIMAL32</prototype>
+    <prototype>(value:DECIMAL64[]):DECIMAL64</prototype>
+    <prototype>(value:DECIMAL128[]):DECIMAL128</prototype>
+    <prototype>(value:DOUBLE[]):DOUBLE</prototype>
+    <prototype>(value:DATE[]):DATE</prototype>
+    <prototype>(value:DATETIME[]):DATETIME</prototype>
+    <prototype>(value:VARCHAR[]):VARCHAR</prototype>
   </function>
   <function>
     <name>ARRAY_MIN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BOOLEAN[]):BOOLEAN</prototype>
+    <prototype>(value:TINYINT[]):TINYINT</prototype>
+    <prototype>(value:SMALLINT[]):SMALLINT</prototype>
+    <prototype>(value:INT[]):INT</prototype>
+    <prototype>(value:BIGINT[]):BIGINT</prototype>
+    <prototype>(value:LARGEINT[]):LARGEINT</prototype>
+    <prototype>(value:FLOAT[]):FLOAT</prototype>
+    <prototype>(value:DECIMAL32[]):DECIMAL32</prototype>
+    <prototype>(value:DECIMAL64[]):DECIMAL64</prototype>
+    <prototype>(value:DECIMAL128[]):DECIMAL128</prototype>
+    <prototype>(value:DOUBLE[]):DOUBLE</prototype>
+    <prototype>(value:DATE[]):DATE</prototype>
+    <prototype>(value:DATETIME[]):DATETIME</prototype>
+    <prototype>(value:VARCHAR[]):VARCHAR</prototype>
   </function>
   <function>
     <name>ARRAY_POSITION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_array:array, any_element:ANY):INT</prototype>
+    <prototype>(any_array:BOOLEAN[], any_element:BOOLEAN):INT</prototype>
+    <prototype>(any_array:TINYINT[], any_element:TINYINT):INT</prototype>
+    <prototype>(any_array:SMALLINT[], any_element:SMALLINT):INT</prototype>
+    <prototype>(any_array:INT[], any_element:INT):INT</prototype>
+    <prototype>(any_array:BIGINT[], any_element:BIGINT):INT</prototype>
+    <prototype>(any_array:LARGEINT[], any_element:LARGEINT):INT</prototype>
+    <prototype>(any_array:DECIMAL128[], any_element:DECIMAL128):INT</prototype>
+    <prototype>(any_array:DECIMAL32[], any_element:DECIMAL32):INT</prototype>
+    <prototype>(any_array:DECIMAL64[], any_element:DECIMAL64):INT</prototype>
+    <prototype>(any_array:FLOAT[], any_element:FLOAT):INT</prototype>
+    <prototype>(any_array:DOUBLE[], any_element:DOUBLE):INT</prototype>
+    <prototype>(any_array:VARCHAR[], any_element:VARCHAR):INT</prototype>
+    <prototype>(any_array:DATE[], any_element:DATE):INT</prototype>
+    <prototype>(any_array:DATETIME[], any_element:DATETIME):INT</prototype>
   </function>
   <function>
     <name>ARRAY_REMOVE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_array:array, any_element:ANY):array</prototype>
   </function>
   <function>
     <name>ARRAY_SLICE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:DATE[], offset:BIGINT, length:BIGINT):DATE[]</prototype>
+    <prototype>(input:DATETIME[], offset:BIGINT, length:BIGINT):DATETIME[]</prototype>
+    <prototype>(input:BOOLEAN[], offset:BIGINT, length:BIGINT):BOOLEAN[]</prototype>
+    <prototype>(input:TINYINT[], offset:BIGINT, length:BIGINT):TINYINT[]</prototype>
+    <prototype>(input:SMALLINT[], offset:BIGINT, length:BIGINT):SMALLINT[]</prototype>
+    <prototype>(input:INT[], offset:BIGINT, length:BIGINT):INT[]</prototype>
+    <prototype>(input:BIGINT[], offset:BIGINT, length:BIGINT):BIGINT[]</prototype>
+    <prototype>(input:LARGEINT[], offset:BIGINT, length:BIGINT):LARGEINT[]</prototype>
+    <prototype>(input:FLOAT[], offset:BIGINT, length:BIGINT):FLOAT[]</prototype>
+    <prototype>(input:DECIMAL32[], offset:BIGINT, length:BIGINT):DECIMAL32[]</prototype>
+    <prototype>(input:DECIMAL64[], offset:BIGINT, length:BIGINT):DECIMAL64[]</prototype>
+    <prototype>(input:DECIMAL128[], offset:BIGINT, length:BIGINT):DECIMAL128[]</prototype>
+    <prototype>(input:DOUBLE[], offset:BIGINT, length:BIGINT):DOUBLE[]</prototype>
+    <prototype>(input:VARCHAR[], offset:BIGINT, length:BIGINT):VARCHAR[]</prototype>
+    <prototype>(input:JSON[], offset:BIGINT, length:BIGINT):JSON[]</prototype>
+    <prototype>(input:array, offset:BIGINT, length:BIGINT):array</prototype>
+    <prototype>(input:DATE[], offset:BIGINT):DATE[]</prototype>
+    <prototype>(input:DATETIME[], offset:BIGINT):DATETIME[]</prototype>
+    <prototype>(input:BOOLEAN[], offset:BIGINT):BOOLEAN[]</prototype>
+    <prototype>(input:TINYINT[], offset:BIGINT):TINYINT[]</prototype>
+    <prototype>(input:SMALLINT[], offset:BIGINT):SMALLINT[]</prototype>
+    <prototype>(input:INT[], offset:BIGINT):INT[]</prototype>
+    <prototype>(input:BIGINT[], offset:BIGINT):BIGINT[]</prototype>
+    <prototype>(input:LARGEINT[], offset:BIGINT):LARGEINT[]</prototype>
+    <prototype>(input:FLOAT[], offset:BIGINT):FLOAT[]</prototype>
+    <prototype>(input:DECIMAL32[], offset:BIGINT):DECIMAL32[]</prototype>
+    <prototype>(input:DECIMAL64[], offset:BIGINT):DECIMAL64[]</prototype>
+    <prototype>(input:DECIMAL128[], offset:BIGINT):DECIMAL128[]</prototype>
+    <prototype>(input:DOUBLE[], offset:BIGINT):DOUBLE[]</prototype>
+    <prototype>(input:VARCHAR[], offset:BIGINT):VARCHAR[]</prototype>
+    <prototype>(input:JSON[], offset:BIGINT):JSON[]</prototype>
+    <prototype>(input:array, offset:BIGINT):array</prototype>
   </function>
   <function>
     <name>ARRAY_SORT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array:BOOLEAN[]):BOOLEAN[]</prototype>
+    <prototype>(array:TINYINT[]):TINYINT[]</prototype>
+    <prototype>(array:SMALLINT[]):SMALLINT[]</prototype>
+    <prototype>(array:INT[]):INT[]</prototype>
+    <prototype>(array:BIGINT[]):BIGINT[]</prototype>
+    <prototype>(array:LARGEINT[]):LARGEINT[]</prototype>
+    <prototype>(array:FLOAT[]):FLOAT[]</prototype>
+    <prototype>(array:DECIMAL32[]):DECIMAL32[]</prototype>
+    <prototype>(array:DECIMAL64[]):DECIMAL64[]</prototype>
+    <prototype>(array:DECIMAL128[]):DECIMAL128[]</prototype>
+    <prototype>(array:DOUBLE[]):DOUBLE[]</prototype>
+    <prototype>(array:VARCHAR[]):VARCHAR[]</prototype>
+    <prototype>(array:DATETIME[]):DATETIME[]</prototype>
+    <prototype>(array:DATE[]):DATE[]</prototype>
+    <prototype>(array:JSON[]):JSON[]</prototype>
   </function>
   <function>
     <name>ARRAY_SORTBY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array0:array, array1:BOOLEAN[]):array</prototype>
+    <prototype>(array0:array, array1:TINYINT[]):array</prototype>
+    <prototype>(array0:array, array1:SMALLINT[]):array</prototype>
+    <prototype>(array0:array, array1:INT[]):array</prototype>
+    <prototype>(array0:array, array1:BIGINT[]):array</prototype>
+    <prototype>(array0:array, array1:LARGEINT[]):array</prototype>
+    <prototype>(array0:array, array1:FLOAT[]):array</prototype>
+    <prototype>(array0:array, array1:DECIMAL32[]):array</prototype>
+    <prototype>(array0:array, array1:DECIMAL64[]):array</prototype>
+    <prototype>(array0:array, array1:DECIMAL128[]):array</prototype>
+    <prototype>(array0:array, array1:DOUBLE[]):array</prototype>
+    <prototype>(array0:array, array1:VARCHAR[]):array</prototype>
+    <prototype>(array0:array, array1:DATETIME[]):array</prototype>
+    <prototype>(array0:array, array1:DATE[]):array</prototype>
+    <prototype>(array0:array, array1:JSON[]):array</prototype>
+    <prototype>(array0:array, array1:array, value3:array...):array</prototype>
   </function>
   <function>
     <name>ARRAY_SORT_LAMBDA</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:array, value2:ANY):array</prototype>
   </function>
   <function>
     <name>ARRAY_SUM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BOOLEAN[]):BIGINT</prototype>
+    <prototype>(value:TINYINT[]):BIGINT</prototype>
+    <prototype>(value:SMALLINT[]):BIGINT</prototype>
+    <prototype>(value:INT[]):BIGINT</prototype>
+    <prototype>(value:BIGINT[]):BIGINT</prototype>
+    <prototype>(value:LARGEINT[]):LARGEINT</prototype>
+    <prototype>(value:DECIMAL128[]):DECIMAL128</prototype>
+    <prototype>(value:DECIMAL32[]):DECIMAL128</prototype>
+    <prototype>(value:DECIMAL64[]):DECIMAL128</prototype>
+    <prototype>(value:FLOAT[]):DOUBLE</prototype>
+    <prototype>(value:DOUBLE[]):DOUBLE</prototype>
   </function>
   <function>
     <name>ARRAY_TO_BITMAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array:BIGINT[]):BITMAP</prototype>
   </function>
   <function>
     <name>ARRAY_UNIQUE_AGG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):array</prototype>
   </function>
   <function>
     <name>ASCII</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):INT</prototype>
   </function>
   <function>
     <name>ASIN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>ASSERT_TRUE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BOOLEAN):BOOLEAN</prototype>
+    <prototype>(value1:BOOLEAN, value2:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>ATAN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>ATAN2</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE, y:DOUBLE):DOUBLE</prototype>
   </function>
   <function aggregate="true">
     <name>AVG</name>
@@ -228,143 +471,168 @@
   </function>
   <function>
     <name>BIN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:BIGINT):VARCHAR</prototype>
   </function>
   <function>
     <name>BITAND</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:TINYINT, y:TINYINT):TINYINT</prototype>
+    <prototype>(x:SMALLINT, y:SMALLINT):SMALLINT</prototype>
+    <prototype>(x:INT, y:INT):INT</prototype>
+    <prototype>(x:BIGINT, y:BIGINT):BIGINT</prototype>
+    <prototype>(x:LARGEINT, y:LARGEINT):LARGEINT</prototype>
   </function>
   <function>
     <name>BITMAP_AGG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:BIGINT):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_AND</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lhs:BITMAP, rhs:BITMAP):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_ANDNOT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lhs:BITMAP, rhs:BITMAP):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_CONTAINS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP, input:BIGINT):BOOLEAN</prototype>
   </function>
   <function>
     <name>BITMAP_COUNT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>BITMAP_DICT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_bitmap:BITMAP):BIGINT</prototype>
   </function>
   <function>
     <name>BITMAP_EMPTY</name>
-    <prototype>():ANY</prototype>
+    <prototype>():BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_FROM_BINARY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARBINARY):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_FROM_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:VARCHAR):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_HASH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_HASH64</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_HAS_ANY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lhs:BITMAP, rhs:BITMAP):BOOLEAN</prototype>
   </function>
   <function>
     <name>BITMAP_INTERSECT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_MAX</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):LARGEINT</prototype>
   </function>
   <function>
     <name>BITMAP_MIN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):LARGEINT</prototype>
   </function>
   <function>
     <name>BITMAP_OR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lhs:BITMAP, rhs:BITMAP):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_REMOVE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lhs:BITMAP, input:BIGINT):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_TO_ARRAY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):BIGINT[]</prototype>
   </function>
   <function>
     <name>BITMAP_TO_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:BITMAP):VARCHAR</prototype>
   </function>
   <function>
     <name>BITMAP_UNION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_UNION_COUNT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):BIGINT</prototype>
   </function>
   <function>
     <name>BITMAP_UNION_INT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:BIGINT):BIGINT</prototype>
   </function>
   <function>
     <name>BITMAP_XOR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lhs:BITMAP, rhs:BITMAP):BITMAP</prototype>
   </function>
   <function>
     <name>BITNOT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:TINYINT):TINYINT</prototype>
+    <prototype>(x:SMALLINT):SMALLINT</prototype>
+    <prototype>(x:INT):INT</prototype>
+    <prototype>(x:BIGINT):BIGINT</prototype>
+    <prototype>(x:LARGEINT):LARGEINT</prototype>
   </function>
   <function>
     <name>BITOR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:TINYINT, y:TINYINT):TINYINT</prototype>
+    <prototype>(x:SMALLINT, y:SMALLINT):SMALLINT</prototype>
+    <prototype>(x:INT, y:INT):INT</prototype>
+    <prototype>(x:BIGINT, y:BIGINT):BIGINT</prototype>
+    <prototype>(x:LARGEINT, y:LARGEINT):LARGEINT</prototype>
   </function>
   <function>
     <name>BITXOR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:TINYINT, y:TINYINT):TINYINT</prototype>
+    <prototype>(x:SMALLINT, y:SMALLINT):SMALLINT</prototype>
+    <prototype>(x:INT, y:INT):INT</prototype>
+    <prototype>(x:BIGINT, y:BIGINT):BIGINT</prototype>
+    <prototype>(x:LARGEINT, y:LARGEINT):LARGEINT</prototype>
   </function>
   <function>
     <name>BIT_SHIFT_LEFT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:TINYINT, shift:BIGINT):TINYINT</prototype>
+    <prototype>(value:SMALLINT, shift:BIGINT):SMALLINT</prototype>
+    <prototype>(value:INT, shift:BIGINT):INT</prototype>
+    <prototype>(value:BIGINT, shift:BIGINT):BIGINT</prototype>
+    <prototype>(value:LARGEINT, shift:BIGINT):LARGEINT</prototype>
   </function>
   <function>
     <name>BIT_SHIFT_RIGHT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:TINYINT, shift:BIGINT):TINYINT</prototype>
+    <prototype>(value:SMALLINT, shift:BIGINT):SMALLINT</prototype>
+    <prototype>(value:INT, shift:BIGINT):INT</prototype>
+    <prototype>(value:BIGINT, shift:BIGINT):BIGINT</prototype>
+    <prototype>(value:LARGEINT, shift:BIGINT):LARGEINT</prototype>
   </function>
   <function>
     <name>BIT_SHIFT_RIGHT_LOGICAL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:TINYINT, shift:BIGINT):TINYINT</prototype>
+    <prototype>(value:SMALLINT, shift:BIGINT):SMALLINT</prototype>
+    <prototype>(value:INT, shift:BIGINT):INT</prototype>
+    <prototype>(value:BIGINT, shift:BIGINT):BIGINT</prototype>
+    <prototype>(value:LARGEINT, shift:BIGINT):LARGEINT</prototype>
   </function>
   <function>
     <name>BLAKE3</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>BOOLOR_AGG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:BOOLEAN):BOOLEAN</prototype>
   </function>
   <function>
     <name>BOOL_OR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:BOOLEAN):BOOLEAN</prototype>
   </function>
   <function>
     <name>CARDINALITY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_array:MAP):INT</prototype>
+    <prototype>(any_array:array):INT</prototype>
   </function>
   <function>
     <name>CATALOG</name>
@@ -372,35 +640,58 @@
   </function>
   <function>
     <name>CEIL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):BIGINT</prototype>
   </function>
   <function>
     <name>CEILING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):BIGINT</prototype>
   </function>
   <function>
     <name>CHAR_LENGTH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):INT</prototype>
   </function>
   <function>
     <name>COALESCE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:BOOLEAN...):BOOLEAN</prototype>
+    <prototype>(expr1:DATE...):DATE</prototype>
+    <prototype>(expr1:DATETIME...):DATETIME</prototype>
+    <prototype>(expr1:TINYINT...):TINYINT</prototype>
+    <prototype>(expr1:SMALLINT...):SMALLINT</prototype>
+    <prototype>(expr1:INT...):INT</prototype>
+    <prototype>(expr1:BIGINT...):BIGINT</prototype>
+    <prototype>(expr1:LARGEINT...):LARGEINT</prototype>
+    <prototype>(expr1:FLOAT...):FLOAT</prototype>
+    <prototype>(expr1:DOUBLE...):DOUBLE</prototype>
+    <prototype>(expr1:DECIMAL128...):DECIMAL128</prototype>
+    <prototype>(expr1:DECIMAL32...):DECIMAL32</prototype>
+    <prototype>(expr1:DECIMAL64...):DECIMAL64</prototype>
+    <prototype>(expr1:VARCHAR...):VARCHAR</prototype>
+    <prototype>(expr1:BITMAP...):BITMAP</prototype>
+    <prototype>(expr1:PERCENTILE...):PERCENTILE</prototype>
+    <prototype>(expr1:HLL...):HLL</prototype>
+    <prototype>(expr1:TIME...):TIME</prototype>
+    <prototype>(expr1:array...):array</prototype>
+    <prototype>(expr1:MAP...):MAP</prototype>
+    <prototype>(expr1:STRUCT...):STRUCT</prototype>
+    <prototype>(expr1:JSON...):JSON</prototype>
+    <prototype>(expr1:VARIANT...):VARIANT</prototype>
   </function>
   <function>
     <name>COLUMN_COMPRESSED_SIZE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(column:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>COLUMN_SIZE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(column:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>CONCAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(VARCHAR:VARCHAR...):VARCHAR</prototype>
   </function>
   <function>
     <name>CONCAT_WS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(sep:VARCHAR, str:VARCHAR...):VARCHAR</prototype>
+    <prototype>(sep:VARCHAR, str:VARCHAR[]):VARCHAR</prototype>
   </function>
   <function>
     <name>CONNECTION_ID</name>
@@ -408,23 +699,24 @@
   </function>
   <function>
     <name>CONV</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:BIGINT, y:TINYINT, z:TINYINT):VARCHAR</prototype>
+    <prototype>(x:VARCHAR, y:TINYINT, z:TINYINT):VARCHAR</prototype>
   </function>
   <function>
     <name>CONVERT_TZ</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(dt:DATETIME, from_tz:VARCHAR, to_tz:VARCHAR):DATETIME</prototype>
   </function>
   <function>
     <name>CORR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DOUBLE, expr2:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>COS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>COT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DOUBLE):DOUBLE</prototype>
   </function>
   <function aggregate="true">
     <name>COUNT</name>
@@ -432,19 +724,19 @@
   </function>
   <function>
     <name>COUNT_IF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(condition:BOOLEAN):BIGINT</prototype>
   </function>
   <function>
     <name>COVAR_POP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DOUBLE, expr2:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>COVAR_SAMP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DOUBLE, expr2:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>CRC32_HASH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:array):BIGINT</prototype>
   </function>
   <function analytic="true">
     <name>CUME_DIST</name>
@@ -497,83 +789,82 @@
   </function>
   <function>
     <name>DATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:DATETIME):DATE</prototype>
   </function>
   <function>
     <name>DATEDIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):INT</prototype>
   </function>
   <function>
     <name>DATE_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>DATE_FLOOR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, days:INT):DATETIME</prototype>
+    <prototype>(date:DATETIME, interval:ANY):DATETIME</prototype>
   </function>
   <function>
     <name>DATE_FORMAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, format:VARCHAR):VARCHAR</prototype>
+    <prototype>(date:DATE, format:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>DATE_SLICE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(dt:DATE, interval:ANY [, boundary:VARCHAR]):DATE</prototype>
   </function>
   <function>
     <name>DATE_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, days:INT):DATETIME</prototype>
+    <prototype>(date:DATETIME, interval:ANY):DATETIME</prototype>
   </function>
   <function>
     <name>DATE_TRUNC</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(fmt:VARCHAR, datetime:DATETIME):DATETIME</prototype>
+    <prototype>(fmt:VARCHAR, datetime:DATE):DATE</prototype>
   </function>
   <function>
     <name>DAY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATE):TINYINT</prototype>
+    <prototype>(date:DATETIME):TINYINT</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>DAYNAME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):VARCHAR</prototype>
   </function>
   <function>
     <name>DAYOFMONTH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):TINYINT</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>DAYOFWEEK</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>DAYOFWEEK_ISO</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DATETIME):INT</prototype>
   </function>
   <function>
     <name>DAYOFYEAR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>DAYS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, n:INT):DATETIME</prototype>
   </function>
   <function>
     <name>DAYS_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>DAYS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(d:DATETIME, n:INT):DATETIME</prototype>
   </function>
   <function>
     <name>DCEIL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>DEFAULT_VALUE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DOUBLE):BIGINT</prototype>
   </function>
   <function>
     <name>DEGRESS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(radians:DOUBLE):DOUBLE</prototype>
   </function>
   <function analytic="true">
     <name>DENSE_RANK</name>
@@ -581,119 +872,130 @@
   </function>
   <function>
     <name>DEXP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>DFLOOR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DOUBLE):BIGINT</prototype>
   </function>
   <function>
     <name>DICT_MAPPING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(dict_table:VARCHAR, key:ANY... [, value_column:VARCHAR] [, null_if_not_exist:BOOLEAN]):ANY</prototype>
   </function>
   <function>
     <name>DICT_MERGE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:VARCHAR, threshold:INT):VARCHAR</prototype>
+    <prototype>(value:array, threshold:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>DISTINCT_MAP_KEYS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_map:MAP):MAP</prototype>
   </function>
   <function>
     <name>DISTINCT_PC</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>DISTINCT_PCSA</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>DIVIDE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(left:X, right:X):X</prototype>
   </function>
   <function>
     <name>DLOG1</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>DLOG10</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>DPOW</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:DOUBLE, value2:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>DROUND</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DECIMAL128):DECIMAL128</prototype>
+    <prototype>(value1:DECIMAL128, value2:INT):DECIMAL128</prototype>
+    <prototype>(value:DOUBLE):BIGINT</prototype>
+    <prototype>(value1:DOUBLE, value2:INT):DOUBLE</prototype>
   </function>
   <function>
     <name>DSQRT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>DS_HLL_ACCUMULATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY [, log_k:INT [, tgt_type:VARCHAR]]):VARBINARY</prototype>
   </function>
   <function>
     <name>DS_HLL_COMBINE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(sketch:VARBINARY):VARBINARY</prototype>
   </function>
   <function>
     <name>DS_HLL_COUNT_DISTINCT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY [, log_k:INT [, tgt_type:VARCHAR]]):BIGINT</prototype>
   </function>
   <function>
     <name>DS_HLL_ESTIMATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(sketch:VARBINARY):BIGINT</prototype>
   </function>
   <function>
     <name>DS_THETA_COUNT_DISTINCT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>E</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>():DOUBLE</prototype>
   </function>
   <function>
     <name>ELEMENT_AT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array:array, position:INT):ANY</prototype>
+    <prototype>(map:MAP, key:ANY):ANY</prototype>
   </function>
   <function>
     <name>ENCODE_FINGERPRINT_SHA256</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>ENCODE_ROW_ID</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY...):VARBINARY</prototype>
   </function>
   <function>
     <name>ENCODE_SORT_KEY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(column1:ANY...):VARBINARY</prototype>
   </function>
   <function>
     <name>ENDS_WITH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, suffix:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>EXCHANGE_BYTES</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY...):BIGINT</prototype>
   </function>
   <function>
     <name>EXCHANGE_SPEED</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY...):VARCHAR</prototype>
   </function>
   <function>
     <name>EXP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>FIELD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(val:VARCHAR...):INT</prototype>
+    <prototype>(val:BOOLEAN...):INT</prototype>
+    <prototype>(val:TINYINT...):INT</prototype>
+    <prototype>(val:SMALLINT...):INT</prototype>
+    <prototype>(val:INT...):INT</prototype>
+    <prototype>(val:BIGINT...):INT</prototype>
+    <prototype>(val:LARGEINT...):INT</prototype>
+    <prototype>(val:DOUBLE...):INT</prototype>
+    <prototype>(val:DECIMAL128...):INT</prototype>
+    <prototype>(val:DECIMAL32...):INT</prototype>
+    <prototype>(val:DECIMAL64...):INT</prototype>
   </function>
   <function>
     <name>FIND_IN_SET</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, strlist:VARCHAR):INT</prototype>
   </function>
   <function analytic="true">
     <name>FIRST_VALUE</name>
@@ -701,115 +1003,141 @@
   </function>
   <function>
     <name>FIRST_VALUE_REWRITE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY, offset:BIGINT):P0</prototype>
   </function>
   <function>
     <name>FLAT_JSON_META</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:JSON):array</prototype>
+    <prototype>(expr:STRUCT):array</prototype>
+    <prototype>(expr:MAP):array</prototype>
+    <prototype>(expr:array):array</prototype>
   </function>
   <function>
     <name>FLOOR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):BIGINT</prototype>
   </function>
   <function>
     <name>FMOD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(dividend:FLOAT, devisor:FLOAT):FLOAT</prototype>
+    <prototype>(dividend:DOUBLE, devisor:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>FORMAT_BYTES</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bytes:BIGINT):VARCHAR</prototype>
   </function>
   <function>
     <name>FPOW</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:DOUBLE, value2:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>FROM_BASE64</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>FROM_BINARY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(binary:VARBINARY, binary_type:VARCHAR):VARCHAR</prototype>
+    <prototype>(binary:VARBINARY):VARCHAR</prototype>
   </function>
   <function>
     <name>FROM_DAYS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(N:INT):DATE</prototype>
   </function>
   <function>
     <name>FROM_UNIXTIME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(unix_timestamp:BIGINT):VARCHAR</prototype>
+    <prototype>(unix_timestamp:BIGINT, string_format:VARCHAR):VARCHAR</prototype>
+    <prototype>(unix_timestamp:BIGINT, string_format:VARCHAR, value3:VARCHAR):VARCHAR</prototype>
+    <prototype>(unix_timestamp:INT):VARCHAR</prototype>
+    <prototype>(unix_timestamp:INT, string_format:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>FROM_UNIXTIME_MS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BIGINT):VARCHAR</prototype>
   </function>
   <function>
     <name>FUSED_MULTI_DISTINCT_COUNT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):STRUCT</prototype>
   </function>
   <function>
     <name>FUSED_MULTI_DISTINCT_COUNT_AVG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):STRUCT</prototype>
   </function>
   <function>
     <name>FUSED_MULTI_DISTINCT_COUNT_SUM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):STRUCT</prototype>
   </function>
   <function>
     <name>FUSED_MULTI_DISTINCT_COUNT_SUM_AVG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):STRUCT</prototype>
   </function>
   <function>
     <name>GET_JSON_BOOL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_str:JSON, json_path:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>GET_JSON_DOUBLE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_str:VARCHAR, json_path:VARCHAR):DOUBLE</prototype>
+    <prototype>(json_str:JSON, json_path:VARCHAR):DOUBLE</prototype>
   </function>
   <function>
     <name>GET_JSON_INT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_str:VARCHAR, json_path:VARCHAR):BIGINT</prototype>
+    <prototype>(json_str:JSON, json_path:VARCHAR):BIGINT</prototype>
+    <prototype>(json_str:VARCHAR, json_path:VARCHAR):INT</prototype>
+    <prototype>(json_str:JSON, json_path:VARCHAR):INT</prototype>
   </function>
   <function>
     <name>GET_JSON_OBJECT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:JSON, value2:VARCHAR):VARCHAR</prototype>
+    <prototype>(value1:VARCHAR, value2:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>GET_JSON_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_str:VARCHAR, json_path:VARCHAR):VARCHAR</prototype>
+    <prototype>(json_str:JSON, json_path:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>GET_VARIANT_BOOL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARIANT, value2:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>GET_VARIANT_DATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARIANT, value2:VARCHAR):DATE</prototype>
   </function>
   <function>
     <name>GET_VARIANT_DATETIME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARIANT, value2:VARCHAR):DATETIME</prototype>
   </function>
   <function>
     <name>GET_VARIANT_DOUBLE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARIANT, value2:VARCHAR):DOUBLE</prototype>
   </function>
   <function>
     <name>GET_VARIANT_INT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARIANT, value2:VARCHAR):BIGINT</prototype>
   </function>
   <function>
     <name>GET_VARIANT_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARIANT, value2:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>GET_VARIANT_TIME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARIANT, value2:VARCHAR):TIME</prototype>
   </function>
   <function>
     <name>GREATEST</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME...):DATETIME</prototype>
+    <prototype>(expr1:TINYINT...):TINYINT</prototype>
+    <prototype>(expr1:SMALLINT...):SMALLINT</prototype>
+    <prototype>(expr1:INT...):INT</prototype>
+    <prototype>(expr1:BIGINT...):BIGINT</prototype>
+    <prototype>(expr1:LARGEINT...):LARGEINT</prototype>
+    <prototype>(expr1:FLOAT...):FLOAT</prototype>
+    <prototype>(expr1:DOUBLE...):DOUBLE</prototype>
+    <prototype>(expr1:DECIMAL128...):DECIMAL128</prototype>
+    <prototype>(expr1:DECIMAL32...):DECIMAL32</prototype>
+    <prototype>(expr1:DECIMAL64...):DECIMAL64</prototype>
+    <prototype>(expr1:VARCHAR...):VARCHAR</prototype>
   </function>
   <function aggregate="true">
     <name>GROUP_CONCAT</name>
@@ -817,71 +1145,75 @@
   </function>
   <function>
     <name>HEX</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:BIGINT):VARCHAR</prototype>
+    <prototype>(x:VARCHAR):VARCHAR</prototype>
+    <prototype>(x:VARBINARY):VARCHAR</prototype>
   </function>
   <function>
     <name>HISTOGRAM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY, buckets:INT, sample_ratio:DOUBLE [, mcv:VARCHAR]):VARCHAR</prototype>
   </function>
   <function>
     <name>HISTOGRAM_HLL_NDV</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY, metadata:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>HLL_CARDINALITY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(hll:HLL):BIGINT</prototype>
+    <prototype>(hll:VARCHAR):BIGINT</prototype>
   </function>
   <function>
     <name>HLL_EMPTY</name>
-    <prototype>():ANY</prototype>
+    <prototype>():HLL</prototype>
   </function>
   <function>
     <name>HLL_HASH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(column_name:VARCHAR):HLL</prototype>
   </function>
   <function>
     <name>HLL_RAW</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):HLL</prototype>
   </function>
   <function>
     <name>HLL_RAW_AGG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(hll:HLL):HLL</prototype>
   </function>
   <function>
     <name>HLL_UNION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(hll:HLL):HLL</prototype>
   </function>
   <function>
     <name>HLL_UNION_AGG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(hll:HLL):BIGINT</prototype>
   </function>
   <function>
     <name>HOST_NAME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>():VARCHAR</prototype>
   </function>
   <function>
     <name>HOUR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):TINYINT</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>HOURS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, hours:INT):DATETIME</prototype>
   </function>
   <function>
     <name>HOURS_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>HOURS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, hours:INT):DATETIME</prototype>
   </function>
   <function>
     <name>HOUR_FROM_UNIXTIME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BIGINT):TINYINT</prototype>
   </function>
   <function>
     <name>HTTP_REQUEST</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(url:VARCHAR, method:VARCHAR, body:VARCHAR, headers:VARCHAR, timeout_ms:INT, ssl_verify:BOOLEAN, username:VARCHAR, password:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>IF</name>
@@ -889,79 +1221,104 @@
   </function>
   <function>
     <name>IFNULL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:BOOLEAN, expr2:BOOLEAN):BOOLEAN</prototype>
+    <prototype>(expr1:TINYINT, expr2:TINYINT):TINYINT</prototype>
+    <prototype>(expr1:SMALLINT, expr2:SMALLINT):SMALLINT</prototype>
+    <prototype>(expr1:INT, expr2:INT):INT</prototype>
+    <prototype>(expr1:BIGINT, expr2:BIGINT):BIGINT</prototype>
+    <prototype>(expr1:LARGEINT, expr2:LARGEINT):LARGEINT</prototype>
+    <prototype>(expr1:FLOAT, expr2:FLOAT):FLOAT</prototype>
+    <prototype>(expr1:DOUBLE, expr2:DOUBLE):DOUBLE</prototype>
+    <prototype>(expr1:DATE, expr2:DATE):DATE</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):DATETIME</prototype>
+    <prototype>(expr1:DECIMAL128, expr2:DECIMAL128):DECIMAL128</prototype>
+    <prototype>(expr1:DECIMAL32, expr2:DECIMAL32):DECIMAL32</prototype>
+    <prototype>(expr1:DECIMAL64, expr2:DECIMAL64):DECIMAL64</prototype>
+    <prototype>(expr1:VARCHAR, expr2:VARCHAR):VARCHAR</prototype>
+    <prototype>(expr1:BITMAP, expr2:BITMAP):BITMAP</prototype>
+    <prototype>(expr1:PERCENTILE, expr2:PERCENTILE):PERCENTILE</prototype>
+    <prototype>(expr1:HLL, expr2:HLL):HLL</prototype>
+    <prototype>(expr1:TIME, expr2:TIME):TIME</prototype>
+    <prototype>(expr1:array, expr2:array):array</prototype>
+    <prototype>(expr1:MAP, expr2:MAP):MAP</prototype>
+    <prototype>(expr1:STRUCT, expr2:STRUCT):STRUCT</prototype>
+    <prototype>(expr1:JSON, expr2:JSON):JSON</prototype>
+    <prototype>(expr1:VARIANT, expr2:VARIANT):VARIANT</prototype>
   </function>
   <function>
     <name>ILIKE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR, pattern:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>INITCAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>INSTR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, substr:VARCHAR):INT</prototype>
   </function>
   <function>
     <name>INTERSECT_COUNT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP, column:ANY, filter_values:ANY...):BIGINT</prototype>
   </function>
   <function>
     <name>ISNOTNULL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY):BOOLEAN</prototype>
   </function>
   <function>
     <name>ISNULL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY):BOOLEAN</prototype>
   </function>
   <function>
     <name>IS_JSON_SCALAR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(JSON:JSON):BOOLEAN</prototype>
   </function>
   <function>
     <name>IS_ROLE_IN_SESSION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(role_name:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>JSON_ARRAY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:JSON...):JSON</prototype>
+    <prototype>():JSON</prototype>
   </function>
   <function>
     <name>JSON_CONTAINS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_target:JSON, json_candidate:JSON):BOOLEAN</prototype>
   </function>
   <function>
     <name>JSON_EACH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json:JSON):table(key:VARCHAR, value:JSON)</prototype>
   </function>
   <function>
     <name>JSON_EXISTS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_object_expr:JSON, json_path:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>JSON_LENGTH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_doc:JSON):INT</prototype>
+    <prototype>(json_doc:JSON, path:VARCHAR):INT</prototype>
   </function>
   <function>
     <name>JSON_OBJECT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(key:JSON...):JSON</prototype>
+    <prototype>():JSON</prototype>
   </function>
   <function>
     <name>JSON_PRETTY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_object_expr:JSON):VARCHAR</prototype>
   </function>
   <function>
     <name>JSON_QUERY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_object_expr:JSON, json_path:VARCHAR):JSON</prototype>
   </function>
   <function>
     <name>JSON_REMOVE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_object_expr:JSON, json_path:VARCHAR...):JSON</prototype>
   </function>
   <function>
     <name>JSON_SET</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_object_expr:JSON, json_path:JSON...):JSON</prototype>
   </function>
   <function analytic="true">
     <name>LAG</name>
@@ -971,7 +1328,10 @@
   </function>
   <function>
     <name>LAST_DAY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date_expr:DATETIME):DATE</prototype>
+    <prototype>(date_expr:DATETIME, unit:VARCHAR):DATE</prototype>
+    <prototype>(date_expr:DATE):DATE</prototype>
+    <prototype>(date_expr:DATE, unit:VARCHAR):DATE</prototype>
   </function>
   <function>
     <name>LAST_QUERY_ID</name>
@@ -983,7 +1343,7 @@
   </function>
   <function>
     <name>LCASE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function analytic="true">
     <name>LEAD</name>
@@ -993,23 +1353,34 @@
   </function>
   <function>
     <name>LEAST</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME...):DATETIME</prototype>
+    <prototype>(expr1:TINYINT...):TINYINT</prototype>
+    <prototype>(expr1:SMALLINT...):SMALLINT</prototype>
+    <prototype>(expr1:INT...):INT</prototype>
+    <prototype>(expr1:BIGINT...):BIGINT</prototype>
+    <prototype>(expr1:LARGEINT...):LARGEINT</prototype>
+    <prototype>(expr1:FLOAT...):FLOAT</prototype>
+    <prototype>(expr1:DOUBLE...):DOUBLE</prototype>
+    <prototype>(expr1:DECIMAL128...):DECIMAL128</prototype>
+    <prototype>(expr1:DECIMAL32...):DECIMAL32</prototype>
+    <prototype>(expr1:DECIMAL64...):DECIMAL64</prototype>
+    <prototype>(expr1:VARCHAR...):VARCHAR</prototype>
   </function>
   <function>
     <name>LEFT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, len:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>LENGTH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):INT</prototype>
   </function>
   <function>
     <name>LIKE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR, pattern:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>LN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>LOCALTIME</name>
@@ -1023,87 +1394,107 @@
   </function>
   <function>
     <name>LOCATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(substr:VARCHAR, str:VARCHAR):INT</prototype>
+    <prototype>(substr:VARCHAR, str:VARCHAR, pos:INT):INT</prototype>
   </function>
   <function>
     <name>LOG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
+    <prototype>(arg:DOUBLE, value2:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>LOG10</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>LOG2</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>LOWER</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>LPAD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, len:INT, pad:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>LTRIM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
+    <prototype>(str:VARCHAR, characters:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>LTRIM_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARCHAR, value2:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>MAKEDATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(year:INT, dayOfYear:INT):DATE</prototype>
   </function>
   <function>
     <name>MANN_WHITNEY_U_TEST</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(sample_data:DOUBLE, sample_treatment:BOOLEAN [, alternative:VARCHAR [, continuity_correction:BIGINT]]):JSON</prototype>
   </function>
   <function>
     <name>MAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>():MAP</prototype>
+    <prototype>((key:ANY, value:ANY)...):MAP</prototype>
   </function>
   <function>
     <name>MAP_AGG</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(key:ANY, value:ANY):MAP</prototype>
   </function>
   <function>
     <name>MAP_APPLY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lambda_func:ANY, any_map:MAP):MAP</prototype>
   </function>
   <function>
     <name>MAP_CONCAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_map0:MAP...):MAP</prototype>
   </function>
   <function>
     <name>MAP_ENTRIES</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:MAP):array</prototype>
   </function>
   <function>
     <name>MAP_FILTER</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_map:MAP, arrayboolean:BOOLEAN[]):MAP</prototype>
   </function>
   <function>
     <name>MAP_FROM_ARRAYS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(keys:array, values:array):MAP</prototype>
   </function>
   <function>
     <name>MAP_KEYS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_map:MAP):array</prototype>
   </function>
   <function>
     <name>MAP_SIZE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_map:MAP):INT</prototype>
   </function>
   <function>
     <name>MAP_VALUES</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_map:MAP):array</prototype>
   </function>
   <function>
     <name>MATERIALIZE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:BOOLEAN):BOOLEAN</prototype>
+    <prototype>(x:TINYINT):TINYINT</prototype>
+    <prototype>(x:SMALLINT):SMALLINT</prototype>
+    <prototype>(x:INT):INT</prototype>
+    <prototype>(x:BIGINT):BIGINT</prototype>
+    <prototype>(x:LARGEINT):LARGEINT</prototype>
+    <prototype>(x:FLOAT):FLOAT</prototype>
+    <prototype>(x:DOUBLE):DOUBLE</prototype>
+    <prototype>(x:VARCHAR):VARCHAR</prototype>
+    <prototype>(x:DATE):DATE</prototype>
+    <prototype>(x:DATETIME):DATETIME</prototype>
+    <prototype>(x:DECIMAL128):DECIMAL128</prototype>
+    <prototype>(x:DECIMAL32):DECIMAL32</prototype>
+    <prototype>(x:DECIMAL64):DECIMAL64</prototype>
+    <prototype>(x:DECIMAL256):DECIMAL256</prototype>
+    <prototype>(x:JSON):JSON</prototype>
+    <prototype>(x:VARBINARY):VARBINARY</prototype>
   </function>
   <function aggregate="true">
     <name>MAX</name>
@@ -1111,43 +1502,43 @@
   </function>
   <function>
     <name>MAX_BY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY, key:ANY):P0</prototype>
   </function>
   <function>
     <name>MAX_BY_V2</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY, key:ANY):P0</prototype>
   </function>
   <function>
     <name>MAX_N</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY, n:INT):array</prototype>
   </function>
   <function>
     <name>MD5</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>MD5SUM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR...):VARCHAR</prototype>
   </function>
   <function>
     <name>MD5SUM_NUMERIC</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR...):LARGEINT</prototype>
   </function>
   <function>
     <name>MICROSECONDS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>MICROSECONDS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>MILLISECONDS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:DATETIME, value2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>MILLISECONDS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:DATETIME, value2:INT):DATETIME</prototype>
   </function>
   <function aggregate="true">
     <name>MIN</name>
@@ -1155,99 +1546,121 @@
   </function>
   <function>
     <name>MINUTE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):TINYINT</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>MINUTES_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, minutes:INT):DATETIME</prototype>
   </function>
   <function>
     <name>MINUTES_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>MINUTES_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, minutes:INT):DATETIME</prototype>
   </function>
   <function>
     <name>MIN_BY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY, key:ANY):P0</prototype>
   </function>
   <function>
     <name>MIN_BY_V2</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY, key:ANY):P0</prototype>
   </function>
   <function>
     <name>MIN_N</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY, n:INT):array</prototype>
   </function>
   <function>
     <name>MOD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(dividend:TINYINT, divisor:TINYINT):TINYINT</prototype>
+    <prototype>(dividend:SMALLINT, divisor:SMALLINT):SMALLINT</prototype>
+    <prototype>(dividend:INT, divisor:INT):INT</prototype>
+    <prototype>(dividend:BIGINT, divisor:BIGINT):BIGINT</prototype>
+    <prototype>(dividend:LARGEINT, divisor:LARGEINT):LARGEINT</prototype>
+    <prototype>(dividend:FLOAT, divisor:FLOAT):FLOAT</prototype>
+    <prototype>(dividend:DOUBLE, divisor:DOUBLE):DOUBLE</prototype>
+    <prototype>(dividend:DECIMAL128, divisor:DECIMAL128):DECIMAL128</prototype>
+    <prototype>(dividend:DECIMAL32, divisor:DECIMAL32):DECIMAL32</prototype>
+    <prototype>(dividend:DECIMAL64, divisor:DECIMAL64):DECIMAL64</prototype>
+    <prototype>(dividend:DECIMAL256, divisor:DECIMAL256):DECIMAL256</prototype>
   </function>
   <function>
     <name>MONEY_FORMAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(Number:BIGINT):VARCHAR</prototype>
+    <prototype>(Number:LARGEINT):VARCHAR</prototype>
+    <prototype>(Number:DECIMAL128):VARCHAR</prototype>
+    <prototype>(Number:DECIMAL32):VARCHAR</prototype>
+    <prototype>(Number:DECIMAL64):VARCHAR</prototype>
+    <prototype>(Number:DOUBLE):VARCHAR</prototype>
   </function>
   <function>
     <name>MONTH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATE):TINYINT</prototype>
+    <prototype>(date:DATETIME):TINYINT</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>MONTHNAME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):VARCHAR</prototype>
   </function>
   <function>
     <name>MONTHS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>MONTHS_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>MONTHS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>MULTIPLY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(left:X, right:X):X</prototype>
   </function>
   <function>
     <name>MULTI_DISTINCT_COUNT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>MULTI_DISTINCT_SUM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):P0</prototype>
   </function>
   <function>
     <name>MURMUR_HASH3_32</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:VARCHAR...):INT</prototype>
   </function>
   <function>
     <name>NAMED_STRUCT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY...):STRUCT</prototype>
   </function>
   <function>
     <name>NDV</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY):BIGINT</prototype>
   </function>
   <function>
     <name>NEGATIVE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
+    <prototype>(arg:BIGINT):BIGINT</prototype>
+    <prototype>(arg:DECIMAL128):DECIMAL128</prototype>
+    <prototype>(arg:DECIMAL32):DECIMAL32</prototype>
+    <prototype>(arg:DECIMAL64):DECIMAL64</prototype>
   </function>
   <function>
     <name>NEXT_DAY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date_expr:DATETIME, dow:VARCHAR):DATE</prototype>
   </function>
   <function>
     <name>NGRAM_SEARCH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(haystack:VARCHAR, needle:VARCHAR, gram_num:INT):DOUBLE</prototype>
   </function>
   <function>
     <name>NGRAM_SEARCH_CASE_INSENSITIVE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARCHAR, value2:VARCHAR, value3:INT):DOUBLE</prototype>
   </function>
   <function parens="required">
     <name>NOW</name>
@@ -1260,55 +1673,82 @@
   </function>
   <function>
     <name>NULLIF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:BOOLEAN, expr2:BOOLEAN):BOOLEAN</prototype>
+    <prototype>(expr1:TINYINT, expr2:TINYINT):TINYINT</prototype>
+    <prototype>(expr1:SMALLINT, expr2:SMALLINT):SMALLINT</prototype>
+    <prototype>(expr1:INT, expr2:INT):INT</prototype>
+    <prototype>(expr1:BIGINT, expr2:BIGINT):BIGINT</prototype>
+    <prototype>(expr1:LARGEINT, expr2:LARGEINT):LARGEINT</prototype>
+    <prototype>(expr1:FLOAT, expr2:FLOAT):FLOAT</prototype>
+    <prototype>(expr1:DOUBLE, expr2:DOUBLE):DOUBLE</prototype>
+    <prototype>(expr1:DATE, expr2:DATE):DATE</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):DATETIME</prototype>
+    <prototype>(expr1:DECIMAL128, expr2:DECIMAL128):DECIMAL128</prototype>
+    <prototype>(expr1:DECIMAL32, expr2:DECIMAL32):DECIMAL32</prototype>
+    <prototype>(expr1:DECIMAL64, expr2:DECIMAL64):DECIMAL64</prototype>
+    <prototype>(expr1:VARCHAR, expr2:VARCHAR):VARCHAR</prototype>
+    <prototype>(expr1:BITMAP, expr2:BITMAP):BITMAP</prototype>
+    <prototype>(expr1:PERCENTILE, expr2:PERCENTILE):PERCENTILE</prototype>
+    <prototype>(expr1:HLL, expr2:HLL):HLL</prototype>
+    <prototype>(expr1:TIME, expr2:TIME):TIME</prototype>
+    <prototype>(expr1:array, expr2:array):array</prototype>
+    <prototype>(expr1:MAP, expr2:MAP):MAP</prototype>
+    <prototype>(expr1:STRUCT, expr2:STRUCT):STRUCT</prototype>
+    <prototype>(expr1:JSON, expr2:JSON):JSON</prototype>
+    <prototype>(expr1:VARIANT, expr2:VARIANT):VARIANT</prototype>
   </function>
   <function>
     <name>NULL_OR_EMPTY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):BOOLEAN</prototype>
+    <prototype>(str:array):BOOLEAN</prototype>
   </function>
   <function>
     <name>PARSE_JSON</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(string_expr:VARCHAR):JSON</prototype>
   </function>
   <function>
     <name>PARSE_URL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:VARCHAR, expr2:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>PERCENTILE_APPROX</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:DOUBLE, percentile:DOUBLE [, compression:DOUBLE]):DOUBLE</prototype>
+    <prototype>(expr:DOUBLE, percentiles:DOUBLE[] [, compression:DOUBLE]):DOUBLE[]</prototype>
   </function>
   <function>
     <name>PERCENTILE_APPROX_RAW</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:PERCENTILE, y:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>PERCENTILE_APPROX_WEIGHTED</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:DOUBLE, weight:BIGINT, percentile:DOUBLE [, compression:DOUBLE]):DOUBLE</prototype>
+    <prototype>(expr:DOUBLE, weight:BIGINT, percentiles:DOUBLE[] [, compression:DOUBLE]):DOUBLE[]</prototype>
   </function>
   <function>
     <name>PERCENTILE_CONT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:DATE, percentile:DOUBLE):DATE</prototype>
+    <prototype>(expr:DATETIME, percentile:DOUBLE):DATETIME</prototype>
+    <prototype>(expr:DOUBLE, percentile:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>PERCENTILE_DISC</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY, percentile:DOUBLE):P0</prototype>
   </function>
   <function>
     <name>PERCENTILE_DISC_LC</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:ANY, percentile:DOUBLE):P0</prototype>
   </function>
   <function>
     <name>PERCENTILE_EMPTY</name>
-    <prototype>():ANY</prototype>
+    <prototype>():PERCENTILE</prototype>
   </function>
   <function>
     <name>PERCENTILE_HASH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):PERCENTILE</prototype>
   </function>
   <function>
     <name>PERCENTILE_UNION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(percentile:PERCENTILE):PERCENTILE</prototype>
   </function>
   <function analytic="true">
     <name>PERCENT_RANK</name>
@@ -1320,43 +1760,48 @@
   </function>
   <function>
     <name>PMOD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(dividend:BIGINT, divisor:BIGINT):BIGINT</prototype>
+    <prototype>(dividend:DOUBLE, divisor:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>POSITIVE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):DOUBLE</prototype>
+    <prototype>(x:BIGINT):BIGINT</prototype>
+    <prototype>(x:DECIMAL128):DECIMAL128</prototype>
+    <prototype>(x:DECIMAL32):DECIMAL32</prototype>
+    <prototype>(x:DECIMAL64):DECIMAL64</prototype>
   </function>
   <function>
     <name>POW</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE, value2:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>POWER</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE, y:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>PREVIOUS_DAY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date_expr:DATETIME, dow:VARCHAR):DATE</prototype>
   </function>
   <function>
     <name>QUARTER</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>QUARTERS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>QUARTERS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>QUERY_ID</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>():VARCHAR</prototype>
   </function>
   <function>
     <name>RADIANS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>RAND</name>
@@ -1374,51 +1819,66 @@
   </function>
   <function>
     <name>REGEXP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR, pattern:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>REGEXP_EXTRACT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, pattern:VARCHAR, pos:BIGINT):VARCHAR</prototype>
   </function>
   <function>
     <name>REGEXP_POSITION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARCHAR, value2:VARCHAR, value3:INT, value4:INT):INT</prototype>
   </function>
   <function>
     <name>REGEXP_REPLACE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, pattern:VARCHAR, repl:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>REPEAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, count:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>REPLACE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>REPLACE_VALUE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, pattern:VARCHAR, repl:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>RETENTION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(conditions:BOOLEAN[]):BOOLEAN[]</prototype>
   </function>
   <function>
     <name>REVERSE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(param:VARCHAR):VARCHAR</prototype>
+    <prototype>(param:BOOLEAN[]):BOOLEAN[]</prototype>
+    <prototype>(param:TINYINT[]):TINYINT[]</prototype>
+    <prototype>(param:SMALLINT[]):SMALLINT[]</prototype>
+    <prototype>(param:INT[]):INT[]</prototype>
+    <prototype>(param:BIGINT[]):BIGINT[]</prototype>
+    <prototype>(param:LARGEINT[]):LARGEINT[]</prototype>
+    <prototype>(param:FLOAT[]):FLOAT[]</prototype>
+    <prototype>(param:DECIMAL32[]):DECIMAL32[]</prototype>
+    <prototype>(param:DECIMAL64[]):DECIMAL64[]</prototype>
+    <prototype>(param:DECIMAL128[]):DECIMAL128[]</prototype>
+    <prototype>(param:DOUBLE[]):DOUBLE[]</prototype>
+    <prototype>(param:VARCHAR[]):VARCHAR[]</prototype>
+    <prototype>(param:DATETIME[]):DATETIME[]</prototype>
+    <prototype>(param:DATE[]):DATE[]</prototype>
+    <prototype>(param:JSON[]):JSON[]</prototype>
+    <prototype>(param:array):array</prototype>
   </function>
   <function>
     <name>RIGHT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, len:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>ROUND</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DECIMAL128):DECIMAL128</prototype>
+    <prototype>(x:DECIMAL128, n:INT):DECIMAL128</prototype>
+    <prototype>(x:DOUBLE):BIGINT</prototype>
+    <prototype>(x:DOUBLE, n:INT):DOUBLE</prototype>
   </function>
   <function>
     <name>ROW</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:ANY...):STRUCT</prototype>
   </function>
   <function analytic="true">
     <name>ROW_NUMBER</name>
@@ -1426,47 +1886,49 @@
   </function>
   <function>
     <name>RPAD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, len:INT, pad:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>RTRIM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
+    <prototype>(str:VARCHAR, characters:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>RTRIM_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARCHAR, value2:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>SCHEMA</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>():VARCHAR</prototype>
   </function>
   <function>
     <name>SECOND</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):TINYINT</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>SECONDS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:DATETIME, value2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>SECONDS_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>SECONDS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, seconds:INT):DATETIME</prototype>
   </function>
   <function>
     <name>SEC_TO_TIME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(sec:BIGINT):TIME</prototype>
   </function>
   <function>
     <name>SESSION_ID</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>():VARCHAR</prototype>
   </function>
   <function>
     <name>SESSION_NUMBER</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(timestamp:BIGINT, timeout:INT):BIGINT</prototype>
   </function>
   <function>
     <name>SESSION_USER</name>
@@ -1474,71 +1936,67 @@
   </function>
   <function>
     <name>SHA2</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR, hash_length:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>SIGN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):FLOAT</prototype>
   </function>
   <function>
     <name>SIN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>SLEEP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:INT):BOOLEAN</prototype>
   </function>
   <function>
     <name>SM3</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>SPACE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>SPLIT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(content:VARCHAR, delimiter:VARCHAR):VARCHAR[]</prototype>
   </function>
   <function>
     <name>SPLIT_PART</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(content:VARCHAR, delimiter:VARCHAR, field:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>SQRT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>SQUARE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>STARTS_WITH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, prefix:VARCHAR):BOOLEAN</prototype>
   </function>
   <function>
     <name>STD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>STDDEV</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>STDDEV_POP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>STDDEV_SAMP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>STR2DATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>STRFTIME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, format:VARCHAR):DATE</prototype>
   </function>
   <function aggregate="true">
     <name>STRING_AGG</name>
@@ -1546,107 +2004,118 @@
   </function>
   <function>
     <name>STRLEFT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, len:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>STRRIGHT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, len:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>STRUCT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(field:ANY...):STRUCT</prototype>
   </function>
   <function>
     <name>STR_TO_DATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, format:VARCHAR):DATETIME</prototype>
   </function>
   <function>
     <name>STR_TO_MAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(content:VARCHAR[], delimiter:VARCHAR):MAP</prototype>
+    <prototype>(content:VARCHAR, delimiter:VARCHAR, map_delimiter:VARCHAR):MAP</prototype>
   </function>
   <function>
     <name>ST_ASTEXT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:VARCHAR):VARCHAR</prototype>
+    <prototype>(value:GEOGRAPHY):VARCHAR</prototype>
+    <prototype>(value:GEOMETRY):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_ASWKT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:VARCHAR):VARCHAR</prototype>
+    <prototype>(value:GEOGRAPHY):VARCHAR</prototype>
+    <prototype>(value:GEOMETRY):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_CIRCLE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(center_lng:DOUBLE, center_lat:DOUBLE, radius:DOUBLE):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_CONTAINS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARCHAR, value2:VARCHAR):BOOLEAN</prototype>
+    <prototype>(value1:GEOGRAPHY, value2:GEOGRAPHY):BOOLEAN</prototype>
+    <prototype>(value1:GEOMETRY, value2:GEOMETRY):BOOLEAN</prototype>
   </function>
   <function>
     <name>ST_DISTANCE_SPHERE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x_lng:DOUBLE, x_lat:DOUBLE, y_lng:DOUBLE, x_lat:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>ST_GEOMETRYFROMTEXT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(wkt:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_GEOMFROMTEXT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(wkt:VARCHAR):VARCHAR</prototype>
+    <prototype>(wkt:VARCHAR, crs:VARCHAR):GEOMETRY</prototype>
   </function>
   <function>
     <name>ST_LINEFROMTEXT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(wkt:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_LINESTRINGFROMTEXT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_POINT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE, y:DOUBLE):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_POLYFROMTEXT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_POLYGON</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(wkt:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_POLYGONFROMTEXT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>ST_X</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(point:VARCHAR):DOUBLE</prototype>
+    <prototype>(point:GEOGRAPHY):DOUBLE</prototype>
+    <prototype>(point:GEOMETRY):DOUBLE</prototype>
   </function>
   <function>
     <name>ST_Y</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(point:VARCHAR):DOUBLE</prototype>
+    <prototype>(point:GEOGRAPHY):DOUBLE</prototype>
+    <prototype>(point:GEOMETRY):DOUBLE</prototype>
   </function>
   <function>
     <name>SUBDATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>SUBSTITUTE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, days:INT):DATETIME</prototype>
+    <prototype>(date:DATETIME, interval:ANY):DATETIME</prototype>
   </function>
   <function>
     <name>SUBSTR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, pos:INT):VARCHAR</prototype>
+    <prototype>(str:VARCHAR, pos:INT, len:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>SUBSTRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARCHAR, value2:INT):VARCHAR</prototype>
+    <prototype>(value1:VARCHAR, value2:INT, value3:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>SUBSTRING_INDEX</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, delimiter:VARCHAR, count:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>SUBTRACT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(left:X, right:X):X</prototype>
   </function>
   <function aggregate="true">
     <name>SUM</name>
@@ -1654,79 +2123,89 @@
   </function>
   <function>
     <name>SUM_MAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(map:MAP):MAP</prototype>
   </function>
   <function>
     <name>TAN</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>TIMEDIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):TIME</prototype>
   </function>
   <function>
     <name>TIMESTAMP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:DATETIME):DATETIME</prototype>
   </function>
   <function>
     <name>TIMESTAMPADD</name>
-    <prototype>(timestamp_unit, interval:ANY, datetime_expr:ANY):ANY</prototype>
+    <prototype>(timestamp_unit, interval:INT, datetime_expr:DATETIME):DATETIME</prototype>
   </function>
   <function>
     <name>TIMESTAMPDIFF</name>
-    <prototype>(timestamp_unit, datetime_expr1:ANY, datetime_expr2:ANY):N</prototype>
+    <prototype>(timestamp_unit, datetime_expr1:DATETIME, datetime_expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>TIME_FORMAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:TIME, format:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>TIME_SLICE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(dt:DATETIME, interval:ANY [, boundary:VARCHAR]):DATETIME</prototype>
   </function>
   <function>
     <name>TIME_TO_SEC</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:TIME):BIGINT</prototype>
   </function>
   <function>
     <name>TO_BASE64</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
+    <prototype>(str:VARBINARY):VARCHAR</prototype>
   </function>
   <function>
     <name>TO_BINARY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, binary_type:VARCHAR):VARBINARY</prototype>
+    <prototype>(str:VARCHAR):VARBINARY</prototype>
   </function>
   <function>
     <name>TO_BITMAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:VARCHAR):BITMAP</prototype>
+    <prototype>(expr:BOOLEAN):BITMAP</prototype>
+    <prototype>(expr:TINYINT):BITMAP</prototype>
+    <prototype>(expr:SMALLINT):BITMAP</prototype>
+    <prototype>(expr:INT):BITMAP</prototype>
+    <prototype>(expr:BIGINT):BITMAP</prototype>
+    <prototype>(expr:LARGEINT):BITMAP</prototype>
   </function>
   <function>
     <name>TO_DATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(datetime:DATETIME):DATE</prototype>
   </function>
   <function>
     <name>TO_DATETIME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(unix_ts:BIGINT):DATETIME</prototype>
+    <prototype>(unix_ts:BIGINT, scale:INT):DATETIME</prototype>
   </function>
   <function>
     <name>TO_DAYS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATE):INT</prototype>
   </function>
   <function>
     <name>TO_TERA_DATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, format:VARCHAR):DATE</prototype>
   </function>
   <function>
     <name>TRANSFORM</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lambda_function:ANY, array:array...):array</prototype>
+    <prototype>(array:array..., lambda_function:ANY):array</prototype>
   </function>
   <function>
     <name>TRANSFORM_KEYS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lambda:ANY, map:MAP):MAP</prototype>
   </function>
   <function>
     <name>TRANSFORM_VALUES</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lambda:ANY, map:MAP):MAP</prototype>
   </function>
   <function>
     <name>TRIM</name>
@@ -1736,15 +2215,16 @@
   </function>
   <function>
     <name>TRIM_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:VARCHAR, value2:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>TRUNCATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg1:DECIMAL128, arg2:INT):DECIMAL128</prototype>
+    <prototype>(arg1:DOUBLE, arg2:INT):DOUBLE</prototype>
   </function>
   <function>
     <name>UNHEX</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>UNIX_TIMESTAMP</name>
@@ -1758,11 +2238,11 @@
   </function>
   <function>
     <name>UNNEST_BITMAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):table(unnest:BIGINT)</prototype>
   </function>
   <function>
     <name>UPPER</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>USER</name>
@@ -1794,152 +2274,157 @@
   </function>
   <function>
     <name>VARIANCE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>VARIANCE_POP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>VARIANCE_SAMP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>VARIANT_QUERY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(variant_expr:VARIANT, path:VARCHAR):VARIANT</prototype>
   </function>
   <function>
     <name>VARIANT_TYPEOF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(variant_expr:VARIANT):VARCHAR</prototype>
   </function>
   <function>
     <name>VAR_POP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>VAR_SAMP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:X):DOUBLE</prototype>
   </function>
   <function>
     <name>WEEK</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
+    <prototype>(date:DATETIME, mode:INT):INT</prototype>
   </function>
   <function>
     <name>WEEKOFYEAR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>WEEKS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>WEEKS_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>WEEKS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>WEEK_ISO</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>WINDOW_FUNNEL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(window:BIGINT, time:DATETIME, mode:INT, conditions:array):INT</prototype>
+    <prototype>(window:BIGINT, time:DATE, mode:INT, conditions:array):INT</prototype>
+    <prototype>(window:BIGINT, time:BIGINT, mode:INT, conditions:array):INT</prototype>
   </function>
   <function>
     <name>XX_HASH32</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:VARCHAR...):INT</prototype>
   </function>
   <function>
     <name>XX_HASH3_128</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:VARCHAR...):LARGEINT</prototype>
   </function>
   <function>
     <name>XX_HASH3_64</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:VARCHAR...):BIGINT</prototype>
   </function>
   <function>
     <name>XX_HASH64</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(input:VARCHAR...):BIGINT</prototype>
   </function>
   <function>
     <name>YEAR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATE):SMALLINT</prototype>
+    <prototype>(date:DATETIME):SMALLINT</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>YEARS_ADD</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:DATETIME, value2:INT):DATETIME</prototype>
   </function>
   <function>
     <name>YEARS_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>YEARS_SUB</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME, years:INT):DATETIME</prototype>
   </function>
   <!-- Public functions present in both the current StarRocks documentation and backend registry. -->
   <function>
     <name>ARRAY_REPEAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(element:ANY, count:INT):array</prototype>
   </function>
   <function>
     <name>ARRAY_TOP_N</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(array:array, count:INT):array</prototype>
   </function>
   <function>
     <name>BAR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(size:BIGINT, min:BIGINT, max:BIGINT, width:BIGINT):VARCHAR</prototype>
   </function>
   <function>
     <name>BASE64_DECODE_BINARY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARBINARY</prototype>
   </function>
   <function>
     <name>BASE64_DECODE_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>BASE64_TO_BITMAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:VARCHAR):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_SUBSET_IN_RANGE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(src:BITMAP, start_range:BIGINT, end_range:BIGINT):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_SUBSET_LIMIT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(src:BITMAP, start_range:BIGINT, limit:BIGINT):BITMAP</prototype>
   </function>
   <function>
     <name>BITMAP_TO_BASE64</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):VARCHAR</prototype>
   </function>
   <function>
     <name>BITMAP_TO_BINARY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(bitmap:BITMAP):VARBINARY</prototype>
   </function>
   <function>
     <name>CBRT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>CHAR</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(n:INT):VARCHAR</prototype>
   </function>
   <function>
     <name>CHARACTER_LENGTH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:VARCHAR):INT</prototype>
   </function>
   <function>
     <name>COSH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>CRC32</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):BIGINT</prototype>
   </function>
   <function>
     <name>CURRENT_TIMEZONE</name>
@@ -1947,135 +2432,142 @@
   </function>
   <function>
     <name>DATE_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(unit:VARCHAR, expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>DEGREES</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>EQUIWIDTH_BUCKET</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:BIGINT, min:BIGINT, max:BIGINT, buckets:BIGINT):BIGINT</prototype>
   </function>
   <function>
     <name>GET_QUERY_PROFILE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(x:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>GROUPING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(col_expr:BIGINT):BIGINT</prototype>
   </function>
   <function>
     <name>GROUPING_ID</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr:BIGINT):BIGINT</prototype>
   </function>
   <function>
     <name>HEX_DECODE_BINARY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARBINARY</prototype>
   </function>
   <function>
     <name>HEX_DECODE_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>INET_ATON</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(ipv4:VARCHAR):BIGINT</prototype>
   </function>
   <function>
     <name>JODATIME_FORMAT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:DATETIME, format:VARCHAR):VARCHAR</prototype>
+    <prototype>(value1:DATE, format:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>JSON_KEYS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_doc:JSON):JSON</prototype>
+    <prototype>(json_doc:JSON, path:VARCHAR):JSON</prototype>
   </function>
   <function>
     <name>JSON_STRING</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(json_object_expr:JSON):VARCHAR</prototype>
   </function>
   <function>
     <name>MILLISECONDS_DIFF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(expr1:DATETIME, expr2:DATETIME):BIGINT</prototype>
   </function>
   <function>
     <name>REGEXP_COUNT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, pattern:VARCHAR):BIGINT</prototype>
   </function>
   <function>
     <name>REGEXP_EXTRACT_ALL</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, pattern:VARCHAR, pos:BIGINT):VARCHAR[]</prototype>
   </function>
   <function>
     <name>REGEXP_SPLIT</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, pattern:VARCHAR):VARCHAR[]</prototype>
+    <prototype>(str:VARCHAR, pattern:VARCHAR, max_split:INT):VARCHAR[]</prototype>
   </function>
   <function>
     <name>SINH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>STR_TO_JODATIME</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, format:VARCHAR):DATETIME</prototype>
   </function>
   <function>
     <name>STRCMP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(lhs:VARCHAR, rhs:VARCHAR):INT</prototype>
   </function>
   <function>
     <name>STRPOS</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, substr:VARCHAR):BIGINT</prototype>
+    <prototype>(str:VARCHAR, substr:VARCHAR, instance:INT):BIGINT</prototype>
   </function>
   <function>
     <name>SUB_BITMAP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(src:BITMAP, offset:BIGINT, len:BIGINT):BITMAP</prototype>
   </function>
   <function>
     <name>TANH</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(arg:DOUBLE):DOUBLE</prototype>
   </function>
   <function>
     <name>TO_DATETIME_NTZ</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(unix_ts:BIGINT):DATETIME</prototype>
+    <prototype>(unix_ts:BIGINT, scale:INT):DATETIME</prototype>
   </function>
   <function>
     <name>TO_ISO8601</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value:DATETIME):VARCHAR</prototype>
+    <prototype>(value:DATE):VARCHAR</prototype>
   </function>
   <function>
     <name>TO_JSON</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(any_value:MAP):JSON</prototype>
+    <prototype>(any_value:STRUCT):JSON</prototype>
   </function>
   <function>
     <name>TO_TERA_TIMESTAMP</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, format:VARCHAR):DATETIME</prototype>
   </function>
   <function>
     <name>TOKENIZE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(tokenizer_name:VARCHAR, content:VARCHAR):VARCHAR[]</prototype>
   </function>
   <function>
     <name>TRANSLATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(source:VARCHAR, from_string:VARCHAR, to_string:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>UCASE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>URL_DECODE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>URL_ENCODE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>URL_EXTRACT_HOST</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>URL_EXTRACT_PARAMETER</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(str:VARCHAR, name:VARCHAR):VARCHAR</prototype>
   </function>
   <function>
     <name>VERSION</name>
@@ -2083,46 +2575,33 @@
   </function>
   <function>
     <name>WEEKDAY</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
   </function>
   <function>
     <name>YEARWEEK</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>_COMBINE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>_IF</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>_MERGE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>_STATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>_STATE_MERGE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>_STATE_UNION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
-  </function>
-  <function>
-    <name>_UNION</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(date:DATETIME):INT</prototype>
+    <prototype>(date:DATETIME, mode:INT):INT</prototype>
   </function>
   <function>
     <name>__ICEBERG_TRANSFORM_BUCKET</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:INT, value2:INT):INT</prototype>
+    <prototype>(value1:BIGINT, value2:INT):INT</prototype>
+    <prototype>(value1:DATE, value2:INT):INT</prototype>
+    <prototype>(value1:DATETIME, value2:INT):INT</prototype>
+    <prototype>(value1:VARCHAR, value2:INT):INT</prototype>
+    <prototype>(value1:VARBINARY, value2:INT):INT</prototype>
+    <prototype>(value1:DECIMAL32, value2:INT):INT</prototype>
+    <prototype>(value1:DECIMAL64, value2:INT):INT</prototype>
+    <prototype>(value1:DECIMAL128, value2:INT):INT</prototype>
   </function>
   <function>
     <name>__ICEBERG_TRANSFORM_TRUNCATE</name>
-    <prototype>(arg:ANY...):ANY</prototype>
+    <prototype>(value1:INT, value2:INT):INT</prototype>
+    <prototype>(value1:BIGINT, value2:INT):BIGINT</prototype>
+    <prototype>(value1:DECIMAL32, value2:INT):DECIMAL32</prototype>
+    <prototype>(value1:DECIMAL64, value2:INT):DECIMAL64</prototype>
+    <prototype>(value1:DECIMAL128, value2:INT):DECIMAL128</prototype>
+    <prototype>(value1:VARCHAR, value2:INT):VARCHAR</prototype>
+    <prototype>(value1:VARBINARY, value2:INT):VARBINARY</prototype>
   </function>
 </functions>

@@ -32,11 +32,9 @@
 
     <change-notes><![CDATA[
         <ul>
-            <li>Fixed missing clause keyword completion, including WHERE, GROUP BY, ORDER BY, JOIN, and UNION.</li>
-            <li>Completion now inserts complete keyword phrases such as GROUP BY, ORDER BY, and PARTITION BY in window specifications, without duplicating existing trailing keywords.</li>
-            <li>Improved incomplete query recovery while preserving source tables and subsequent statements.</li>
-            <li>Added optional completion diagnostics under Settings | Tools | StarRocks to help investigate slow or missing suggestions.</li>
-            <li>Replaced deprecated thread ID API calls in completion diagnostics.</li>
+            <li>Replaced generic function signatures with named parameters, concrete argument and return types, and overloads.</li>
+            <li>Improved optional and variadic parameters, array element types, and SQL interval arguments while preserving completion insertion and caret behavior.</li>
+            <li>Removed non-callable constants and aggregate-state suffixes from function completion.</li>
         </ul>
     ]]></change-notes>
 
