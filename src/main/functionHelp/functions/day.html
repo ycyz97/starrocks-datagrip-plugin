@@ -1,25 +1,28 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>day</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>day</title></head><body>
 <h2>day</h2>
 <p>Extracts the day part of a date or datetime expression and returns a value that ranges from 1 to 31.</p>
 <p>The <code>date</code> parameter must be of the DATE or DATETIME type.</p>
-<h3>Syntax</h3>
-<pre><code>INT DAY(DATETIME|DATE date)</code></pre>
-<h3>Examples</h3>
-<pre><code>MySQL &gt; select day('1987-01-31');
+<h2>Syntax</h2>
+<pre><code>INT DAY(DATETIME|DATE date)
+</code></pre>
+<h2>Examples</h2>
+<pre><code>MySQL &gt; select day(&#39;1987-01-31&#39;);
 +----------------------------+
-| day('1987-01-31 00:00:00') |
+| day(&#39;1987-01-31 00:00:00&#39;) |
 +----------------------------+
 |                         31 |
 +----------------------------+
 
-MySQL &gt; select day('1987-01-31 20:10:59');
+MySQL &gt; select day(&#39;1987-01-31 20:10:59&#39;);
 +----------------------------+
-| day('1987-01-31 20:10:59') |
+| day(&#39;1987-01-31 20:10:59&#39;) |
 +----------------------------+
 |                         31 |
-+----------------------------+</code></pre>
-<h3>keywords</h3>
++----------------------------+
+</code></pre>
+<h2>keywords</h2>
 <p>DAY, day</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/day.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/day.md">StarRocks documentation</a></p>
 </body></html>

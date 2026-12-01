@@ -1,52 +1,92 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>next_day</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>next_day</title></head><body>
 <h2>next_day</h2>
-<p>Returns the date of the first specified day of week (DOW) that occurs after the input date (DATE or DATETIME). For example, <code>next_day('2023-04-06', 'Monday')</code> returns the date of the next Monday that occurred after '2023-04-06'.</p>
-<p>This function is supported from v3.1. It is the opposite of previous_day.</p>
-<h3>Syntax</h3>
-<pre><code>DATE next_day(DATETIME|DATE date_expr, VARCHAR dow)</code></pre>
-<h3>Parameters</h3>
+<p>Returns the date of the first specified day of week (DOW) that occurs after the input date (DATE or DATETIME). For example, <code>next_day(&#39;2023-04-06&#39;, &#39;Monday&#39;)</code> returns the date of the next Monday that occurred after &#39;2023-04-06&#39;.</p>
+<p>This function is supported from v3.1. It is the opposite of <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/previous_day.md">previous_day</a>.</p>
+<h2>Syntax</h2>
+<pre><code>DATE next_day(DATETIME|DATE date_expr, VARCHAR dow)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>date_expr</code>: the input date. It must be a valid DATE or DATETIME expression.</li>
-<li><code>dow</code>: the day of week. Valid values include a number of abbreviations which are case-sensitive:</li>
+<li><p><code>date_expr</code>: the input date. It must be a valid DATE or DATETIME expression.</p>
+</li>
+<li><p><code>dow</code>: the day of week. Valid values include a number of abbreviations which are case-sensitive:</p>
+<table>
+<thead>
+<tr>
+<th>DOW_FULL</th>
+<th>DOW_2</th>
+<th align="center">DOW_3</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sunday</td>
+<td>Su</td>
+<td align="center">Sun</td>
+</tr>
+<tr>
+<td>Monday</td>
+<td>Mo</td>
+<td align="center">Mon</td>
+</tr>
+<tr>
+<td>Tuesday</td>
+<td>Tu</td>
+<td align="center">Tue</td>
+</tr>
+<tr>
+<td>Wednesday</td>
+<td>We</td>
+<td align="center">Wed</td>
+</tr>
+<tr>
+<td>Thursday</td>
+<td>Th</td>
+<td align="center">Thu</td>
+</tr>
+<tr>
+<td>Friday</td>
+<td>Fr</td>
+<td align="center">Fri</td>
+</tr>
+<tr>
+<td>Saturday</td>
+<td>Sa</td>
+<td align="center">Sat</td>
+</tr>
+</tbody></table>
+</li>
 </ul>
-<pre><code>| DOW_FULL  | DOW_2 | DOW_3 |</code></pre>
-<pre><code>| --------- | ----- |:-----:|</code></pre>
-<pre><code>| Sunday    | Su    | Sun   |</code></pre>
-<pre><code>| Monday    | Mo    | Mon   |</code></pre>
-<pre><code>| Tuesday   | Tu    | Tue   |</code></pre>
-<pre><code>| Wednesday | We    | Wed   |</code></pre>
-<pre><code>| Thursday  | Th    | Thu   |</code></pre>
-<pre><code>| Friday    | Fr    | Fri   |</code></pre>
-<pre><code>| Saturday  | Sa    | Sat   |</code></pre>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a DATE value.</p>
 <p>Any invalid <code>dow</code> will cause an error. <code>dow</code> is case-sensitive.</p>
 <p>Returns NULL if an invalid date or a NULL argument is passed in.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>-- Return the date of the next Monday that occurred after 2023-04-06. 2023-04-06 is Thursday and the date of the next Monday is 2023-04-10.
 
-MySQL &gt; select next_day('2023-04-06', 'Monday');
+MySQL &gt; select next_day(&#39;2023-04-06&#39;, &#39;Monday&#39;);
 +----------------------------------+
-| next_day('2023-04-06', 'Monday') |
+| next_day(&#39;2023-04-06&#39;, &#39;Monday&#39;) |
 +----------------------------------+
 | 2023-04-10                       |
 +----------------------------------+
 
-MySQL &gt; select next_day('2023-04-06', 'Tue');
+MySQL &gt; select next_day(&#39;2023-04-06&#39;, &#39;Tue&#39;);
 +-------------------------------+
-| next_day('2023-04-06', 'Tue') |
+| next_day(&#39;2023-04-06&#39;, &#39;Tue&#39;) |
 +-------------------------------+
 | 2023-04-11                    |
 +-------------------------------+
 
-MySQL &gt; select next_day('2023-04-06 20:13:14', 'Fr');
+MySQL &gt; select next_day(&#39;2023-04-06 20:13:14&#39;, &#39;Fr&#39;);
 +---------------------------------------+
-| next_day('2023-04-06 20:13:14', 'Fr') |
+| next_day(&#39;2023-04-06 20:13:14&#39;, &#39;Fr&#39;) |
 +---------------------------------------+
 | 2023-04-07                            |
-+---------------------------------------+</code></pre>
-<h3>keyword</h3>
++---------------------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>NEXT_DAY, NEXT</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/next_day.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/next_day.md">StarRocks documentation</a></p>
 </body></html>

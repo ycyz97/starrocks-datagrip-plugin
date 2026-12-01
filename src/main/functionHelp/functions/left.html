@@ -1,17 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>left</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>left</title></head><body>
 <h2>left</h2>
-<p>This function returns a specified number of characters from the left side of a given string. The unit for length: utf8 character.<br>Note: This function is also named as strleft.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR left(VARCHAR str,INT len)</code></pre>
-<h3>Examples</h3>
+<p>This function returns a specified number of characters from the left side of a given string. The unit for length: utf8 character.
+Note: This function is also named as <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/strleft.md">strleft</a>.</p>
+<h2>Syntax</h2>
+<pre><code>VARCHAR left(VARCHAR str,INT len)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select left(&quot;Hello starrocks&quot;,5);
 +----------------------------+
-| left('Hello starrocks', 5) |
+| left(&#39;Hello starrocks&#39;, 5) |
 +----------------------------+
 | Hello                      |
-+----------------------------+</code></pre>
-<h3>keyword</h3>
++----------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>LEFT</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/left.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/left.md">StarRocks documentation</a></p>
 </body></html>

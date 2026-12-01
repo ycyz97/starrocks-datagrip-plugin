@@ -18,8 +18,8 @@
 <li>如果 <code>shift</code> 小于 0，则返回 0。</li>
 <li>对于任意 <code>value</code> 值，如果 <code>shift</code> 等于 0，则返回原本的 <code>value</code> 值。</li>
 <li>如果 <code>value</code> 等于 0，则固定返回 0。</li>
-<li>如果 <code>value</code> 为非整型的数值，会转换为整数进行运算。参见<a href="#%E7%A4%BA%E4%BE%8B">示例</a>。</li>
-<li>如果 <code>value</code> 为 STRING 类型，会转换为整数进行运算。如果 STRING 无法转换为整数，则作为 NULL 处理。参见<a href="#%E7%A4%BA%E4%BE%8B">示例</a>。</li>
+<li>如果 <code>value</code> 为非整型的数值，会转换为整数进行运算。参见<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bit_shift_right_logical.md#%E7%A4%BA%E4%BE%8B">示例</a>。</li>
+<li>如果 <code>value</code> 为 STRING 类型，会转换为整数进行运算。如果 STRING 无法转换为整数，则作为 NULL 处理。参见<a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bit_shift_right_logical.md#%E7%A4%BA%E4%BE%8B">示例</a>。</li>
 </ul>
 <h2>示例</h2>
 <p>执行逻辑右移。</p>
@@ -57,5 +57,5 @@ SELECT bit_shift_right_logical(cast(&#39;-2&#39; AS INTEGER(32)), 1);
 <li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bit_shift_right.md">bit_shift_right</a></li>
 </ul>
 
-<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bit_shift_right_logical.md">StarRocks 官方中文文档</a></p>
+<p><b>来源：</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/bit-functions/bit_shift_right_logical.md">StarRocks documentation</a></p>
 </body></html>

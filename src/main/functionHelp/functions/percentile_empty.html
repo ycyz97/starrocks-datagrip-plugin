@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>percentile_empty</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>percentile_empty</title></head><body>
 <h2>percentile_empty</h2>
-<p>Constructs a PERCENTILE value, which is used to fill in null values for data loading using Stream Load or INSERT INTO.</p>
-<h3>Syntax</h3>
-<pre><code>PERCENTILE_EMPTY();</code></pre>
-<h3>Parameters</h3>
+<p>Constructs a PERCENTILE value, which is used to fill in null values for data loading using <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/loading/StreamLoad.md">Stream Load</a> or <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/loading/InsertInto.md">INSERT INTO</a>.</p>
+<h2>Syntax</h2>
+<pre><code>PERCENTILE_EMPTY();
+</code></pre>
+<h2>Parameters</h2>
 <p>None</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a PERCENTILE value.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Create a table. The <code>percent</code> column is a PERCENTILE column.</p>
 <pre><code>CREATE TABLE `aggregate_tbl` (
   `site_id` largeint(40) NOT NULL COMMENT &quot;id of site&quot;,
@@ -20,9 +21,12 @@
 AGGREGATE KEY(`site_id`, `date`, `city_code`)
 COMMENT &quot;OLAP&quot;
 DISTRIBUTED BY HASH(`site_id`)
-PROPERTIES (&quot;replication_num&quot; = &quot;3&quot;);</code></pre>
+PROPERTIES (&quot;replication_num&quot; = &quot;3&quot;);
+</code></pre>
 <p>Insert data into the table.</p>
 <pre><code>INSERT INTO aggregate_tbl VALUES
-(5, '2020-02-23', 'city_code', 555, percentile_empty());</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/percentile-functions/percentile_empty.md">StarRocks documentation</a></p>
+(5, &#39;2020-02-23&#39;, &#39;city_code&#39;, 555, percentile_empty());
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/percentile-functions/percentile_empty.md">StarRocks documentation</a></p>
 </body></html>

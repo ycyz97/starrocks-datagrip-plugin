@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>bitmap_to_array</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>bitmap_to_array</title></head><body>
 <h2>bitmap_to_array</h2>
 <p>Converts a BITMAP into a BIGINT array.</p>
-<h3>Syntax</h3>
-<pre><code> ARRAY&lt;BIGINT&gt; BITMAP_TO_ARRAY (bitmap)</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code> ARRAY&lt;BIGINT&gt; BITMAP_TO_ARRAY (bitmap)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>bitmap</code>: the bitmap you want to convert.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a BIGINT array.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>select bitmap_to_array(bitmap_from_string(&quot;1, 7&quot;));
 +----------------------------------------------+
-| bitmap_to_array(bitmap_from_string('1, 7'))  |
+| bitmap_to_array(bitmap_from_string(&#39;1, 7&#39;))  |
 +----------------------------------------------+
 | [1,7]                                        |
 +----------------------------------------------+
@@ -21,6 +22,8 @@ select bitmap_to_array(NULL);
 | bitmap_to_array(NULL) |
 +-----------------------+
 | NULL                  |
-+-----------------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/bitmap-functions/bitmap_to_array.md">StarRocks documentation</a></p>
++-----------------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/bitmap-functions/bitmap_to_array.md">StarRocks documentation</a></p>
 </body></html>

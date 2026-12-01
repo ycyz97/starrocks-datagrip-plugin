@@ -1,29 +1,33 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>reverse</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>reverse</title></head><body>
 <h2>reverse</h2>
 <p>Reverses a string or array. Returns a string or array with the characters in the string or array elements in reverse order.</p>
-<h3>Syntax</h3>
-<pre><code>reverse(param)</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>reverse(param)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>param</code>: the string or array to reverse. It can be of the VARCHAR, CHAR, or ARRAY type.</p>
-<p>Currently, this function supports only one-dimensional arrays and the array elements cannot be of the DECIMAL type. This function supports the following types of array elements: BOOLEAN, TINYINT, SMALLINT, INT, BIGINT, LARGEINT, FLOAT, DOUBLE, VARCHAR, DECIMALV2, DATETIME, DATE, and JSON. <b>JSON is supported from 2.5.</b></p>
-<h3>Return value</h3>
+<p>Currently, this function supports only one-dimensional arrays and the array elements cannot be of the DECIMAL type. This function supports the following types of array elements: BOOLEAN, TINYINT, SMALLINT, INT, BIGINT, LARGEINT, FLOAT, DOUBLE, VARCHAR, DECIMALV2, DATETIME, DATE, and JSON. <strong>JSON is supported from 2.5.</strong></p>
+<h2>Return value</h2>
 <p>The return type is the same as <code>param</code>.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Reverse a string.</p>
-<pre><code>MySQL &gt; SELECT REVERSE('hello');
+<pre><code>MySQL &gt; SELECT REVERSE(&#39;hello&#39;);
 +------------------+
-| REVERSE('hello') |
+| REVERSE(&#39;hello&#39;) |
 +------------------+
 | olleh            |
 +------------------+
-1 row in set (0.00 sec)</code></pre>
+1 row in set (0.00 sec)
+</code></pre>
 <p>Example 2: Reverse an array.</p>
 <pre><code>MYSQL&gt; SELECT REVERSE([4,1,5,8]);
 +--------------------+
 | REVERSE([4,1,5,8]) |
 +--------------------+
 | [8,5,1,4]          |
-+--------------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/array-functions/reverse.md">StarRocks documentation</a></p>
++--------------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/array-functions/reverse.md">StarRocks documentation</a></p>
 </body></html>

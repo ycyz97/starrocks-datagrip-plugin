@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>bitmap_agg</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>bitmap_agg</title></head><body>
 <h2>bitmap_agg</h2>
 <p>Aggregates values (excluding NULLs) in a column into a bitmap (multiple rows into one row).</p>
-<h3>Syntax</h3>
-<pre><code>BITMAP_AGG(col)</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>BITMAP_AGG(col)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>col</code>: the column whose values you want to aggregate. It must evaluate to BOOLEAN, TINYINT, SMALLINT, INT, BIGINT, and LARGEINT.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the BITMAP type.</p>
-<h3>Usage notes</h3>
+<h2>Usage notes</h2>
 <p>If the value in a row is less than 0 or greater than 18446744073709551615, the value will be ignored and not added to the Bitmap (see Example 3).</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Take the following data table as an example:</p>
 <pre><code>mysql&gt; CREATE TABLE t1_test (
     c1 int,
@@ -43,29 +44,34 @@ select * from t1_test order by c1;
 |    4 | NULL | NULL | NULL |  NULL | NULL                 |
 |    5 |    1 |  -11 | -111 | -1111 | -11111               |
 |    6 | NULL | NULL | NULL |  NULL | 36893488147419103232 |
-+------+------+------+------+-------+----------------------+</code></pre>
++------+------+------+------+-------+----------------------+
+</code></pre>
 <p>Example 1: Aggregate values in column <code>c1</code> into one bitmap.</p>
 <pre><code>mysql&gt; select bitmap_to_string(bitmap_agg(c1)) from t1_test;
 +----------------------------------+
 | bitmap_to_string(bitmap_agg(c1)) |
 +----------------------------------+
 | 1,2,3,4,5,6                      |
-+----------------------------------+</code></pre>
++----------------------------------+
+</code></pre>
 <p>Example 2: Aggregate values in column <code>c2</code> into one bitmap (NULLs are ignored).</p>
 <pre><code>mysql&gt; SELECT BITMAP_TO_STRING(BITMAP_AGG(c2)) FROM t1_test;
 +----------------------------------+
 | bitmap_to_string(bitmap_agg(c2)) |
 +----------------------------------+
 | 0,1                              |
-+----------------------------------+</code></pre>
++----------------------------------+
+</code></pre>
 <p>Example 3: Aggregate values in column <code>c6</code> into one bitmap (the last two values that exceed the value range are ignored).</p>
 <pre><code>mysql&gt; select bitmap_to_string(bitmap_agg(c6)) from t1_test;
 +----------------------------------+
 | bitmap_to_string(bitmap_agg(c6)) |
 +----------------------------------+
 | 11111,22222,33333                |
-+----------------------------------+</code></pre>
-<h3>Keywords</h3>
++----------------------------------+
+</code></pre>
+<h2>Keywords</h2>
 <p>BITMAP_AGG, BITMAP</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/bitmap-functions/bitmap_agg.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/bitmap-functions/bitmap_agg.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,8 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8"><title>character_length</title></head><body>
 <h2>character_length</h2>
-<p>返回字符串的长度。</p>
-<p>该函数为 char_length() 函数的别名，请参考 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/char_length.md">char_length</a>。</p>
-<pre><code>SELECT CHARACTER_LENGTH('StarRocks'); -- 9</code></pre>
-<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/character_length.md">StarRocks 官方中文文档</a></p>
+<p>返回字符串的字符数。该函数是 CHAR_LENGTH 的别名。对于 UTF-8 多字节字符，按字符而不是字节计数。</p>
+<h2>语法</h2>
+<pre><code>CHARACTER_LENGTH(string)
+</code></pre>
+<h2>参数</h2>
+<p><code>string</code>：要计算字符数的字符串表达式。</p>
+<h2>返回值</h2>
+<p>返回字符串的字符数。</p>
+<h2>示例</h2>
+<pre><code>SELECT CHARACTER_LENGTH(&#39;StarRocks&#39;); -- 9
+</code></pre>
+
+<p><b>来源：</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/string-functions/character_length.md">StarRocks documentation</a></p>
 </body></html>

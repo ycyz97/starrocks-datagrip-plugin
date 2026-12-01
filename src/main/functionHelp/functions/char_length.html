@@ -1,17 +1,20 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>char_length</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>char_length</title></head><body>
 <h2>char_length</h2>
 <p>This function returns the length of a string. For multi-byte characters, it returns the number of characters. It currently only supports utf8 coding. Note: This function is also named as character_length.</p>
-<h3>Syntax</h3>
-<pre><code>INT char_length(VARCHAR str)</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>INT char_length(VARCHAR str)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select char_length(&quot;abc&quot;);
 +--------------------+
-| char_length('abc') |
+| char_length(&#39;abc&#39;) |
 +--------------------+
 |                  3 |
-+--------------------+</code></pre>
-<h3>keyword</h3>
++--------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>CHAR_LENGTH, CHARACTER_LENGTH</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/char_length.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/char_length.md">StarRocks documentation</a></p>
 </body></html>

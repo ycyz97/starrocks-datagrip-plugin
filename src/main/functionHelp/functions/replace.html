@@ -1,62 +1,64 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>replace</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>replace</title></head><body>
 <h2>replace</h2>
 <p>Replaces all occurrences of characters in a string with another string. This function performs a case-sensitive match when searching for <code>pattern</code>.</p>
 <p>This function is supported from v3.0.</p>
-<p>Note: Prior to 3.0, this function was implemented as regexp_replace.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR replace(VARCHAR str, VARCHAR pattern, VARCHAR repl)</code></pre>
-<h3>Parameters</h3>
+<p>Note: Prior to 3.0, this function was implemented as <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/like-predicate-functions/regexp_replace.md">regexp_replace</a>.</p>
+<h2>Syntax</h2>
+<pre><code>VARCHAR replace(VARCHAR str, VARCHAR pattern, VARCHAR repl)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>str</code>: the original string.</li>
+<li><p><code>str</code>: the original string.</p>
+</li>
+<li><p><code>pattern</code>: the characters to replace. Note that this is not a regular expression.</p>
+</li>
+<li><p><code>repl</code>: the string used to replace characters in <code>pattern</code>.</p>
+</li>
 </ul>
-<ul>
-<li><code>pattern</code>: the characters to replace. Note that this is not a regular expression.</li>
-</ul>
-<ul>
-<li><code>repl</code>: the string used to replace characters in <code>pattern</code>.</li>
-</ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a string with the specified characters replaced.</p>
 <p>If any argument is NULL, the result is NULL.</p>
 <p>If no matching characters are found, the original string is returned.</p>
-<h3>Examples</h3>
-<pre><code>-- Replace '.' in 'a.b.c' with '+'.
+<h2>Examples</h2>
+<pre><code>-- Replace &#39;.&#39; in &#39;a.b.c&#39; with &#39;+&#39;.
 
-MySQL &gt; SELECT replace('a.b.c', '.', '+');
+MySQL &gt; SELECT replace(&#39;a.b.c&#39;, &#39;.&#39;, &#39;+&#39;);
 +----------------------------+
-| replace('a.b.c', '.', '+') |
+| replace(&#39;a.b.c&#39;, &#39;.&#39;, &#39;+&#39;) |
 +----------------------------+
 | a+b+c                      |
 +----------------------------+
 
 -- No matching characters are found and the original string is returned.
 
-MySQL &gt; SELECT replace('a b c', '', '*');
+MySQL &gt; SELECT replace(&#39;a b c&#39;, &#39;&#39;, &#39;*&#39;);
 +----------------------------+
-| replace('a b c', '', '*') |
+| replace(&#39;a b c&#39;, &#39;&#39;, &#39;*&#39;) |
 +----------------------------+
 | a b c                      |
 +----------------------------+
 
--- Replace 'like' with an empty string.
+-- Replace &#39;like&#39; with an empty string.
 
-MySQL &gt; SELECT replace('We like StarRocks', 'like', '');
+MySQL &gt; SELECT replace(&#39;We like StarRocks&#39;, &#39;like&#39;, &#39;&#39;);
 +------------------------------------------+
-| replace('We like StarRocks', 'like', '') |
+| replace(&#39;We like StarRocks&#39;, &#39;like&#39;, &#39;&#39;) |
 +------------------------------------------+
 | We  StarRocks                            |
 +------------------------------------------+
 
 -- No matching characters are found and the original string is returned.
 
-MySQL &gt; SELECT replace('He is awesome', 'handsome', 'smart');
+MySQL &gt; SELECT replace(&#39;He is awesome&#39;, &#39;handsome&#39;, &#39;smart&#39;);
 +-----------------------------------------------+
-| replace('He is awesome', 'handsome', 'smart') |
+| replace(&#39;He is awesome&#39;, &#39;handsome&#39;, &#39;smart&#39;) |
 +-----------------------------------------------+
 | He is awesome                                 |
-+-----------------------------------------------+</code></pre>
-<h3>keywords</h3>
++-----------------------------------------------+
+</code></pre>
+<h2>keywords</h2>
 <p>REPLACE, replace</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/replace.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/replace.md">StarRocks documentation</a></p>
 </body></html>

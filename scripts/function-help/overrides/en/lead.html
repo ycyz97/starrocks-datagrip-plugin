@@ -1,0 +1,108 @@
+<h2>lead</h2>
+<p>Returns the value of the row that leads the current row by <code>offset</code> rows. This function is often used to compare values between rows and filter data.</p>
+<p>Data types that can be queried by <code>LEAD()</code> are the same as those supported by LAG().</p>
+<h3>Syntax</h3>
+<pre><code>LEAD(expr [IGNORE NULLS] [, offset[, default]])
+OVER([&lt;partition_by_clause&gt;] [&lt;order_by_clause&gt;])</code></pre>
+<h3>Parameters</h3>
+<ul>
+<li><code>expr</code>: the field you want to compute.</li>
+<li><code>offset</code>: the offset. It must be a positive integer. If this parameter is not specified, 1 is the default.</li>
+<li><code>default</code>: the default value returned if no matching row is found. If this parameter is not specified, NULL is the default. <code>default</code> supports any expression whose type is compatible with <code>expr</code>, since version 4.0, default no longer has to be a constant—it can be a column name.</li>
+<li><code>IGNORE NULLS</code> is supported from v3.0. It is used to determine whether NULL values of <code>expr</code> are included in the result. By default, NULL values are included when <code>offset</code> rows are counted, which means NULL is returned if the value of the destination row is NULL. See Example 1. If you specify IGNORE NULLS, NULL values are ignored when <code>offset</code> rows are counted and the system continues to search for <code>offset</code> non-null values. If <code>offset</code> non-null values cannot be found, NULL or <code>default</code> (if specified) is returned. See Example 2.</li>
+</ul>
+<h3>Examples</h3>
+<h3>Example 1: IGNORE NULLS is not specified</h3>
+<p>Create a table and insert values:</p>
+<pre><code>CREATE TABLE test_tbl (col_1 INT, col_2 INT)
+DISTRIBUTED BY HASH(col_1);
+
+INSERT INTO test_tbl VALUES
+    (1, NULL),
+    (2, 4),
+    (3, NULL),
+    (4, 2),
+    (5, NULL),
+    (6, 7),
+    (7, 6),
+    (8, 5),
+    (9, NULL),
+    (10, NULL);</code></pre>
+<p>Query data from this table, where <code>offset</code> is 2, which means traversing the subsequent two rows; <code>default</code> is 0, which means 0 is returned if no matching rows are found.</p>
+<p>Output:</p>
+<pre><code>SELECT col_1, col_2, LEAD(col_2,2,0) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+----------------------------------------------+
+| col_1 | col_2 | lead(col_2, 2, 0) OVER (ORDER BY col_1 ASC ) |
++-------+-------+----------------------------------------------+
+|     1 |  NULL |                                         NULL |
+|     2 |     4 |                                            2 |
+|     3 |  NULL |                                         NULL |
+|     4 |     2 |                                            7 |
+|     5 |  NULL |                                            6 |
+|     6 |     7 |                                            5 |
+|     7 |     6 |                                         NULL |
+|     8 |     5 |                                         NULL |
+|     9 |  NULL |                                            0 |
+|    10 |  NULL |                                            0 |
++-------+-------+----------------------------------------------+</code></pre>
+<p>For the first row, the value two rows forward is NULL and NULL is returned because NULL values are allowed.</p>
+<p>For the last two rows, no subsequent two rows exist and the default value 0 is returned.</p>
+<h3>Example 2: IGNORE NULLS is specified</h3>
+<p>Use the preceding table and parameter settings.</p>
+<pre><code>SELECT col_1, col_2, LEAD(col_2 IGNORE NULLS,2,0) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+----------------------------------------------+
+| col_1 | col_2 | lead(col_2, 2, 0) OVER (ORDER BY col_1 ASC ) |
++-------+-------+----------------------------------------------+
+|     1 |  NULL |                                            2 |
+|     2 |     4 |                                            7 |
+|     3 |  NULL |                                            7 |
+|     4 |     2 |                                            6 |
+|     5 |  NULL |                                            6 |
+|     6 |     7 |                                            5 |
+|     7 |     6 |                                            0 |
+|     8 |     5 |                                            0 |
+|     9 |  NULL |                                            0 |
+|    10 |  NULL |                                            0 |
++-------+-------+----------------------------------------------+</code></pre>
+<p>For rows 7 to 10, the system cannot find two non-null values in the subsequent rows and the default value 0 is returned.</p>
+<p>For the first row, the value two rows forward is NULL and NULL is ignored because IGNORE NULLS is specified. The system continues to search for the second non-null value and 2 in row 4 is returned.</p>
+<h3>Example 3: Setting the default value in LEAD() to a column name</h3>
+<p>Use the preceding table and parameter settings.</p>
+<pre><code>SELECT col_1, col_2, LEAD(col_2 ,2,col_1) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+--------------------------------------------------+
+| col_1 | col_2 | lead(col_2, 2, col_1) OVER (ORDER BY col_1 ASC ) |
++-------+-------+--------------------------------------------------+
+|     1 |  NULL |                                             NULL |
+|     2 |     4 |                                                2 |
+|     3 |  NULL |                                             NULL |
+|     4 |     2 |                                                7 |
+|     5 |  NULL |                                                6 |
+|     6 |     7 |                                                5 |
+|     7 |     6 |                                             NULL |
+|     8 |     5 |                                             NULL |
+|     9 |  NULL |                                                9 |
+|    10 |  NULL |                                               10 |
++-------+-------+--------------------------------------------------+</code></pre>
+<p>As you can see, for rows 9 and 10 there are not two non-NULL values when scanning forward, so the default returned is the current row’s col_1 value.</p>
+<p>All other rows behave the same as in Example 1.</p>
+<h3>Example 4: Using LEAD() with ARRAY types</h3>
+<p>Use the same table from LAG() Example 4:</p>
+<pre><code>SELECT col_1, arr1, LEAD(arr1, 2, arr2) OVER (ORDER BY col_1) AS lead_result
+FROM test_array_value;</code></pre>
+<p>Output:</p>
+<pre><code>+-------+--------+-------------+
+| col_1 | arr1   | lead_result |
++-------+--------+-------------+
+|     1 | [1,11] | [3,33]      |
+|     2 | [2,22] | NULL        |
+|     3 | [3,33] | [5,55]      |
+|     4 | NULL   | [6,66]      |
+|     5 | [5,55] | [105,115]   |
+|     6 | [6,66] | [106,116]   |
++-------+--------+-------------+</code></pre>
+<p>For the last two rows, no subsequent two rows exist, so the default value from <code>arr2</code> is returned.</p>
+<h3>keyword</h3>
+<p>LEAD</p>

@@ -1,20 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>dsqrt</title></head><body>
-<h2>sqrt, dsqrt</h2>
+<html lang="en"><head><meta charset="UTF-8"><title>dsqrt</title></head><body>
+<h2>dsqrt</h2>
 <p>Calculates the square root of a value. dsqrt is same as sqrt.</p>
-<h3>Syntax</h3>
-<pre><code>DOUBLE SQRT(DOUBLE x);
-DOUBLE DSQRT(DOUBLE x);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>DOUBLE dsqrt(DOUBLE x);
+DOUBLE DSQRT(DOUBLE x);
+</code></pre>
+<h2>Parameters</h2>
 <p><code>x</code>: You can specify only a numeric value. This function converts the numeric value into a DOUBLE value before calculation.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the DOUBLE data type.</p>
-<h3>Usage notes</h3>
+<h2>Usage notes</h2>
 <p>If you specify a non-numeric value, this function returns <code>NULL</code>.</p>
-<h3>Examples</h3>
-<pre><code>mysql&gt; select sqrt(3.14);
+<h2>Examples</h2>
+<pre><code>mysql&gt; select dsqrt(3.14);
 +-------------------+
-| sqrt(3.14)        |
+| dsqrt(3.14)        |
 +-------------------+
 | 1.772004514666935 |
 +-------------------+
@@ -26,6 +27,8 @@ mysql&gt; select dsqrt(3.14);
 | dsqrt(3.14)       |
 +-------------------+
 | 1.772004514666935 |
-+-------------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/sqrt.md">StarRocks documentation</a></p>
++-------------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/sqrt.md">StarRocks documentation</a></p>
 </body></html>

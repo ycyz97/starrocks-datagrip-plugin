@@ -157,10 +157,10 @@ tasks {
                 if (language == "zh/") check("lang=\"zh-CN\"" in content && Regex("[\\u4e00-\\u9fff]").containsMatchIn(content)) {
                     "Chinese function help must contain Chinese text: ${file.relativeTo(projectDir)}"
                 }
-                if (language == "zh/") check("<h2>$function</h2>" in content) {
+                check("<h2>$function</h2>" in content) {
                     "Function help must have its own function heading: ${file.relativeTo(projectDir)}"
                 }
-                if (language == "zh/") check(Regex("\\b${Regex.escape(function)}\\s*\\(", RegexOption.IGNORE_CASE).containsMatchIn(content)) {
+                check(Regex("\\b${Regex.escape(function)}\\s*\\(", RegexOption.IGNORE_CASE).containsMatchIn(content)) {
                     "Function help must include its own callable syntax: ${file.relativeTo(projectDir)}"
                 }
                 check("<title>$function</title>" in content) {

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>negative</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>negative</title></head><body>
 <h2>negative</h2>
 <p>Returns the negative of input <code>arg</code>.</p>
-<h3>Syntax</h3>
-<pre><code>negative(arg)</code></pre>
-<h3>Parameter</h3>
+<h2>Syntax</h2>
+<pre><code>negative(arg)
+</code></pre>
+<h2>Parameter</h2>
 <p><code>arg</code> supports the following data types:</p>
 <ul>
 <li>BIGINT</li>
@@ -14,9 +15,9 @@
 <li>DECIMAL64</li>
 <li>DECIMAL128</li>
 </ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the same data type as the input.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select negative(3);
 +-------------+
 | negative(3) |
@@ -31,6 +32,8 @@ mysql&gt; select negative(cast(3.14 as decimalv2));
 +--------------------------------------+
 |                                -3.14 |
 +--------------------------------------+
-1 row in set (0.01 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/negative.md">StarRocks documentation</a></p>
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/negative.md">StarRocks documentation</a></p>
 </body></html>

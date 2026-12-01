@@ -1,40 +1,45 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>str_to_date</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>str_to_date</title></head><body>
 <h2>str_to_date</h2>
 <p>Converts a string into a DATETIME value according to the specified format. If the conversion fails, NULL is returned.</p>
-<p>The format must be consistent with that described in date_format.</p>
-<p>This function is inverse to date_format.</p>
-<h3>Syntax</h3>
-<pre><code>DATETIME STR_TO_DATE(VARCHAR str, VARCHAR format)</code></pre>
-<h3>Parameters</h3>
+<p>The format must be consistent with that described in <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/date_format.md">date_format</a>.</p>
+<p>This function is inverse to <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/date_format.md">date_format</a>.</p>
+<h2>Syntax</h2>
+<pre><code>DATETIME STR_TO_DATE(VARCHAR str, VARCHAR format)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>str</code>: the time expression you want to convert. It must be of the VARCHAR type.</p>
-<p><code>format</code>: the format used to return the value. For the supported format, see date_format.</p>
-<h3>Return value</h3>
+<p><code>format</code>: the format used to return the value. For the supported format, see <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/date_format.md">date_format</a>.</p>
+<h2>Return value</h2>
 <p>Returns a value of the DATETIME type. If <code>format</code> specifies a date, a DATE value is returned.</p>
 <p>NULL is returned if <code>str</code> or <code>format</code> is NULL.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Convert the input into a DATETIME value.</p>
-<pre><code>MySQL &gt; select str_to_date('2014-12-21 12:34:56', '%Y-%m-%d %H:%i:%s');
+<pre><code>MySQL &gt; select str_to_date(&#39;2014-12-21 12:34:56&#39;, &#39;%Y-%m-%d %H:%i:%s&#39;);
 +---------------------------------------------------------+
-| str_to_date('2014-12-21 12:34:56', '%Y-%m-%d %H:%i:%s') |
+| str_to_date(&#39;2014-12-21 12:34:56&#39;, &#39;%Y-%m-%d %H:%i:%s&#39;) |
 +---------------------------------------------------------+
 | 2014-12-21 12:34:56                                     |
-+---------------------------------------------------------+</code></pre>
++---------------------------------------------------------+
+</code></pre>
 <p>Example 2: Convert the input into a DATE value.</p>
-<pre><code>MySQL &gt; select str_to_date('2014-12-21 12:34:56', '%Y-%m-%d');
+<pre><code>MySQL &gt; select str_to_date(&#39;2014-12-21 12:34:56&#39;, &#39;%Y-%m-%d&#39;);
 +--------------------------------------------------------------+
-| str_to_date('2014-12-21 12:34:56', '%Y-%m-%d')               |
+| str_to_date(&#39;2014-12-21 12:34:56&#39;, &#39;%Y-%m-%d&#39;)               |
 +--------------------------------------------------------------+
 | 2014-12-21                                                   |
-+--------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------+
+</code></pre>
 <p>Example 3: Convert the input &quot;200442 Monday&quot; into a DATE value.</p>
-<pre><code>MySQL &gt; select str_to_date('200442 Monday', '%X%V %W');
+<pre><code>MySQL &gt; select str_to_date(&#39;200442 Monday&#39;, &#39;%X%V %W&#39;);
 +-----------------------------------------+
-| str_to_date('200442 Monday', '%X%V %W') |
+| str_to_date(&#39;200442 Monday&#39;, &#39;%X%V %W&#39;) |
 +-----------------------------------------+
 | 2004-10-18                              |
-+-----------------------------------------+</code></pre>
-<h3>keyword</h3>
++-----------------------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>STR_TO_DATE,STR,TO,DATE</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/str_to_date.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/str_to_date.md">StarRocks documentation</a></p>
 </body></html>

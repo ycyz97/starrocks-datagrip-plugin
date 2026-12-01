@@ -1,42 +1,45 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>to_binary</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>to_binary</title></head><body>
 <h2>to_binary</h2>
 <p>Converts a VARCHAR string to a binary value based on the specified binary format (<code>binary_type</code>) of the input string. The following binary formats are supported: <code>hex</code>, <code>encode64</code>, and <code>utf8</code>. If no <code>binary_type</code> is specified, <code>hex</code> is the default.</p>
-<h3>Syntax</h3>
-<pre><code>to_binary(str[, binary_type])</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>to_binary(str[, binary_type])
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>str</code>: the string to convert, required. It must be a VARCHAR string.</li>
-<li><code>binary_type</code>: the binary format for conversion, optional.</li>
-</ul>
+<li><p><code>str</code>: the string to convert, required. It must be a VARCHAR string.</p>
+</li>
+<li><p><code>binary_type</code>: the binary format for conversion, optional.</p>
 <ul>
-<li><code>hex</code>(default): <code>to_binary</code> assumes the input string is a hex string in which all characters are in '0123456789abcdef'. If the input string is not valid, an empty binary is returned (exceptions will not be thrown). <code>to_binary</code> will convert the input string into binary directly. For example, <code>&quot;abab&quot;</code> will be converted to <code>x'abab'</code>. The input string is not case-sensitive.</li>
-<li><code>encode64</code>: <code>to_binary</code> assumes the input string is a base64-encoded string . If the input string is not valid, an empty binary is returned (exceptions will not be thrown). <code>to_binary</code> will decode the base64-encoded string as the binary result. For example, <code>&quot;YWJhYg==&quot;</code> will be converted to <code>x'abab'</code>.</li>
+<li><code>hex</code>(default): <code>to_binary</code> assumes the input string is a hex string in which all characters are in &#39;0123456789abcdef&#39;. If the input string is not valid, an empty binary is returned (exceptions will not be thrown). <code>to_binary</code> will convert the input string into binary directly. For example, <code>&quot;abab&quot;</code> will be converted to <code>x&#39;abab&#39;</code>. The input string is not case-sensitive.</li>
+<li><code>encode64</code>: <code>to_binary</code> assumes the input string is a base64-encoded string . If the input string is not valid, an empty binary is returned (exceptions will not be thrown). <code>to_binary</code> will decode the base64-encoded string as the binary result. For example, <code>&quot;YWJhYg==&quot;</code> will be converted to <code>x&#39;abab&#39;</code>.</li>
 <li><code>utf8</code>: <code>to_binary</code> converts the input string as a binary value without any transformation.</li>
 </ul>
-<h3>Return value</h3>
+</li>
+</ul>
+<h2>Return value</h2>
 <p>Returns a VARCHAR value.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>The following examples assume that the <code>--binary-as-hex</code> option is enabled when you access StarRocks from your MySQL client. This way, binary data is displayed using hexadecimal notation.</p>
-<pre><code>mysql&gt; select to_binary('ABAB', 'hex');
+<pre><code>mysql&gt; select to_binary(&#39;ABAB&#39;, &#39;hex&#39;);
 +----------------------------------------------------+
-| to_binary('ABAB', 'hex')                           |
+| to_binary(&#39;ABAB&#39;, &#39;hex&#39;)                           |
 +----------------------------------------------------+
 | 0xABAB                                             |
 +----------------------------------------------------+
 1 row in set (0.01 sec)
 
-mysql&gt; select to_binary('U1RBUlJPQ0tT', 'encode64');
+mysql&gt; select to_binary(&#39;U1RBUlJPQ0tT&#39;, &#39;encode64&#39;);
 +------------------------------------------------------------------------------+
-| to_binary('U1RBUlJPQ0tT', 'encode64')                                        |
+| to_binary(&#39;U1RBUlJPQ0tT&#39;, &#39;encode64&#39;)                                        |
 +------------------------------------------------------------------------------+
 | 0x53544152524F434B53                                                         |
 +------------------------------------------------------------------------------+
 1 row in set (0.00 sec)
 
-mysql&gt; select to_binary('STARROCKS', 'utf8');
+mysql&gt; select to_binary(&#39;STARROCKS&#39;, &#39;utf8&#39;);
 +----------------------------------------------------------------+
-| to_binary('STARROCKS', 'utf8')                                 |
+| to_binary(&#39;STARROCKS&#39;, &#39;utf8&#39;)                                 |
 +----------------------------------------------------------------+
 | 0x53544152524F434B53                                           |
 +----------------------------------------------------------------+
@@ -44,17 +47,19 @@ mysql&gt; select to_binary('STARROCKS', 'utf8');
 
 -- The input string does not match the binary format and an empty binary is returned.
 
-mysql&gt; select to_binary('U1RBUlJPQ0tT', 'hex');
+mysql&gt; select to_binary(&#39;U1RBUlJPQ0tT&#39;, &#39;hex&#39;);
 +--------------------------------------------------------------------+
-| to_binary('U1RBUlJPQ0tT', 'hex')                                   |
+| to_binary(&#39;U1RBUlJPQ0tT&#39;, &#39;hex&#39;)                                   |
 +--------------------------------------------------------------------+
 | 0x                                                                 |
 +--------------------------------------------------------------------+
-1 row in set (0.00 sec)</code></pre>
-<h3>References</h3>
+1 row in set (0.00 sec)
+</code></pre>
+<h2>References</h2>
 <ul>
-<li>from_binary</li>
-<li>BINARY/VARBINARY data type</li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/binary-functions/from_binary.md">from_binary</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/data-types/string-type/BINARY.md">BINARY/VARBINARY data type</a></li>
 </ul>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/binary-functions/to_binary.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/binary-functions/to_binary.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,31 +1,34 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>concat</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>concat</title></head><body>
 <h2>concat</h2>
 <p>This function combines multiple strings. If any of the parameter value is NULL, it will return NULL.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR concat(VARCHAR,...)</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>VARCHAR concat(VARCHAR,...)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select concat(&quot;a&quot;, &quot;b&quot;);
 +------------------+
-| concat('a', 'b') |
+| concat(&#39;a&#39;, &#39;b&#39;) |
 +------------------+
 | ab               |
 +------------------+
 
 MySQL &gt; select concat(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;);
 +-----------------------+
-| concat('a', 'b', 'c') |
+| concat(&#39;a&#39;, &#39;b&#39;, &#39;c&#39;) |
 +-----------------------+
 | abc                   |
 +-----------------------+
 
 MySQL &gt; select concat(&quot;a&quot;, null, &quot;c&quot;);
 +------------------------+
-| concat('a', NULL, 'c') |
+| concat(&#39;a&#39;, NULL, &#39;c&#39;) |
 +------------------------+
 | NULL                   |
-+------------------------+</code></pre>
-<h3>keyword</h3>
++------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>CONCAT</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/concat.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/concat.md">StarRocks documentation</a></p>
 </body></html>

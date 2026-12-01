@@ -1,34 +1,40 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>json_object</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>json_object</title></head><body>
 <h2>json_object</h2>
 <p>Converts one or more key-value pairs to a JSON object that consists of the key-value pairs. The key-value pairs are sorted by key in dictionary order.</p>
-<p>:::tip<br>All of the JSON functions and operators are listed in the navigation and on the overview page</p>
-<p>Accelerate your queries with generated columns</p>
-<pre><code>:::</code></pre>
-<h3>Syntax</h3>
-<pre><code>json_object(key, value, ...)</code></pre>
-<h3>Parameters</h3>
+<p>All of the JSON functions and operators are listed in the navigation and on the <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">overview page</a></p>
+<p>Accelerate your queries with <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-statements/generated_columns.md">generated columns</a></p>
+<h2>Syntax</h2>
+<pre><code>json_object(key, value, ...)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>key</code>: a key in the JSON object. Only the VARCHAR data type is supported.</li>
+<li><p><code>key</code>: a key in the JSON object. Only the VARCHAR data type is supported.</p>
+</li>
+<li><p><code>value</code>: a value in the JSON object. Only <code>NULL</code> values and the following data types are supported: STRING, VARCHAR, CHAR, JSON, TINYINT, SMALLINT, INT, BIGINT, LARGEINT, DOUBLE, FLOAT, and BOOLEAN.</p>
+</li>
 </ul>
-<ul>
-<li><code>value</code>: a value in the JSON object. Only <code>NULL</code> values and the following data types are supported: STRING, VARCHAR, CHAR, JSON, TINYINT, SMALLINT, INT, BIGINT, LARGEINT, DOUBLE, FLOAT, and BOOLEAN.</li>
-</ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a JSON object.</p>
-<p>&gt; If the total number of keys and values is an odd number, the JSON_OBJECT function fills <code>NULL</code> in the last field.</p>
-<h3>Examples</h3>
+<blockquote>
+<p>If the total number of keys and values is an odd number, the JSON_OBJECT function fills <code>NULL</code> in the last field.</p>
+</blockquote>
+<h2>Examples</h2>
 <p>Example 1: Construct a JSON object that consists of values of different data types.</p>
-<pre><code>mysql&gt; SELECT json_object('name', 'starrocks', 'active', true, 'published', 2020);
+<pre><code>mysql&gt; SELECT json_object(&#39;name&#39;, &#39;starrocks&#39;, &#39;active&#39;, true, &#39;published&#39;, 2020);
 
-       -&gt; {&quot;active&quot;: true, &quot;name&quot;: &quot;starrocks&quot;, &quot;published&quot;: 2020}            </code></pre>
+       -&gt; {&quot;active&quot;: true, &quot;name&quot;: &quot;starrocks&quot;, &quot;published&quot;: 2020}
+</code></pre>
 <p>Example 2: Construct a JSON object by using nested JSON_OBJECT functions.</p>
-<pre><code>mysql&gt; SELECT json_object('k1', 1, 'k2', json_object('k2', 2), 'k3', json_array(4, 5));
+<pre><code>mysql&gt; SELECT json_object(&#39;k1&#39;, 1, &#39;k2&#39;, json_object(&#39;k2&#39;, 2), &#39;k3&#39;, json_array(4, 5));
 
-       -&gt; {&quot;k1&quot;: 1, &quot;k2&quot;: {&quot;k2&quot;: 2}, &quot;k3&quot;: [4, 5]} </code></pre>
+       -&gt; {&quot;k1&quot;: 1, &quot;k2&quot;: {&quot;k2&quot;: 2}, &quot;k3&quot;: [4, 5]}
+</code></pre>
 <p>Example 3: Construct an empty JSON object.</p>
 <pre><code>mysql&gt; SELECT json_object();
 
-       -&gt; {}</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/json-functions/json-constructor-functions/json_object.md">StarRocks documentation</a></p>
+       -&gt; {}
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/json-functions/json-constructor-functions/json_object.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>uuid</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>uuid</title></head><body>
 <h2>uuid</h2>
 <p>Returns a random UUID of the VARCHAR type. Two calls to this function can generate two different numbers. The UUID is 36 characters in length. It contains 5 hexadecimal numbers which are connected with four hyphens in the aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee format.</p>
-<h3>Syntax</h3>
-<pre><code>uuid();</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>uuid();
+</code></pre>
+<h2>Parameters</h2>
 <p>None</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the VARCHAR type.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select uuid();
 +--------------------------------------+
 | uuid()                               |
 +--------------------------------------+
 | 74a2ed19-9d21-4a99-a67b-aa5545f26454 |
 +--------------------------------------+
-1 row in set (0.01 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/utility-functions/uuid.md">StarRocks documentation</a></p>
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/utility-functions/uuid.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>curtime</title></head><body>
-<h2>curtime,current_time</h2>
+<html lang="en"><head><meta charset="UTF-8"><title>curtime</title></head><body>
+<h2>curtime</h2>
 <p>Obtains the current time and returns a value of the TIME type.</p>
-<p>This function may return different results for different time zones. For more information, see Configure a time zone.</p>
-<h3>Syntax</h3>
-<pre><code>TIME CURTIME()</code></pre>
-<h3>Examples</h3>
-<pre><code>MySQL &gt; select current_time();
+<p>This function may return different results for different time zones. For more information, see <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/administration/management/timezone.md">Configure a time zone</a>.</p>
+<h2>Syntax</h2>
+<pre><code>TIME CURTIME()
+</code></pre>
+<h2>Examples</h2>
+<pre><code>MySQL &gt; select curtime();
 +----------------+
-| current_time() |
+| curtime() |
 +----------------+
 | 15:25:47       |
-+----------------+</code></pre>
-<h3>keyword</h3>
++----------------+
+</code></pre>
+<h2>keyword</h2>
 <p>CURTIME,CURRENT_TIME</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/curtime.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/curtime.md">StarRocks documentation</a></p>
 </body></html>

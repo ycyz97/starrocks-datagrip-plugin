@@ -1,33 +1,40 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>sum_map</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>sum_map</title></head><body>
 <h2>sum_map</h2>
-<h3>Description</h3>
-<p>Aggregates MAP values by summing numeric values for matching keys across multiple rows. This function is inspired by ClickHouse's sumMap and is particularly useful for data aggregation scenarios involving maps with numeric values.</p>
-<p>Given multiple maps with the same key type and numeric value type, <code>sum_map</code> merges them by:<br>1. Collecting all unique keys from all input maps<br>2. Summing the values for each key across all maps<br>3. Returning a single map with the aggregated results</p>
-<h3>Syntax</h3>
-<pre><code>sum_map(map_expr)</code></pre>
-<h3>Parameters</h3>
+<h2>Description</h2>
+<p>Aggregates MAP values by summing numeric values for matching keys across multiple rows. This function is inspired by ClickHouse&#39;s sumMap and is particularly useful for data aggregation scenarios involving maps with numeric values.</p>
+<p>Given multiple maps with the same key type and numeric value type, <code>sum_map</code> merges them by:</p>
+<ol>
+<li>Collecting all unique keys from all input maps</li>
+<li>Summing the values for each key across all maps</li>
+<li>Returning a single map with the aggregated results</li>
+</ol>
+<h2>Syntax</h2>
+<pre><code>sum_map(map_expr)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
 <li><code>map_expr</code>: A MAP expression where the value type must be numeric (TINYINT, SMALLINT, INT, BIGINT, LARGEINT, FLOAT, or DOUBLE). Both keys and values can be nullable.</li>
 </ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a MAP with the same key and value types as the input, containing all unique keys and their summed values.</p>
-<h3>NULL Handling</h3>
+<h2>NULL Handling</h2>
 <p>The <code>sum_map</code> function handles NULL keys and values according to the following rules:</p>
 <ul>
-<li><b>NULL values</b>: Entries with NULL values are <b>excluded</b> from the aggregation, regardless of whether the key is NULL or not.</li>
-<li><b>NULL keys</b>: Entries with NULL keys but <b>non-NULL values</b> are <b>included</b> in the result as <code>{NULL: aggregated_value}</code>.</li>
-<li><b>NULL maps</b>: NULL map inputs (i.e., the entire map is NULL) are skipped during aggregation.</li>
+<li><strong>NULL values</strong>: Entries with NULL values are <strong>excluded</strong> from the aggregation, regardless of whether the key is NULL or not.</li>
+<li><strong>NULL keys</strong>: Entries with NULL keys but <strong>non-NULL values</strong> are <strong>included</strong> in the result as <code>{NULL: aggregated_value}</code>.</li>
+<li><strong>NULL maps</strong>: NULL map inputs (i.e., the entire map is NULL) are skipped during aggregation.</li>
 </ul>
-<p><b>Example behavior:</b></p>
+<p><strong>Example behavior:</strong></p>
 <pre><code>-- Map entries: {1:10, NULL:5, 2:NULL}
 -- After aggregation:
 --   - {1:10} is included
 --   - {NULL:5} is included (NULL key with non-NULL value)
 --   - {2:NULL} is excluded (NULL value)
--- Result: {1:10, NULL:5}</code></pre>
-<h3>Examples</h3>
-<h4>Example 1: Basic usage with integer maps</h4>
+-- Result: {1:10, NULL:5}
+</code></pre>
+<h2>Examples</h2>
+<h3>Example 1: Basic usage with integer maps</h3>
 <pre><code>CREATE TABLE metrics (
     id INT,
     counters MAP&lt;VARCHAR(10), BIGINT&gt;
@@ -40,8 +47,9 @@ INSERT INTO metrics VALUES
     (3, map{&quot;views&quot;:250, &quot;impressions&quot;:350});
 
 SELECT sum_map(counters) FROM metrics;
--- Result: {&quot;clicks&quot;:150, &quot;views&quot;:450, &quot;impressions&quot;:500}</code></pre>
-<h4>Example 2: Group by aggregation</h4>
+-- Result: {&quot;clicks&quot;:150, &quot;views&quot;:450, &quot;impressions&quot;:500}
+</code></pre>
+<h3>Example 2: Group by aggregation</h3>
 <pre><code>CREATE TABLE daily_stats (
     date DATE,
     category VARCHAR(20),
@@ -50,9 +58,9 @@ SELECT sum_map(counters) FROM metrics;
 DISTRIBUTED BY HASH(date) BUCKETS 3;
 
 INSERT INTO daily_stats VALUES
-    ('2024-01-01', 'A', map{&quot;revenue&quot;:100.5, &quot;cost&quot;:50.2}),
-    ('2024-01-01', 'B', map{&quot;revenue&quot;:200.3, &quot;cost&quot;:80.1}),
-    ('2024-01-02', 'A', map{&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3});
+    (&#39;2024-01-01&#39;, &#39;A&#39;, map{&quot;revenue&quot;:100.5, &quot;cost&quot;:50.2}),
+    (&#39;2024-01-01&#39;, &#39;B&#39;, map{&quot;revenue&quot;:200.3, &quot;cost&quot;:80.1}),
+    (&#39;2024-01-02&#39;, &#39;A&#39;, map{&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3});
 
 SELECT date, sum_map(metrics) as total_metrics
 FROM daily_stats
@@ -61,8 +69,9 @@ ORDER BY date;
 
 -- Result:
 -- 2024-01-01  {&quot;revenue&quot;:300.8, &quot;cost&quot;:130.3}
--- 2024-01-02  {&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3}</code></pre>
-<h4>Example 3: NULL key and value handling</h4>
+-- 2024-01-02  {&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3}
+</code></pre>
+<h3>Example 3: NULL key and value handling</h3>
 <pre><code>-- Create a table with nullable map keys and values
 CREATE TABLE events (
     id INT,
@@ -83,8 +92,9 @@ SELECT sum_map(tags) FROM events;
 --   - &quot;user&quot;: 100 + 25 = 125
 --   - &quot;system&quot;: 50 + 40 = 90
 --   - NULL key: 30 + 15 = 45
---   - &quot;admin&quot;:NULL was excluded (NULL value)</code></pre>
-<h4>Example 4: NULL map handling</h4>
+--   - &quot;admin&quot;:NULL was excluded (NULL value)
+</code></pre>
+<h3>Example 4: NULL map handling</h3>
 <pre><code>SELECT sum_map(counters) FROM (
     VALUES
         (map{1:10, 2:20}),
@@ -92,18 +102,20 @@ SELECT sum_map(tags) FROM events;
         (NULL)                -- Entire map is NULL (ignored)
 ) AS t(counters);
 -- Result: {1:15, 2:20, 3:15}
--- NULL maps are ignored in aggregation</code></pre>
-<h3>Usage notes</h3>
+-- NULL maps are ignored in aggregation
+</code></pre>
+<h2>Usage notes</h2>
 <ul>
-<li><b>Empty maps</b>: Empty maps contribute nothing to the aggregation</li>
-<li><b>NULL maps</b>: NULL map inputs (entire map is NULL) are skipped during aggregation</li>
-<li><b>NULL keys</b>: Entries with NULL keys and non-NULL values are included and aggregated together under a single NULL key in the result</li>
-<li><b>NULL values</b>: Entries with NULL values are excluded from the result, regardless of whether the key is NULL or not</li>
-<li><b>Key merging</b>: Keys that appear in multiple maps have their values summed; keys that appear in only some maps are included with the sum of values from maps where they appear</li>
-<li><b>Supported types</b>: The function only supports maps with numeric value types (TINYINT, SMALLINT, INT, BIGINT, LARGEINT, FLOAT, DOUBLE)</li>
-<li><b>Use cases</b>: This function is particularly useful for aggregating counters, metrics, or any key-value data where values should be summed</li>
+<li><strong>Empty maps</strong>: Empty maps contribute nothing to the aggregation</li>
+<li><strong>NULL maps</strong>: NULL map inputs (entire map is NULL) are skipped during aggregation</li>
+<li><strong>NULL keys</strong>: Entries with NULL keys and non-NULL values are included and aggregated together under a single NULL key in the result</li>
+<li><strong>NULL values</strong>: Entries with NULL values are excluded from the result, regardless of whether the key is NULL or not</li>
+<li><strong>Key merging</strong>: Keys that appear in multiple maps have their values summed; keys that appear in only some maps are included with the sum of values from maps where they appear</li>
+<li><strong>Supported types</strong>: The function only supports maps with numeric value types (TINYINT, SMALLINT, INT, BIGINT, LARGEINT, FLOAT, DOUBLE)</li>
+<li><strong>Use cases</strong>: This function is particularly useful for aggregating counters, metrics, or any key-value data where values should be summed</li>
 </ul>
-<h3>Keywords</h3>
+<h2>Keywords</h2>
 <p>SUM_MAP, MAP, AGGREGATE</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/aggregate-functions/sum_map.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/aggregate-functions/sum_map.md">StarRocks documentation</a></p>
 </body></html>

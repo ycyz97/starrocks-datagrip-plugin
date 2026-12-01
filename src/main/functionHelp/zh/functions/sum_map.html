@@ -20,13 +20,15 @@
 </code></pre>
 
 <h3>语法及完整示例</h3>
-<pre><code>sum_map(map_expr)</code></pre>
+<pre><code>sum_map(map_expr)
+</code></pre>
 <pre><code>-- Map entries: {1:10, NULL:5, 2:NULL}
 -- After aggregation:
 --   - {1:10} is included
 --   - {NULL:5} is included (NULL key with non-NULL value)
 --   - {2:NULL} is excluded (NULL value)
--- Result: {1:10, NULL:5}</code></pre>
+-- Result: {1:10, NULL:5}
+</code></pre>
 <pre><code>CREATE TABLE metrics (
     id INT,
     counters MAP&lt;VARCHAR(10), BIGINT&gt;
@@ -39,7 +41,8 @@ INSERT INTO metrics VALUES
     (3, map{&quot;views&quot;:250, &quot;impressions&quot;:350});
 
 SELECT sum_map(counters) FROM metrics;
--- Result: {&quot;clicks&quot;:150, &quot;views&quot;:450, &quot;impressions&quot;:500}</code></pre>
+-- Result: {&quot;clicks&quot;:150, &quot;views&quot;:450, &quot;impressions&quot;:500}
+</code></pre>
 <pre><code>CREATE TABLE daily_stats (
     date DATE,
     category VARCHAR(20),
@@ -48,9 +51,9 @@ SELECT sum_map(counters) FROM metrics;
 DISTRIBUTED BY HASH(date) BUCKETS 3;
 
 INSERT INTO daily_stats VALUES
-    ('2024-01-01', 'A', map{&quot;revenue&quot;:100.5, &quot;cost&quot;:50.2}),
-    ('2024-01-01', 'B', map{&quot;revenue&quot;:200.3, &quot;cost&quot;:80.1}),
-    ('2024-01-02', 'A', map{&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3});
+    (&#39;2024-01-01&#39;, &#39;A&#39;, map{&quot;revenue&quot;:100.5, &quot;cost&quot;:50.2}),
+    (&#39;2024-01-01&#39;, &#39;B&#39;, map{&quot;revenue&quot;:200.3, &quot;cost&quot;:80.1}),
+    (&#39;2024-01-02&#39;, &#39;A&#39;, map{&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3});
 
 SELECT date, sum_map(metrics) as total_metrics
 FROM daily_stats
@@ -59,7 +62,8 @@ ORDER BY date;
 
 -- Result:
 -- 2024-01-01  {&quot;revenue&quot;:300.8, &quot;cost&quot;:130.3}
--- 2024-01-02  {&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3}</code></pre>
+-- 2024-01-02  {&quot;revenue&quot;:150.7, &quot;cost&quot;:60.3}
+</code></pre>
 <pre><code>-- Create a table with nullable map keys and values
 CREATE TABLE events (
     id INT,
@@ -80,7 +84,8 @@ SELECT sum_map(tags) FROM events;
 --   - &quot;user&quot;: 100 + 25 = 125
 --   - &quot;system&quot;: 50 + 40 = 90
 --   - NULL key: 30 + 15 = 45
---   - &quot;admin&quot;:NULL was excluded (NULL value)</code></pre>
+--   - &quot;admin&quot;:NULL was excluded (NULL value)
+</code></pre>
 <pre><code>SELECT sum_map(counters) FROM (
     VALUES
         (map{1:10, 2:20}),
@@ -88,6 +93,7 @@ SELECT sum_map(tags) FROM events;
         (NULL)                -- Entire map is NULL (ignored)
 ) AS t(counters);
 -- Result: {1:15, 2:20, 3:15}
--- NULL maps are ignored in aggregation</code></pre>
-<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/aggregate-functions/sum_map.md">StarRocks 官方文档（中文整理）</a></p>
+-- NULL maps are ignored in aggregation
+</code></pre>
+<p><b>来源：</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/aggregate-functions/sum_map.md">StarRocks documentation</a></p>
 </body></html>

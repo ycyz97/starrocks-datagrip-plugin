@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>dfloor</title></head><body>
-<h2>floor, dfloor</h2>
+<html lang="en"><head><meta charset="UTF-8"><title>dfloor</title></head><body>
+<h2>dfloor</h2>
 <p>Returns the largest integer that is not more than <code>x</code>.</p>
-<h3>Syntax</h3>
-<pre><code>FLOOR(x);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>dfloor(x);
+</code></pre>
+<h2>Parameters</h2>
 <p><code>x</code>: DOUBLE is supported.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the BIGINT data type.</p>
-<h3>Examples</h3>
-<pre><code>mysql&gt; select floor(3.14);
+<h2>Examples</h2>
+<pre><code>mysql&gt; select dfloor(3.14);
 +-------------+
-| floor(3.14) |
+| dfloor(3.14) |
 +-------------+
 |           3 |
 +-------------+
-1 row in set (0.01 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/floor.md">StarRocks documentation</a></p>
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/floor.md">StarRocks documentation</a></p>
 </body></html>

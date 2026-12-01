@@ -1,22 +1,25 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>isnotnull</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>isnotnull</title></head><body>
 <h2>isnotnull</h2>
 <p>Checks whether the value is not <code>NULL</code>, returns <code>1</code> if it is not <code>NULL</code>, and returns <code>0</code> if it is <code>NULL</code>.</p>
-<h3>Syntax</h3>
-<pre><code>ISNOTNULL(v)</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>ISNOTNULL(v)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
 <li><code>v</code>: the value to check. All date types is supported.</li>
 </ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns 1 if it is not <code>NULL</code>, and returns 0 if it is <code>NULL</code>.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>MYSQL &gt; SELECT c1, isnotnull(c1) FROM t1;
 +------+--------------+
 | c1   | `c1` IS NULL |
 +------+--------------+
 | NULL |            0 |
 |    1 |            1 |
-+------+--------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/utility-functions/isnotnull.md">StarRocks documentation</a></p>
++------+--------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/utility-functions/isnotnull.md">StarRocks documentation</a></p>
 </body></html>

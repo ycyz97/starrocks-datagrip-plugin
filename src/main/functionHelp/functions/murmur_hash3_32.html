@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>murmur_hash3_32</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>murmur_hash3_32</title></head><body>
 <h2>murmur_hash3_32</h2>
 <p>Returns the 32-bit murmur3 hash value of the input string.</p>
-<h3>Syntax</h3>
-<pre><code>INT MURMUR_HASH3_32(VARCHAR input, ...)</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>INT MURMUR_HASH3_32(VARCHAR input, ...)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select murmur_hash3_32(null);
 +-----------------------+
 | murmur_hash3_32(NULL) |
@@ -14,18 +15,20 @@
 
 MySQL &gt; select murmur_hash3_32(&quot;hello&quot;);
 +--------------------------+
-| murmur_hash3_32('hello') |
+| murmur_hash3_32(&#39;hello&#39;) |
 +--------------------------+
 |               1321743225 |
 +--------------------------+
 
 MySQL &gt; select murmur_hash3_32(&quot;hello&quot;, &quot;world&quot;);
 +-----------------------------------+
-| murmur_hash3_32('hello', 'world') |
+| murmur_hash3_32(&#39;hello&#39;, &#39;world&#39;) |
 +-----------------------------------+
 |                         984713481 |
-+-----------------------------------+</code></pre>
-<h3>keyword</h3>
++-----------------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>MURMUR_HASH3_32,HASH</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/hash-functions/murmur_hash3_32.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/hash-functions/murmur_hash3_32.md">StarRocks documentation</a></p>
 </body></html>

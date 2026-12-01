@@ -1,17 +1,20 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>find_in_set</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>find_in_set</title></head><body>
 <h2>find_in_set</h2>
 <p>This function returns the position of the first str in strlist (start counting with 1). Strlist is a sting separated by commas. If it does not find any str, it returns 0. When the argument is NULL, the result is NULL.</p>
-<h3>Syntax</h3>
-<pre><code>INT find_in_set(VARCHAR str, VARCHAR strlist)</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>INT find_in_set(VARCHAR str, VARCHAR strlist)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select find_in_set(&quot;b&quot;, &quot;a,b,c&quot;);
 +---------------------------+
-| find_in_set('b', 'a,b,c') |
+| find_in_set(&#39;b&#39;, &#39;a,b,c&#39;) |
 +---------------------------+
 |                         2 |
-+---------------------------+</code></pre>
-<h3>keyword</h3>
++---------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>FIND_IN_SET,FIND,IN,SET</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/find_in_set.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/find_in_set.md">StarRocks documentation</a></p>
 </body></html>

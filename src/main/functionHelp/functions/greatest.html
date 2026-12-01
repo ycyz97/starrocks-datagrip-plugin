@@ -1,65 +1,53 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>greatest</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>greatest</title></head><body>
 <h2>greatest</h2>
 <p>Returns the largest value from a list of one or more parameters.</p>
 <p>Generally, the return value has the same data type as the input.</p>
 <p>The parameters are compared based on the following rules:</p>
 <ul>
-<li>NULL is returned if any of the input parameters is NULL.</li>
+<li><p>NULL is returned if any of the input parameters is NULL.</p>
+</li>
+<li><p>If at least one parameter is of the DOUBLE type, all the parameters are compared as DOUBLE values. The same rule applies to the DECIMAL and FLOAT data types.</p>
+</li>
+<li><p>If the parameters are a mix of numbers and strings but the strings can be converted into numbers, the parameters are compared as numbers. If the strings cannot be converted into numbers, the parameters are compared as strings.</p>
+</li>
+<li><p>If the parameters are characters, they are compared based on the alphabetical order of the first letter.</p>
+</li>
 </ul>
-<ul>
-<li>If at least one parameter is of the DOUBLE type, all the parameters are compared as DOUBLE values. The same rule applies to the DECIMAL and FLOAT data types.</li>
-</ul>
-<ul>
-<li>If the parameters are a mix of numbers and strings but the strings can be converted into numbers, the parameters are compared as numbers. If the strings cannot be converted into numbers, the parameters are compared as strings.</li>
-</ul>
-<ul>
-<li>If the parameters are characters, they are compared based on the alphabetical order of the first letter.</li>
-</ul>
-<h3>Syntax</h3>
-<pre><code>GREATEST(expr1,...);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>GREATEST(expr1,...);
+</code></pre>
+<h2>Parameters</h2>
 <p><code>expr1</code>: the expression to compare. It supports the following data types:</p>
 <ul>
-<li>SMALLINT</li>
+<li><p>SMALLINT</p>
+</li>
+<li><p>TINYINT</p>
+</li>
+<li><p>INT</p>
+</li>
+<li><p>BIGINT</p>
+</li>
+<li><p>LARGEINT</p>
+</li>
+<li><p>FLOAT</p>
+</li>
+<li><p>DOUBLE</p>
+</li>
+<li><p>DECIMALV2</p>
+</li>
+<li><p>DECIMAL32</p>
+</li>
+<li><p>DECIMAL64</p>
+</li>
+<li><p>DECIMAL128</p>
+</li>
+<li><p>DATETIME</p>
+</li>
+<li><p>VARCHAR</p>
+</li>
 </ul>
-<ul>
-<li>TINYINT</li>
-</ul>
-<ul>
-<li>INT</li>
-</ul>
-<ul>
-<li>BIGINT</li>
-</ul>
-<ul>
-<li>LARGEINT</li>
-</ul>
-<ul>
-<li>FLOAT</li>
-</ul>
-<ul>
-<li>DOUBLE</li>
-</ul>
-<ul>
-<li>DECIMALV2</li>
-</ul>
-<ul>
-<li>DECIMAL32</li>
-</ul>
-<ul>
-<li>DECIMAL64</li>
-</ul>
-<ul>
-<li>DECIMAL128</li>
-</ul>
-<ul>
-<li>DATETIME</li>
-</ul>
-<ul>
-<li>VARCHAR</li>
-</ul>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Return the largest value for a single input.</p>
 <pre><code>mysql&gt; select greatest(3);
 +-------------+
@@ -67,7 +55,8 @@
 +-------------+
 |           3 |
 +-------------+
-1 row in set (0.01 sec)</code></pre>
+1 row in set (0.01 sec)
+</code></pre>
 <p>Example 2: Return the largest value from a list of values.</p>
 <pre><code>mysql&gt; select greatest(3,4,5,5,6);
 +-------------------------+
@@ -75,7 +64,8 @@
 +-------------------------+
 |                       6 |
 +-------------------------+
-1 row in set (0.00 sec)</code></pre>
+1 row in set (0.00 sec)
+</code></pre>
 <p>Example 3: One parameter is of the DOUBLE type and a DOUBLE value is returned.</p>
 <pre><code>mysql&gt; select greatest(7,4.5);
 +------------------+
@@ -83,31 +73,36 @@
 +------------------+
 |              7.0 |
 +------------------+
-1 row in set (0.05 sec)</code></pre>
+1 row in set (0.05 sec)
+</code></pre>
 <p>Example 4: The input parameters are a mix of number and string but the string can be converted into a number. The parameters are compared as numbers.</p>
-<pre><code>mysql&gt; select greatest(7,'9');
+<pre><code>mysql&gt; select greatest(7,&#39;9&#39;);
 +------------------+
-| greatest(7, '9') |
+| greatest(7, &#39;9&#39;) |
 +------------------+
 | 9                |
 +------------------+
-1 row in set (0.04 sec)</code></pre>
-<p>Example 5: The input parameters are a mix of number and string but the string cannot be converted into a number. The parameters are compared as strings. The string <code>'1'</code> is less than <code>'at'</code>.</p>
-<pre><code>select greatest(1,'at');
+1 row in set (0.04 sec)
+</code></pre>
+<p>Example 5: The input parameters are a mix of number and string but the string cannot be converted into a number. The parameters are compared as strings. The string <code>&#39;1&#39;</code> is less than <code>&#39;at&#39;</code>.</p>
+<pre><code>select greatest(1,&#39;at&#39;);
 +-------------------+
-| greatest(1, 'at') |
+| greatest(1, &#39;at&#39;) |
 +-------------------+
 | at                |
-+-------------------+</code></pre>
++-------------------+
+</code></pre>
 <p>Example 6: The input parameters are characters. The letter <code>Z</code> has the largest value.</p>
-<pre><code>mysql&gt; select greatest('A','B','Z');
+<pre><code>mysql&gt; select greatest(&#39;A&#39;,&#39;B&#39;,&#39;Z&#39;);
 +-------------------------+
-| greatest('A', 'B', 'Z') |
+| greatest(&#39;A&#39;, &#39;B&#39;, &#39;Z&#39;) |
 +-------------------------+
 | Z                       |
 +-------------------------+
-1 row in set (0.00 sec)</code></pre>
-<h3>Keywords</h3>
+1 row in set (0.00 sec)
+</code></pre>
+<h2>Keywords</h2>
 <p>GREATEST, greatest</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/greatest.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/greatest.md">StarRocks documentation</a></p>
 </body></html>

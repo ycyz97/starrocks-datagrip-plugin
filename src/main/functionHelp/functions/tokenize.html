@@ -1,27 +1,29 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>tokenize</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>tokenize</title></head><body>
 <h2>tokenize</h2>
 <p>Splits and parses text into tokens based on the specified tokenizer.</p>
-<h3>Syntax</h3>
-<pre><code>ARRRY&lt;VARCHAR&gt; tokenize(VARCHAR tokenizer_name, VARCHAR content);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>ARRRY&lt;VARCHAR&gt; tokenize(VARCHAR tokenizer_name, VARCHAR content);
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>tokenizer_name</code>: The tokenizer to use. Valid values: <code>english</code>, <code>standard</code>, and <code>chinese</code>.</li>
+<li><p><code>tokenizer_name</code>: The tokenizer to use. Valid values: <code>english</code>, <code>standard</code>, and <code>chinese</code>.</p>
+</li>
+<li><p><code>content</code>: The text to be tokenized. This item can be a constant string or a column name. If a column is specified, it must be of the STRING or VARCHAR type.</p>
+</li>
 </ul>
-<ul>
-<li><code>content</code>: The text to be tokenized. This item can be a constant string or a column name. If a column is specified, it must be of the STRING or VARCHAR type.</li>
-</ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a array of VARCHAR.</p>
-<h3>Examples</h3>
-<pre><code>MYSQL &gt; SELECT tokenize('english', 'Today is saturday');
+<h2>Examples</h2>
+<pre><code>MYSQL &gt; SELECT tokenize(&#39;english&#39;, &#39;Today is saturday&#39;);
 +------------------------------------------+
-| tokenize('english', 'Today is saturday') |
+| tokenize(&#39;english&#39;, &#39;Today is saturday&#39;) |
 +------------------------------------------+
 | [&quot;today&quot;,&quot;is&quot;,&quot;saturday&quot;]                |
 +------------------------------------------+
 </code></pre>
-<h3>keyword</h3>
+<h2>keyword</h2>
 <p>TOKENIZE</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/tokenize.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/tokenize.md">StarRocks documentation</a></p>
 </body></html>

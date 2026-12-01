@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>current_version</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>current_version</title></head><body>
 <h2>current_version</h2>
 <p>Returns the current version of StarRocks. Two syntaxes are provided for compatibility with different clients.</p>
-<h3>Syntax</h3>
+<h2>Syntax</h2>
 <pre><code>current_version();
 
-@@version_comment;</code></pre>
-<h3>Parameters</h3>
+@@version_comment;
+</code></pre>
+<h2>Parameters</h2>
 <p>None</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the VARCHAR type.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select current_version();
 +-------------------+
 | current_version() |
@@ -25,6 +26,8 @@ mysql&gt; select @@version_comment;
 +-------------------------+
 | StarRocks version 2.1.2 |
 +-------------------------+
-1 row in set (0.01 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/utility-functions/current_version.md">StarRocks documentation</a></p>
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/utility-functions/current_version.md">StarRocks documentation</a></p>
 </body></html>

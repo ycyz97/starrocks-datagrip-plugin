@@ -1,31 +1,35 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>transform_keys</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>transform_keys</title></head><body>
 <h2>transform_keys</h2>
-<p>Transforms keys in a map using a Lambda expression and produces a new key for each entry in the map.</p>
+<p>Transforms keys in a map using a <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/Lambda_expression.md">Lambda expression</a> and produces a new key for each entry in the map.</p>
 <p>This function is supported from v3.1 onwards.</p>
-<h3>Syntax</h3>
-<pre><code>MAP transform_keys(lambda_func, any_map)</code></pre>
+<h2>Syntax</h2>
+<pre><code>MAP transform_keys(lambda_func, any_map)
+</code></pre>
 <p><code>lambda_func</code> can also be placed after <code>any_map</code>:</p>
-<pre><code>MAP transform_keys(any_map, lambda_func)</code></pre>
-<h3>Parameters</h3>
+<pre><code>MAP transform_keys(any_map, lambda_func)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>any_map</code>: the Map.</li>
+<li><p><code>any_map</code>: the Map.</p>
+</li>
+<li><p><code>lambda_func</code>: the Lambda expression you want to apply to <code>any_map</code>.</p>
+</li>
 </ul>
-<ul>
-<li><code>lambda_func</code>: the Lambda expression you want to apply to <code>any_map</code>.</li>
-</ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a map value where the data types of keys are determined by the result of the Lambda expression and the data types of values are the same as values in <code>any_map</code>.</p>
 <p>If any input parameter is NULL, NULL is returned.</p>
 <p>If a key or value in the original map is NULL, NULL is processed as a normal value.</p>
 <p>The Lambda expression must have two parameters. The first parameter represents the key. The second parameter represents the value.</p>
-<h3>Examples</h3>
-<p>The following example uses map_from_arrays to generate a map value <code>{1:&quot;ab&quot;,3:&quot;cdd&quot;,2:null,null:&quot;abc&quot;}</code>. Then the Lambda expression is applied to each key to increment the key by 1.</p>
-<pre><code>mysql&gt; select transform_keys((k,v)-&gt;(k+1), col_map) from (select map_from_arrays([1,3,null,2,null],['ab','cdd',null,null,'abc']) as col_map)A;
+<h2>Examples</h2>
+<p>The following example uses <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/map-functions/map_from_arrays.md">map_from_arrays</a> to generate a map value <code>{1:&quot;ab&quot;,3:&quot;cdd&quot;,2:null,null:&quot;abc&quot;}</code>. Then the Lambda expression is applied to each key to increment the key by 1.</p>
+<pre><code>mysql&gt; select transform_keys((k,v)-&gt;(k+1), col_map) from (select map_from_arrays([1,3,null,2,null],[&#39;ab&#39;,&#39;cdd&#39;,null,null,&#39;abc&#39;]) as col_map)A;
 +------------------------------------------+
 | transform_keys((k, v) -&gt; k + 1, col_map) |
 +------------------------------------------+
 | {2:&quot;ab&quot;,4:&quot;cdd&quot;,3:null,null:&quot;abc&quot;}       |
-+------------------------------------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/map-functions/transform_keys.md">StarRocks documentation</a></p>
++------------------------------------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/map-functions/transform_keys.md">StarRocks documentation</a></p>
 </body></html>

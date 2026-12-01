@@ -1,0 +1,68 @@
+<h2>first_value</h2>
+<p>FIRST_VALUE() returns the <b>first</b> value of the window range.</p>
+<h3>Syntax</h3>
+<pre><code>FIRST_VALUE(expr [IGNORE NULLS]) OVER(partition_by_clause order_by_clause [window_clause])</code></pre>
+<p><code>IGNORE NULLS</code> is supported from v2.5.0. It is used to determine whether NULL values of <code>expr</code> are eliminated from the calculation. By default, NULL values are included, which means NULL is returned if the first value in the filtered result is NULL. If you specify IGNORE NULLS, the first non-null value in the filtered result is returned. If all the values are NULL, NULL is returned even if you specify IGNORE NULLS.</p>
+<p>ARRAY types are supported from StarRocks v3.5. You can use FIRST_VALUE() with ARRAY columns to get the first array value in the window.</p>
+<h3>Examples</h3>
+<h3>Example 1: Basic usage</h3>
+<p>Return the first <code>score</code> value for each member in each group (descending order), grouping by <code>subject</code>. This example uses the data in the Sample table <code>scores</code>.</p>
+<pre><code>select *,
+    first_value(score IGNORE NULLS)
+        over (
+            partition by subject
+            order by score desc
+        ) as first
+from scores;</code></pre>
+<pre><code>+------+-------+---------+-------+-------+
+| id   | name  | subject | score | first |
++------+-------+---------+-------+-------+
+|    1 | lily  | english |   100 |   100 |
+|    2 | tom   | english |    98 |   100 |
+|    4 | amy   | english |    92 |   100 |
+|    5 | mike  | english |    85 |   100 |
+|    3 | jack  | english |  NULL |   100 |
+|    6 | amber | physics |   100 |   100 |
+|    3 | jack  | physics |    99 |   100 |
+|    4 | amy   | physics |    99 |   100 |
+|    5 | mike  | physics |    85 |   100 |
+|    1 | lily  | physics |    60 |   100 |
+|    2 | tom   | physics |  NULL |   100 |
+|    6 | amber | NULL    |    90 |    90 |
+|    3 | jack  | math    |    95 |    95 |
+|    6 | amber | math    |    92 |    95 |
+|    2 | tom   | math    |    80 |    95 |
+|    4 | amy   | math    |    80 |    95 |
+|    5 | mike  | math    |    70 |    95 |
+|    1 | lily  | math    |  NULL |    95 |
++------+-------+---------+-------+-------+</code></pre>
+<h3>Example 2: Using FIRST_VALUE() with ARRAY types</h3>
+<p>Create a table with ARRAY columns:</p>
+<pre><code>CREATE TABLE test_array_value (
+    col_1 INT,
+    arr1 ARRAY&lt;INT&gt;
+) DISTRIBUTED BY HASH(col_1);
+
+INSERT INTO test_array_value (col_1, arr1) VALUES
+    (1, [1, 11]),
+    (2, [2, 22]),
+    (3, [3, 33]),
+    (4, NULL),
+    (5, [5, 55]);</code></pre>
+<p>Query data using FIRST_VALUE() with ARRAY types:</p>
+<pre><code>SELECT col_1, arr1,
+    FIRST_VALUE(arr1) OVER (ORDER BY col_1) AS first_array
+FROM test_array_value;</code></pre>
+<p>Output:</p>
+<pre><code>+-------+--------+------------+
+| col_1 | arr1   | first_array|
++-------+--------+------------+
+|     1 | [1,11] | [1,11]     |
+|     2 | [2,22] | [1,11]     |
+|     3 | [3,33] | [1,11]     |
+|     4 | NULL   | [1,11]     |
+|     5 | [5,55] | [1,11]     |
++-------+--------+------------+</code></pre>
+<p>The first array value <code>[1,11]</code> is returned for all rows in the window.</p>
+<h3>keyword</h3>
+<p>FIRST_VALUE</p>

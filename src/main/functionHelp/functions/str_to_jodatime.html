@@ -1,42 +1,47 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>str_to_jodatime</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>str_to_jodatime</title></head><body>
 <h2>str_to_jodatime</h2>
 <p>Converts a Joda-formatted string into a DATETIME value in the specified Joda DateTime format like <code>yyyy-MM-dd HH:mm:ss</code>.</p>
-<h3>Syntax</h3>
-<pre><code>DATETIME str_to_jodatime(VARCHAR str, VARCHAR format)</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>DATETIME str_to_jodatime(VARCHAR str, VARCHAR format)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
 <li><code>str</code>: the time expression you want to convert. It must be of the VARCHAR type.</li>
-<li><code>format</code>: the Joda DateTime format of the DATETIME value to be returned. For information about the formats available, see Joda DateTime.</li>
+<li><code>format</code>: the Joda DateTime format of the DATETIME value to be returned. For information about the formats available, see <a href="https://www.joda.org/joda-time/apidocs/org/joda/time/format/DateTimeFormat.html">Joda DateTime</a>.</li>
 </ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <ul>
 <li>If parsing the input string succeeds, a DATETIME value is returned.</li>
 <li>If parsing the input string fails, <code>NULL</code> is returned.</li>
 </ul>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Convert the string <code>2014-12-21 12:34:56</code> into a DATETIME value in <code>yyyy-MM-dd HH:mm:ss</code> format.</p>
-<pre><code>MySQL &gt; select str_to_jodatime('2014-12-21 12:34:56', 'yyyy-MM-dd HH:mm:ss');
+<pre><code>MySQL &gt; select str_to_jodatime(&#39;2014-12-21 12:34:56&#39;, &#39;yyyy-MM-dd HH:mm:ss&#39;);
 +--------------------------------------------------------------+
-| str_to_jodatime('2014-12-21 12:34:56', 'yyyy-MM-dd HH:mm:ss') |
+| str_to_jodatime(&#39;2014-12-21 12:34:56&#39;, &#39;yyyy-MM-dd HH:mm:ss&#39;) |
 +--------------------------------------------------------------+
 | 2014-12-21 12:34:56                                          |
-+--------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------+
+</code></pre>
 <p>Example 2: Convert the string <code>21/December/23 12:34:56</code> with a text-style month into a DATETIME value in <code>dd/MMMM/yy HH:mm:ss</code> format.</p>
-<pre><code>MySQL &gt; select str_to_jodatime('21/December/23 12:34:56', 'dd/MMMM/yy HH:mm:ss');
+<pre><code>MySQL &gt; select str_to_jodatime(&#39;21/December/23 12:34:56&#39;, &#39;dd/MMMM/yy HH:mm:ss&#39;);
 +------------------------------------------------------------------+
-| str_to_jodatime('21/December/23 12:34:56', 'dd/MMMM/yy HH:mm:ss') |
+| str_to_jodatime(&#39;21/December/23 12:34:56&#39;, &#39;dd/MMMM/yy HH:mm:ss&#39;) |
 +------------------------------------------------------------------+
 | 2023-12-21 12:34:56                                              |
-+------------------------------------------------------------------+</code></pre>
++------------------------------------------------------------------+
+</code></pre>
 <p>Example 3: Convert the string <code>21/December/23 12:34:56.123</code> accurate to milliseconds into a DATETIME value in <code>dd/MMMM/yy HH:mm:ss.SSS</code> format.</p>
-<pre><code>MySQL &gt; select str_to_jodatime('21/December/23 12:34:56.123', 'dd/MMMM/yy HH:mm:ss.SSS');
+<pre><code>MySQL &gt; select str_to_jodatime(&#39;21/December/23 12:34:56.123&#39;, &#39;dd/MMMM/yy HH:mm:ss.SSS&#39;);
 +--------------------------------------------------------------------------+
-| str_to_jodatime('21/December/23 12:34:56.123', 'dd/MMMM/yy HH:mm:ss.SSS') |
+| str_to_jodatime(&#39;21/December/23 12:34:56.123&#39;, &#39;dd/MMMM/yy HH:mm:ss.SSS&#39;) |
 +--------------------------------------------------------------------------+
 | 2023-12-21 12:34:56.123000                                               |
-+--------------------------------------------------------------------------+</code></pre>
-<h3>Keywords</h3>
++--------------------------------------------------------------------------+
+</code></pre>
+<h2>Keywords</h2>
 <p>STR_TO_JODATIME, DATETIME</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/str_to_jodatime.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/str_to_jodatime.md">StarRocks documentation</a></p>
 </body></html>

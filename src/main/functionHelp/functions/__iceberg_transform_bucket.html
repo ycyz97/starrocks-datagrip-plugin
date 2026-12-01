@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>__iceberg_transform_bucket</title></head><body>
-<h2>Built-in StarRocks function</h2>
-<p>This function is included in the StarRocks built-in function catalog. No standalone public documentation page was found in the StarRocks 4.1 documentation source.</p>
-<p><b>Syntax:</b><br><code>__ICEBERG_TRANSFORM_BUCKET(arg:ANY...)</code></p>
-<p><b>Parameters:</b> See the syntax and the parameter information shown by DataGrip.</p>
-<p><b>Example:</b></p>
-<pre><code>SELECT __ICEBERG_TRANSFORM_BUCKET(...);</code></pre>
-<p><b>Source:</b> <a href="https://docs.starrocks.io/docs/sql-reference/sql-functions/">StarRocks documentation</a></p>
+<html lang="en"><head><meta charset="UTF-8"><title>__iceberg_transform_bucket</title></head><body>
+<h2>__iceberg_transform_bucket</h2>
+<p>This function is included in the built-in catalog without a standalone public documentation page. The signatures below come from the plugin catalog; see DataGrip parameter information for argument and return types.</p>
+<h3>Signatures</h3>
+<pre><code>__ICEBERG_TRANSFORM_BUCKET(value1:INT, value2:INT):INT
+__ICEBERG_TRANSFORM_BUCKET(value1:BIGINT, value2:INT):INT
+__ICEBERG_TRANSFORM_BUCKET(value1:DATE, value2:INT):INT
+__ICEBERG_TRANSFORM_BUCKET(value1:DATETIME, value2:INT):INT
+__ICEBERG_TRANSFORM_BUCKET(value1:VARCHAR, value2:INT):INT
+__ICEBERG_TRANSFORM_BUCKET(value1:VARBINARY, value2:INT):INT
+__ICEBERG_TRANSFORM_BUCKET(value1:DECIMAL32, value2:INT):INT
+__ICEBERG_TRANSFORM_BUCKET(value1:DECIMAL64, value2:INT):INT
+__ICEBERG_TRANSFORM_BUCKET(value1:DECIMAL128, value2:INT):INT</code></pre>
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/gensrc/script/functions.py">StarRocks documentation</a></p>
 </body></html>

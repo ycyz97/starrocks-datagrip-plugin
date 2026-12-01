@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>cot</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>cot</title></head><body>
 <h2>cot</h2>
 <p>Returns the cotangent of the angle in radians <code>x</code>. If the angle in radians <code>x</code> is <code>0</code> or <code>NULL</code>, <code>NULL</code> is returned.</p>
-<h3><b>Syntax</b></h3>
-<pre><code>COT(x);</code></pre>
-<h3><b>Parameters</b></h3>
+<h2><strong>Syntax</strong></h2>
+<pre><code>COT(x);
+</code></pre>
+<h2><strong>Parameters</strong></h2>
 <p><code>x</code>: the angle in radians. DOUBLE is supported.</p>
-<h3><b>Return value</b></h3>
+<h2><strong>Return value</strong></h2>
 <p>Returns a value of the DOUBLE data type.</p>
-<h3><b>Examples</b></h3>
+<h2><strong>Examples</strong></h2>
 <pre><code>mysql&gt; select cot(3.1415926/2);
 +------------------------+
 | cot(3.1415926 / 2)     |
@@ -23,6 +24,8 @@ mysql&gt; select cot(0);
 +--------+
 |   NULL |
 +--------+
-1 row in set (0.03 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/cot.md">StarRocks documentation</a></p>
+1 row in set (0.03 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/cot.md">StarRocks documentation</a></p>
 </body></html>

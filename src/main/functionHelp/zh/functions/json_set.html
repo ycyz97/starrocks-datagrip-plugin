@@ -19,21 +19,29 @@ SELECT json_set(&#39;{&quot;a&quot;: 1}&#39;, &#39;$.b&#39;, parse_json(&#39;nul
 </code></pre>
 
 <h3>语法及完整示例</h3>
-<pre><code>json_set(json_object_expr, json_path, value[, json_path, value] ...)</code></pre>
-<pre><code>mysql&gt; SELECT json_set('{&quot;a&quot;: 1}', '$.b', 2);
-       -&gt; {&quot;a&quot;: 1, &quot;b&quot;: 2}</code></pre>
-<pre><code>mysql&gt; SELECT json_set('{&quot;a&quot;: 1}', '$.a', 10);
-       -&gt; {&quot;a&quot;: 10}</code></pre>
-<pre><code>mysql&gt; SELECT json_set('{&quot;a&quot;: 1, &quot;b&quot;: 2}', '$.a', 10, '$.c', 3);
-       -&gt; {&quot;a&quot;: 10, &quot;b&quot;: 2, &quot;c&quot;: 3}</code></pre>
+<pre><code>json_set(json_object_expr, json_path, value[, json_path, value] ...)
+</code></pre>
+<pre><code>mysql&gt; SELECT json_set(&#39;{&quot;a&quot;: 1}&#39;, &#39;$.b&#39;, 2);
+       -&gt; {&quot;a&quot;: 1, &quot;b&quot;: 2}
+</code></pre>
+<pre><code>mysql&gt; SELECT json_set(&#39;{&quot;a&quot;: 1}&#39;, &#39;$.a&#39;, 10);
+       -&gt; {&quot;a&quot;: 10}
+</code></pre>
+<pre><code>mysql&gt; SELECT json_set(&#39;{&quot;a&quot;: 1, &quot;b&quot;: 2}&#39;, &#39;$.a&#39;, 10, &#39;$.c&#39;, 3);
+       -&gt; {&quot;a&quot;: 10, &quot;b&quot;: 2, &quot;c&quot;: 3}
+</code></pre>
 <pre><code>
-mysql&gt; SELECT json_set('{&quot;a&quot;: {&quot;x&quot;: 1, &quot;y&quot;: 2}}', '$.a.x', 100);
-       -&gt; {&quot;a&quot;: {&quot;x&quot;: 100, &quot;y&quot;: 2}}</code></pre>
-<pre><code>mysql&gt; SELECT json_set('{&quot;arr&quot;: [10, 20, 30]}', '$.arr[1]', 99);
-       -&gt; {&quot;arr&quot;: [10, 99, 30]}</code></pre>
-<pre><code>mysql&gt; SELECT json_set('{&quot;arr&quot;: [10, 20]}', '$.arr[5]', 30);
-       -&gt; {&quot;arr&quot;: [10, 20, 30]}</code></pre>
-<pre><code>mysql&gt; SELECT json_set('{&quot;a&quot;: 1}', '$.b', true, '$.c', parse_json('null'));
-       -&gt; {&quot;a&quot;: 1, &quot;b&quot;: true, &quot;c&quot;: null}</code></pre>
-<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/json_set.md">StarRocks 官方文档（中文整理）</a></p>
+mysql&gt; SELECT json_set(&#39;{&quot;a&quot;: {&quot;x&quot;: 1, &quot;y&quot;: 2}}&#39;, &#39;$.a.x&#39;, 100);
+       -&gt; {&quot;a&quot;: {&quot;x&quot;: 100, &quot;y&quot;: 2}}
+</code></pre>
+<pre><code>mysql&gt; SELECT json_set(&#39;{&quot;arr&quot;: [10, 20, 30]}&#39;, &#39;$.arr[1]&#39;, 99);
+       -&gt; {&quot;arr&quot;: [10, 99, 30]}
+</code></pre>
+<pre><code>mysql&gt; SELECT json_set(&#39;{&quot;arr&quot;: [10, 20]}&#39;, &#39;$.arr[5]&#39;, 30);
+       -&gt; {&quot;arr&quot;: [10, 20, 30]}
+</code></pre>
+<pre><code>mysql&gt; SELECT json_set(&#39;{&quot;a&quot;: 1}&#39;, &#39;$.b&#39;, true, &#39;$.c&#39;, parse_json(&#39;null&#39;));
+       -&gt; {&quot;a&quot;: 1, &quot;b&quot;: true, &quot;c&quot;: null}
+</code></pre>
+<p><b>来源：</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/json-functions/json-query-and-processing-functions/json_set.md">StarRocks documentation</a></p>
 </body></html>

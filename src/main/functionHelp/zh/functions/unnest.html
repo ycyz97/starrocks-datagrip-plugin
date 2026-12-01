@@ -3,8 +3,8 @@
 <h2>unnest</h2>
 <p>UNNEST 是一种表函数 (table function)，用于将一个数组展开成多行。</p>
 <p>您可以将 StarRocks 的 Lateral Join 与 UNNEST 功能结合使用，实现常见的列转行逻辑，比如展开 STRING，ARRAY，和 BITMAP 类型的数据。更多使用示例，参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/using_starrocks/Lateral_join.md">Lateral join</a>。</p>
-<p>从 2.5 版本开始，UNNEST 支持传入多个 array 参数，并且多个 array 的元素类型和长度（元素个数）可以不同。对于长度不同的情况，以最长数组的长度为基准，长度小于这个长度的数组使用 NULL 进行元素补充，参见 <a href="#%E7%A4%BA%E4%BE%8B%E4%BA%8Cunnest-%E6%8E%A5%E6%94%B6%E5%A4%9A%E4%B8%AA%E5%8F%82%E6%95%B0">示例二</a>。</p>
-<p>从 3.2.7 版本开始，UNNEST 支持 LEFT JOIN ON TRUE，会保留左表中的所有行，即使右表的表达式没有返回任何行，会对右表相应的行用空值填充。参见 <a href="#%E7%A4%BA%E4%BE%8B%E4%B8%89unnest-%E6%94%AF%E6%8C%81-left-join-on-true">示例三</a>。</p>
+<p>从 2.5 版本开始，UNNEST 支持传入多个 array 参数，并且多个 array 的元素类型和长度（元素个数）可以不同。对于长度不同的情况，以最长数组的长度为基准，长度小于这个长度的数组使用 NULL 进行元素补充，参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/unnest.md#%E7%A4%BA%E4%BE%8B%E4%BA%8Cunnest-%E6%8E%A5%E6%94%B6%E5%A4%9A%E4%B8%AA%E5%8F%82%E6%95%B0">示例二</a>。</p>
+<p>从 3.2.7 版本开始，UNNEST 支持 LEFT JOIN ON TRUE，会保留左表中的所有行，即使右表的表达式没有返回任何行，会对右表相应的行用空值填充。参见 <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/unnest.md#%E7%A4%BA%E4%BE%8B%E4%B8%89unnest-%E6%94%AF%E6%8C%81-left-join-on-true">示例三</a>。</p>
 <h2>语法</h2>
 <pre><code>unnest(array0[, array1 ...])
 </code></pre>
@@ -167,5 +167,5 @@ SELECT id, scores, unnest FROM student_score LEFT JOIN unnest(scores) AS unnest 
 <p><code>id = 2</code> 的 <code>scores</code> 数组 <code>[77,null,89]</code> 中包含 null 元素，对应位置返回 NULL。</p>
 <p><code>id = 3</code> 和 <code>id = 4</code> 的 <code>scores</code> 数组分别是 NULL 和 空，Left Join 计算时保留这两行，用 NULL 填充。</p>
 
-<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/unnest.md">StarRocks 官方中文文档</a></p>
+<p><b>来源：</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/array-functions/unnest.md">StarRocks documentation</a></p>
 </body></html>

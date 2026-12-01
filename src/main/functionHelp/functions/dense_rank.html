@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>dense_rank</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>dense_rank</title></head><body>
 <h2>dense_rank</h2>
 <p>The DENSE_RANK() function is used to represent rankings. Unlike RANK(), DENSE_RANK() <b>does not have vacant</b> numbers. For example, if there are two 1s, the third number of DENSE_RANK() is still 2, whereas the third number of RANK() is 3.</p>
 <h3>Syntax</h3>
@@ -26,5 +26,6 @@ from scores where subject in ('math');</code></pre>
 <p>The result data has two rows whose score is 80. They all rank 3. The rank for the next score 70 is 4. This shows DENSE_RANK() <b>does not have vacant</b> numbers.</p>
 <h3>keyword</h3>
 <p>DENSE_RANK</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/Window_function.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/Window_function.md">StarRocks documentation</a></p>
 </body></html>

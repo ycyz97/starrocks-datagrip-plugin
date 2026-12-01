@@ -1,29 +1,32 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>fpow</title></head><body>
-<h2>pow, power, dpow, fpow</h2>
+<html lang="en"><head><meta charset="UTF-8"><title>fpow</title></head><body>
+<h2>fpow</h2>
 <p>Returns the result of <code>x</code> raised to the power of <code>y</code>.</p>
-<h3>Syntax</h3>
-<pre><code>POW(x,y);POWER(x,y);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>fpow(x,y);fpow(x,y);
+</code></pre>
+<h2>Parameters</h2>
 <p><code>x</code>: supports the DOUBLE data type.</p>
 <p><code>y</code>: supports the DOUBLE data type.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the DOUBLE data type.</p>
-<h3>Examples</h3>
-<pre><code>mysql&gt; select pow(2,2);
+<h2>Examples</h2>
+<pre><code>mysql&gt; select fpow(2,2);
 +-----------+
-| pow(2, 2) |
+| fpow(2, 2) |
 +-----------+
 |         4 |
 +-----------+
 1 row in set (0.00 sec)
 
-mysql&gt; select power(4,3);
+mysql&gt; select fpow(4,3);
 +-------------+
-| power(4, 3) |
+| fpow(4, 3) |
 +-------------+
 |          64 |
 +-------------+
-1 row in set (0.00 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/pow.md">StarRocks documentation</a></p>
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/pow.md">StarRocks documentation</a></p>
 </body></html>

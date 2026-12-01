@@ -1,27 +1,30 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>divide</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>divide</title></head><body>
 <h2>divide</h2>
 <p>Return the quotient of x divide y. If y is 0, return null.</p>
-<h3>Syntax</h3>
-<pre><code>divide(x, y)</code></pre>
-<h4>Parameters</h4>
+<h2>Syntax</h2>
+<pre><code>divide(x, y)
+</code></pre>
+<h3>Parameters</h3>
 <ul>
-<li><code>x</code>: The supported types are DOUBLE, FLOAT, LARGEINT, BIGINT, INT, SMALLINT, TINYINT, DECIMALV2, DECIMAL32, DECIMAL64, DECIMAL128.</li>
+<li><p><code>x</code>: The supported types are DOUBLE, FLOAT, LARGEINT, BIGINT, INT, SMALLINT, TINYINT, DECIMALV2, DECIMAL32, DECIMAL64, DECIMAL128.</p>
+</li>
+<li><p><code>y</code>: The supported types are the same as <code>x</code>.</p>
+</li>
 </ul>
-<ul>
-<li><code>y</code>: The supported types are the same as <code>x</code>.</li>
-</ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the DOUBLE data type.</p>
-<h3>Usage notes</h3>
+<h2>Usage notes</h2>
 <p>If you specify a non-numeric value, this function returns <code>NULL</code>.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select divide(3, 2);
 +--------------+
 | divide(3, 2) |
 +--------------+
 |          1.5 |
 +--------------+
-1 row in set (0.00 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/divide.md">StarRocks documentation</a></p>
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/divide.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,24 +1,27 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>regexp_replace</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>regexp_replace</title></head><body>
 <h2>regexp_replace</h2>
 <p>This function uses repl to replace a sequence of characters in str that matches a regular expression pattern.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR regexp_replace(VARCHAR str, VARCHAR pattern, VARCHAR repl)</code></pre>
-<h3>Examples</h3>
-<pre><code>MySQL &gt; SELECT regexp_replace('a b c', &quot; &quot;, &quot;-&quot;);
+<h2>Syntax</h2>
+<pre><code>VARCHAR regexp_replace(VARCHAR str, VARCHAR pattern, VARCHAR repl)
+</code></pre>
+<h2>Examples</h2>
+<pre><code>MySQL &gt; SELECT regexp_replace(&#39;a b c&#39;, &quot; &quot;, &quot;-&quot;);
 +-----------------------------------+
-| regexp_replace('a b c', ' ', '-') |
+| regexp_replace(&#39;a b c&#39;, &#39; &#39;, &#39;-&#39;) |
 +-----------------------------------+
 | a-b-c                             |
 +-----------------------------------+
 
-MySQL &gt; SELECT regexp_replace('a b c','(b)','&lt;\\1&gt;');
+MySQL &gt; SELECT regexp_replace(&#39;a b c&#39;,&#39;(b)&#39;,&#39;&lt;\\1&gt;&#39;);
 +----------------------------------------+
-| regexp_replace('a b c', '(b)', '&lt;\1&gt;') |
+| regexp_replace(&#39;a b c&#39;, &#39;(b)&#39;, &#39;&lt;\1&gt;&#39;) |
 +----------------------------------------+
 | a &lt;b&gt; c                                |
-+----------------------------------------+</code></pre>
-<h3>keyword</h3>
++----------------------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>REGEXP_REPLACE,REGEXP,REPLACE</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/like-predicate-functions/regexp_replace.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/like-predicate-functions/regexp_replace.md">StarRocks documentation</a></p>
 </body></html>

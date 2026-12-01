@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>inet_aton</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>inet_aton</title></head><body>
 <h2>inet_aton</h2>
 <p>Takes a string containing an IPv4 address in the format A.B.C.D. Returns a BIGINT number representing the corresponding IPv4 address in big endian.</p>
-<h3>Syntax</h3>
-<pre><code>BIGINT inet_aton(VARCHAR ipv4)</code></pre>
-<h3>Examples</h3>
-<pre><code>mysql&gt; select inet_aton('192.168.1.1');
+<h2>Syntax</h2>
+<pre><code>BIGINT inet_aton(VARCHAR ipv4)
+</code></pre>
+<h2>Examples</h2>
+<pre><code>mysql&gt; select inet_aton(&#39;192.168.1.1&#39;);
 +--------------------------------------+
-| inet_aton('192.168.1.1') |
+| inet_aton(&#39;192.168.1.1&#39;) |
 +--------------------------------------+
 | 3232235777                           |
 +--------------------------------------+
@@ -19,8 +20,10 @@ mysql&gt; select stringIp, inet_aton(stringIp) from ipv4;
 | 0.0.0.0         | 0                          |
 | 255.255.255.255 | 4294967295                 |
 | invalid         | NULL                       |
-+-----------------+----------------------------+ </code></pre>
-<h3>keyword</h3>
++-----------------+----------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>INET_ATON</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/inet_aton.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/inet_aton.md">StarRocks documentation</a></p>
 </body></html>

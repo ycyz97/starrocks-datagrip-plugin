@@ -1,34 +1,39 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>xx_hash32</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>xx_hash32</title></head><body>
 <h2>xx_hash32</h2>
 <p>Returns the 32-bit XXH32 hash value of the input string.</p>
-<h3>Syntax</h3>
-<pre><code>INT XX_HASH32(VARCHAR input, ...)</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>INT XX_HASH32(VARCHAR input, ...)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select xx_hash32(null);
 +-----------------+
 | xx_hash32(NULL) |
 +-----------------+
 |            NULL |
-+-----------------+</code></pre>
++-----------------+
+</code></pre>
 <pre><code>MySQL &gt; select xx_hash32(&quot;hello&quot;);
 +--------------------+
-| xx_hash32('hello') |
+| xx_hash32(&#39;hello&#39;) |
 +--------------------+
 |          -83855367 |
-+--------------------+</code></pre>
++--------------------+
+</code></pre>
 <pre><code>MySQL &gt; select xx_hash32(&quot;hello&quot;, &quot;world&quot;);
 +-----------------------------+
-| xx_hash32('hello', 'world') |
+| xx_hash32(&#39;hello&#39;, &#39;world&#39;) |
 +-----------------------------+
 |                  -920844969 |
-+-----------------------------+</code></pre>
-<h3>Related functions</h3>
++-----------------------------+
+</code></pre>
+<h2>Related functions</h2>
 <ul>
-<li><code>xx_hash64</code></li>
-<li><code>xx_hash3_64</code></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/hash-functions/xx_hash64.md"><code>xx_hash64</code></a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/hash-functions/xx_hash3_64.md"><code>xx_hash3_64</code></a></li>
 </ul>
-<h3>keyword</h3>
+<h2>keyword</h2>
 <p>XX_HASH32,HASH,XXH32,xxHash</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/hash-functions/xx_hash32.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/hash-functions/xx_hash32.md">StarRocks documentation</a></p>
 </body></html>

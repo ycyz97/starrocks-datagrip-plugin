@@ -1,24 +1,27 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>repeat</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>repeat</title></head><body>
 <h2>repeat</h2>
 <p>This function repeats <code>str</code> by a number of times according to <code>count</code>. When <code>count</code> is below 1, it returns an empty string. When <code>str</code> or <code>count</code> is NULL, it returns NULL.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR repeat(VARCHAR str, INT count)</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>VARCHAR repeat(VARCHAR str, INT count)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; SELECT repeat(&quot;a&quot;, 3);
 +----------------+
-| repeat('a', 3) |
+| repeat(&#39;a&#39;, 3) |
 +----------------+
 | aaa            |
 +----------------+
 
 MySQL &gt; SELECT repeat(&quot;a&quot;, -1);
 +-----------------+
-| repeat('a', -1) |
+| repeat(&#39;a&#39;, -1) |
 +-----------------+
 |                 |
-+-----------------+</code></pre>
-<h3>keyword</h3>
++-----------------+
+</code></pre>
+<h2>keyword</h2>
 <p>REPEAT,</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/repeat.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/repeat.md">StarRocks documentation</a></p>
 </body></html>

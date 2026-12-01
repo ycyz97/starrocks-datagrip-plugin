@@ -1,31 +1,35 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>bitmap_hash64</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>bitmap_hash64</title></head><body>
 <h2>bitmap_hash64</h2>
 <p>Calculates a 64-bit hash value for any type of input and returns a bitmap containing the hash value. It is mainly used to load non-integer data into the BITMAP field of the StarRocks table via Stream Load. For example:</p>
 <pre><code>cat data | curl --location-trusted -u user:passwd -T - \
     -H &quot;columns: dt,page,device_id, device_id=bitmap_hash64(device_id)&quot; \
-    http://&lt;fe_host&gt;:8030/api/test_db/tbl1/_stream_load</code></pre>
-<h3>Syntax</h3>
-<pre><code>BITMAP BITMAP_HASH64(expr)</code></pre>
-<h3>Parameters</h3>
+    http://&lt;fe_host&gt;:8030/api/test_db/tbl1/_stream_load
+</code></pre>
+<h2>Syntax</h2>
+<pre><code>BITMAP BITMAP_HASH64(expr)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>expr</code>: The input can be of any data type.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the BITMAP data type.</p>
-<h3>Examples</h3>
-<pre><code>MySQL &gt; select bitmap_count(bitmap_hash64('hello'));
+<h2>Examples</h2>
+<pre><code>MySQL &gt; select bitmap_count(bitmap_hash64(&#39;hello&#39;));
 +--------------------------------------+
-| bitmap_count(bitmap_hash64('hello')) |
+| bitmap_count(bitmap_hash64(&#39;hello&#39;)) |
 +--------------------------------------+
 |                                    1 |
 +--------------------------------------+
 
-select bitmap_to_string(bitmap_hash64('hello'));
+select bitmap_to_string(bitmap_hash64(&#39;hello&#39;));
 +------------------------------------------+
-| bitmap_to_string(bitmap_hash64('hello')) |
+| bitmap_to_string(bitmap_hash64(&#39;hello&#39;)) |
 +------------------------------------------+
 | 10760762337991515389                     |
-+------------------------------------------+</code></pre>
-<h3>keyword</h3>
++------------------------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>BITMAP_HASH64,BITMAP</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/bitmap-functions/bitmap_hash64.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/bitmap-functions/bitmap_hash64.md">StarRocks documentation</a></p>
 </body></html>

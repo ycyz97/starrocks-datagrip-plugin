@@ -1,56 +1,108 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>aes_decrypt</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>aes_decrypt</title></head><body>
 <h2>aes_decrypt</h2>
 <p>Uses the specified Advanced Encryption Standard (AES) algorithm and the encryption key to decrypt a string.</p>
-<h3>Syntax</h3>
-<pre><code>aes_decrypt(str, key_str[, init_vector][, encryption_mode][, aad_str]);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>aes_decrypt(str, key_str[, init_vector][, encryption_mode][, aad_str]);
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>str</code> (Required): the string to decrypt. It must be of the VARCHAR type.</li>
-<li><code>key_str</code> (Required): the key used to encrypt <code>str</code>. It must be of the VARCHAR type.</li>
-<li><code>init_vector</code> (Optional): Initialization Vector (IV): A crucial security parameter in AES encryption that ensures identical plaintexts yield distinct ciphertexts. It is only utilized in CBC, CFB, OFB, CTR, and GCM modes. It must be of the VARCHAR type.</li>
-<li><code>encryption_mode</code> (Optional): The encryption algorithm. It must be of the VARCHAR type. Default value: <code>AES_128_ECB</code>.</li>
-</ul>
+<li><p><code>str</code> (Required): the string to decrypt. It must be of the VARCHAR type.</p>
+</li>
+<li><p><code>key_str</code> (Required): the key used to encrypt <code>str</code>. It must be of the VARCHAR type.</p>
+</li>
+<li><p><code>init_vector</code> (Optional): Initialization Vector (IV): A crucial security parameter in AES encryption that ensures identical plaintexts yield distinct ciphertexts. It is only utilized in CBC, CFB, OFB, CTR, and GCM modes. It must be of the VARCHAR type.</p>
+</li>
+<li><p><code>encryption_mode</code> (Optional): The encryption algorithm. It must be of the VARCHAR type. Default value: <code>AES_128_ECB</code>.</p>
 <p>Supported algorithms:</p>
-<pre><code>| ECB         | CBC         | CFB         | CFB1        | CFB8        | CFB128        | OFB         | CTR       | GCM        |</code></pre>
-<pre><code>|-------------|-------------|-------------|-------------|-------------|---------------|-------------|-----------|------------|</code></pre>
-<pre><code>| AES_128_ECB | AES_128_CBC | AES_128_CFB | AES_128_CFB1| AES_128_CFB8| AES_128_CFB128| AES_128_OFB| AES_128_CTR| AES_128_GCM|</code></pre>
-<pre><code>| AES_192_ECB | AES_192_CBC | AES_192_CFB | AES_192_CFB1| AES_192_CFB8| AES_192_CFB128| AES_192_OFB| AES_192_CTR| AES_192_GCM|</code></pre>
-<pre><code>| AES_256_ECB | AES_256_CBC | AES_256_CFB | AES_256_CFB1| AES_256_CFB8| AES_256_CFB128| AES_256_OFB| AES_256_CTR| AES_256_GCM|</code></pre>
-<ul>
-<li><code>aad_str</code> (Optional): Denotes Additional Authenticated Data (AAD). This is a parameter unique to authenticated encryption modes (e.g., GCM). It allows for including data that must be authenticated for integrity (preventing tampering) but does not require confidentiality (it remains unencrypted). It must be of the VARCHAR type.</li>
+<table>
+<thead>
+<tr>
+<th>ECB</th>
+<th>CBC</th>
+<th>CFB</th>
+<th>CFB1</th>
+<th>CFB8</th>
+<th>CFB128</th>
+<th>OFB</th>
+<th>CTR</th>
+<th>GCM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AES_128_ECB</td>
+<td>AES_128_CBC</td>
+<td>AES_128_CFB</td>
+<td>AES_128_CFB1</td>
+<td>AES_128_CFB8</td>
+<td>AES_128_CFB128</td>
+<td>AES_128_OFB</td>
+<td>AES_128_CTR</td>
+<td>AES_128_GCM</td>
+</tr>
+<tr>
+<td>AES_192_ECB</td>
+<td>AES_192_CBC</td>
+<td>AES_192_CFB</td>
+<td>AES_192_CFB1</td>
+<td>AES_192_CFB8</td>
+<td>AES_192_CFB128</td>
+<td>AES_192_OFB</td>
+<td>AES_192_CTR</td>
+<td>AES_192_GCM</td>
+</tr>
+<tr>
+<td>AES_256_ECB</td>
+<td>AES_256_CBC</td>
+<td>AES_256_CFB</td>
+<td>AES_256_CFB1</td>
+<td>AES_256_CFB8</td>
+<td>AES_256_CFB128</td>
+<td>AES_256_OFB</td>
+<td>AES_256_CTR</td>
+<td>AES_256_GCM</td>
+</tr>
+</tbody></table>
+</li>
+<li><p><code>aad_str</code> (Optional): Denotes Additional Authenticated Data (AAD). This is a parameter unique to authenticated encryption modes (e.g., GCM). It allows for including data that must be authenticated for integrity (preventing tampering) but does not require confidentiality (it remains unencrypted). It must be of the VARCHAR type.</p>
+</li>
 </ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the VARCHAR type. If the input is invalid, NULL is returned.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Decode a Base64 string and use this function to decrypt the decoded string into the original string.</p>
-<pre><code>mysql&gt; select AES_DECRYPT(from_base64('uv/Lhzm74syo8JlfWarwKA==  '),'F3229A0B371ED2D9441B830D21A390C3');
+<pre><code>mysql&gt; select AES_DECRYPT(from_base64(&#39;uv/Lhzm74syo8JlfWarwKA==  &#39;),&#39;F3229A0B371ED2D9441B830D21A390C3&#39;);
 +--------------------------------------------------------------------------------------------+
-| aes_decrypt(from_base64('uv/Lhzm74syo8JlfWarwKA==  '), 'F3229A0B371ED2D9441B830D21A390C3') |
+| aes_decrypt(from_base64(&#39;uv/Lhzm74syo8JlfWarwKA==  &#39;), &#39;F3229A0B371ED2D9441B830D21A390C3&#39;) |
 +--------------------------------------------------------------------------------------------+
 | starrocks                                                                                  |
 +--------------------------------------------------------------------------------------------+
-1 row in set (0.00 sec)</code></pre>
-<pre><code>mysql&gt; select AES_DECRYPT(from_base64('uv/Lhzm74syo8JlfWarwKA=='),'F3229A0B371ED2D9441B830D21A390C3', NULL, &quot;AES_128_ECB&quot;);
+1 row in set (0.00 sec)
+</code></pre>
+<pre><code>mysql&gt; select AES_DECRYPT(from_base64(&#39;uv/Lhzm74syo8JlfWarwKA==&#39;),&#39;F3229A0B371ED2D9441B830D21A390C3&#39;, NULL, &quot;AES_128_ECB&quot;);
 +---------------------------------------------------------------------------------------------------------------+
-| aes_decrypt(from_base64('uv/Lhzm74syo8JlfWarwKA=='), 'F3229A0B371ED2D9441B830D21A390C3', NULL, 'AES_128_ECB') |
+| aes_decrypt(from_base64(&#39;uv/Lhzm74syo8JlfWarwKA==&#39;), &#39;F3229A0B371ED2D9441B830D21A390C3&#39;, NULL, &#39;AES_128_ECB&#39;) |
 +---------------------------------------------------------------------------------------------------------------+
 | starrocks                                                                                                     |
 +---------------------------------------------------------------------------------------------------------------+
-1 row in set (0.00 sec)</code></pre>
-<pre><code>mysql&gt; select AES_DECRYPT(from_base64('taXlwIvir9yff94F5Uv/KA=='),'F3229A0B371ED2D9441B830D21A390C3', &quot;abcdefg&quot;, &quot;AES_128_CBC&quot;);
+1 row in set (0.00 sec)
+</code></pre>
+<pre><code>mysql&gt; select AES_DECRYPT(from_base64(&#39;taXlwIvir9yff94F5Uv/KA==&#39;),&#39;F3229A0B371ED2D9441B830D21A390C3&#39;, &quot;abcdefg&quot;, &quot;AES_128_CBC&quot;);
 +--------------------------------------------------------------------------------------------------------------------+
-| aes_decrypt(from_base64('taXlwIvir9yff94F5Uv/KA=='), 'F3229A0B371ED2D9441B830D21A390C3', 'abcdefg', 'AES_128_CBC') |
+| aes_decrypt(from_base64(&#39;taXlwIvir9yff94F5Uv/KA==&#39;), &#39;F3229A0B371ED2D9441B830D21A390C3&#39;, &#39;abcdefg&#39;, &#39;AES_128_CBC&#39;) |
 +--------------------------------------------------------------------------------------------------------------------+
 | starrocks                                                                                                          |
 +--------------------------------------------------------------------------------------------------------------------+
-1 row in set (0.00 sec)</code></pre>
-<pre><code>mysql&gt; select AES_DECRYPT(from_base64('YWJjZGVmZ2hpamtsdpJC2rnrGmvqKQv/WcoO6NuOCXvUnC8pCw=='),'F3229A0B371ED2D9441B830D21A390C3', &quot;abcdefghijklmnop&quot;, &quot;AES_128_GCM&quot;, &quot;abcdefg&quot;);
+1 row in set (0.00 sec)
+</code></pre>
+<pre><code>mysql&gt; select AES_DECRYPT(from_base64(&#39;YWJjZGVmZ2hpamtsdpJC2rnrGmvqKQv/WcoO6NuOCXvUnC8pCw==&#39;),&#39;F3229A0B371ED2D9441B830D21A390C3&#39;, &quot;abcdefghijklmnop&quot;, &quot;AES_128_GCM&quot;, &quot;abcdefg&quot;);
 +--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| aes_decrypt(from_base64('YWJjZGVmZ2hpamtsdpJC2rnrGmvqKQv/WcoO6NuOCXvUnC8pCw=='), 'F3229A0B371ED2D9441B830D21A390C3', 'abcdefghijklmnop', 'AES_128_GCM', 'abcdefg') |
+| aes_decrypt(from_base64(&#39;YWJjZGVmZ2hpamtsdpJC2rnrGmvqKQv/WcoO6NuOCXvUnC8pCw==&#39;), &#39;F3229A0B371ED2D9441B830D21A390C3&#39;, &#39;abcdefghijklmnop&#39;, &#39;AES_128_GCM&#39;, &#39;abcdefg&#39;) |
 +--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | starrocks                                                                                                                                                          |
 +--------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-1 row in set (0.00 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/crytographic-functions/aes_decrypt.md">StarRocks documentation</a></p>
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/crytographic-functions/aes_decrypt.md">StarRocks documentation</a></p>
 </body></html>

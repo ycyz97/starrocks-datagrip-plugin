@@ -47,59 +47,74 @@ http_request(
 )
 
 -- Positional parameters
-http_request(&lt;url&gt;[, &lt;method&gt;[, &lt;body&gt;[, &lt;headers&gt;[, &lt;timeout_ms&gt;[, &lt;ssl_verify&gt;[, &lt;username&gt;[, &lt;password&gt;]]]]]]])</code></pre>
-<pre><code>{&quot;status&quot;: &lt;http_code&gt;, &quot;body&quot;: &lt;response_content&gt;}</code></pre>
-<pre><code>{&quot;status&quot;: -1, &quot;body&quot;: null, &quot;error&quot;: &quot;&lt;error_message&gt;&quot;}</code></pre>
-<pre><code>SELECT http_request(url =&gt; 'https://httpbin.org/get');</code></pre>
+http_request(&lt;url&gt;[, &lt;method&gt;[, &lt;body&gt;[, &lt;headers&gt;[, &lt;timeout_ms&gt;[, &lt;ssl_verify&gt;[, &lt;username&gt;[, &lt;password&gt;]]]]]]])
+</code></pre>
+<pre><code>{&quot;status&quot;: &lt;http_code&gt;, &quot;body&quot;: &lt;response_content&gt;}
+</code></pre>
+<pre><code>{&quot;status&quot;: -1, &quot;body&quot;: null, &quot;error&quot;: &quot;&lt;error_message&gt;&quot;}
+</code></pre>
+<pre><code>SELECT http_request(url =&gt; &#39;https://httpbin.org/get&#39;);
+</code></pre>
 <pre><code>SELECT json_query(
-    http_request(url =&gt; 'https://httpbin.org/get'),
-    '$.status'
-) AS status_code;</code></pre>
+    http_request(url =&gt; &#39;https://httpbin.org/get&#39;),
+    &#39;$.status&#39;
+) AS status_code;
+</code></pre>
 <pre><code>SELECT http_request(
-    url =&gt; 'https://httpbin.org/post',
-    method =&gt; 'POST',
-    headers =&gt; '{&quot;Content-Type&quot;: &quot;application/json&quot;}',
-    body =&gt; '{&quot;name&quot;: &quot;StarRocks&quot;, &quot;type&quot;: &quot;database&quot;}'
-);</code></pre>
+    url =&gt; &#39;https://httpbin.org/post&#39;,
+    method =&gt; &#39;POST&#39;,
+    headers =&gt; &#39;{&quot;Content-Type&quot;: &quot;application/json&quot;}&#39;,
+    body =&gt; &#39;{&quot;name&quot;: &quot;StarRocks&quot;, &quot;type&quot;: &quot;database&quot;}&#39;
+);
+</code></pre>
 <pre><code>SELECT http_request(
-    url =&gt; 'https://api.example.com/data',
-    headers =&gt; '{&quot;Authorization&quot;: &quot;Bearer token123&quot;, &quot;Accept&quot;: &quot;application/json&quot;}'
-);</code></pre>
+    url =&gt; &#39;https://api.example.com/data&#39;,
+    headers =&gt; &#39;{&quot;Authorization&quot;: &quot;Bearer token123&quot;, &quot;Accept&quot;: &quot;application/json&quot;}&#39;
+);
+</code></pre>
 <pre><code>SELECT http_request(
-    url =&gt; 'https://httpbin.org/basic-auth/user/passwd',
-    username =&gt; 'user',
-    password =&gt; 'passwd'
-);</code></pre>
+    url =&gt; &#39;https://httpbin.org/basic-auth/user/passwd&#39;,
+    username =&gt; &#39;user&#39;,
+    password =&gt; &#39;passwd&#39;
+);
+</code></pre>
 <pre><code>SELECT http_request(
-    url =&gt; 'https://slow-api.example.com/data',
+    url =&gt; &#39;https://slow-api.example.com/data&#39;,
     timeout_ms =&gt; 60000
-);</code></pre>
+);
+</code></pre>
 <pre><code>SELECT http_request(
-    method =&gt; 'POST',
+    method =&gt; &#39;POST&#39;,
     timeout_ms =&gt; 5000,
-    url =&gt; 'https://httpbin.org/post',
-    body =&gt; '{&quot;key&quot;: &quot;value&quot;}'
-);</code></pre>
-<pre><code>SELECT http_request('https://httpbin.org/post', 'POST', '{&quot;key&quot;: &quot;value&quot;}');</code></pre>
+    url =&gt; &#39;https://httpbin.org/post&#39;,
+    body =&gt; &#39;{&quot;key&quot;: &quot;value&quot;}&#39;
+);
+</code></pre>
+<pre><code>SELECT http_request(&#39;https://httpbin.org/post&#39;, &#39;POST&#39;, &#39;{&quot;key&quot;: &quot;value&quot;}&#39;);
+</code></pre>
 <pre><code>SELECT http_request(
-    url =&gt; 'https://hooks.slack.com/services/YOUR/WEBHOOK/URL',
-    method =&gt; 'POST',
-    headers =&gt; '{&quot;Content-Type&quot;: &quot;application/json&quot;}',
-    body =&gt; '{&quot;text&quot;: &quot;Alert: Daily report generated from StarRocks!&quot;}'
-);</code></pre>
+    url =&gt; &#39;https://hooks.slack.com/services/YOUR/WEBHOOK/URL&#39;,
+    method =&gt; &#39;POST&#39;,
+    headers =&gt; &#39;{&quot;Content-Type&quot;: &quot;application/json&quot;}&#39;,
+    body =&gt; &#39;{&quot;text&quot;: &quot;Alert: Daily report generated from StarRocks!&quot;}&#39;
+);
+</code></pre>
 <pre><code>SELECT json_query(
     json_query(
-        http_request(url =&gt; 'https://jsonplaceholder.typicode.com/posts/1'),
-        '$.body'
+        http_request(url =&gt; &#39;https://jsonplaceholder.typicode.com/posts/1&#39;),
+        &#39;$.body&#39;
     ),
-    '$.title'
-) AS post_title;</code></pre>
+    &#39;$.title&#39;
+) AS post_title;
+</code></pre>
 <pre><code>SELECT http_request(
-    url =&gt; 'https://self-signed.example.com/api',
+    url =&gt; &#39;https://self-signed.example.com/api&#39;,
     ssl_verify =&gt; false
-);</code></pre>
+);
+</code></pre>
 <pre><code>ADMIN SET FRONTEND CONFIG (&quot;http_request_security_level&quot; = &quot;3&quot;);
 ADMIN SET FRONTEND CONFIG (&quot;http_request_host_allowlist_regexp&quot; = &quot;api\\.example\\.com|.*\\.trusted\\.org&quot;);
-ADMIN SET FRONTEND CONFIG (&quot;http_request_ip_allowlist&quot; = &quot;203.0.113.1,198.51.100.0&quot;);</code></pre>
-<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/scalar-functions/http_request.md">StarRocks 官方文档（中文整理）</a></p>
+ADMIN SET FRONTEND CONFIG (&quot;http_request_ip_allowlist&quot; = &quot;203.0.113.1,198.51.100.0&quot;);
+</code></pre>
+<p><b>来源：</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/scalar-functions/http_request.md">StarRocks documentation</a></p>
 </body></html>

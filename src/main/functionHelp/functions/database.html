@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>database</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>database</title></head><body>
 <h2>database</h2>
 <p>Returns the name of the current database. If no database is selected, an empty value is returned.</p>
-<h3>Syntax</h3>
-<pre><code>database()</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>database()
+</code></pre>
+<h2>Parameters</h2>
 <p>This function does not require parameters.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns the name of the current database as a string.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>-- Select a destination database.
 use db_test
 
@@ -18,8 +19,10 @@ select database();
 | DATABASE() |
 +------------+
 | db_test    |
-+------------+</code></pre>
-<h3>See also</h3>
-<p>USE: Switches to a destination database.</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/utility-functions/database.md">StarRocks documentation</a></p>
++------------+
+</code></pre>
+<h2>See also</h2>
+<p><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-statements/Database/USE.md">USE</a>: Switches to a destination database.</p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/utility-functions/database.md">StarRocks documentation</a></p>
 </body></html>

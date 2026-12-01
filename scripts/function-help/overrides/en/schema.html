@@ -1,0 +1,18 @@
+<h2>schema</h2>
+<p>Returns the name of the current database. SCHEMA is an alias of DATABASE. If no database is selected, an empty value is returned.</p>
+<h3>Syntax</h3>
+<pre><code>SCHEMA()</code></pre>
+<h3>Parameters</h3>
+<p>This function does not require parameters.</p>
+<h3>Return value</h3>
+<p>Returns the name of the current database as a VARCHAR string.</p>
+<h3>Examples</h3>
+<pre><code>USE db_test;
+SELECT SCHEMA();
++----------+
+| SCHEMA() |
++----------+
+| db_test  |
++----------+</code></pre>
+<h3>See also</h3>
+<p>DATABASE: Returns the name of the current database. USE: Switches to a destination database.</p>

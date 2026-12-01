@@ -1,23 +1,26 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>bitmap_from_binary</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>bitmap_from_binary</title></head><body>
 <h2>bitmap_from_binary</h2>
 <p>Converts a binary string with a specific format to a bitmap.</p>
 <p>This function can be used to load bitmap data to StarRocks.</p>
 <p>This function is supported from v3.0.</p>
-<h3>Syntax</h3>
-<pre><code>BITMAP bitmap_from_binary(VARBINARY str)</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>BITMAP bitmap_from_binary(VARBINARY str)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>str</code>: The supported data type is VARBINARY.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the BITMAP type.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Use this function with other Bitmap functions.</p>
 <pre><code>mysql&gt; select bitmap_to_string(bitmap_from_binary(bitmap_to_binary(bitmap_from_string(&quot;0,1,2,3&quot;))));
 +---------------------------------------------------------------------------------------+
-| bitmap_to_string(bitmap_from_binary(bitmap_to_binary(bitmap_from_string('0,1,2,3')))) |
+| bitmap_to_string(bitmap_from_binary(bitmap_to_binary(bitmap_from_string(&#39;0,1,2,3&#39;)))) |
 +---------------------------------------------------------------------------------------+
 | 0,1,2,3                                                                               |
 +---------------------------------------------------------------------------------------+
-1 row in set (0.01 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/bitmap-functions/bitmap_from_binary.md">StarRocks documentation</a></p>
+1 row in set (0.01 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/bitmap-functions/bitmap_from_binary.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>minute</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>minute</title></head><body>
 <h2>minute</h2>
 <p>Returns the minute for a given date. The return value ranges from 0 to 59.</p>
 <p>The <code>date</code> parameter must be of the DATE or DATETIME type.</p>
-<h3>Syntax</h3>
-<pre><code>INT MINUTE(DATETIME|DATE date)</code></pre>
-<h3>Examples</h3>
-<pre><code>MySQL &gt; select minute('2018-12-31 23:59:59');
+<h2>Syntax</h2>
+<pre><code>INT MINUTE(DATETIME|DATE date)
+</code></pre>
+<h2>Examples</h2>
+<pre><code>MySQL &gt; select minute(&#39;2018-12-31 23:59:59&#39;);
 +-----------------------------+
-|minute('2018-12-31 23:59:59')|
+|minute(&#39;2018-12-31 23:59:59&#39;)|
 +-----------------------------+
 |                          59 |
-+-----------------------------+</code></pre>
-<h3>keyword</h3>
++-----------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>MINUTE</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/minute.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/minute.md">StarRocks documentation</a></p>
 </body></html>

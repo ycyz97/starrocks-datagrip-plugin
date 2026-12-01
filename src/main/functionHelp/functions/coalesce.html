@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>coalesce</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>coalesce</title></head><body>
 <h2>coalesce</h2>
 <p>Returns the first non-NULL expression among the input parameters. Returns NULL if non-NULL expressions cannot be found.</p>
-<h3>Syntax</h3>
-<pre><code>coalesce(expr1,...);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>coalesce(expr1,...);
+</code></pre>
+<h2>Parameters</h2>
 <p><code>expr1</code>: the input expressions, which must evaluate to compatible data types.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>The return value has the same type as <code>expr1</code>.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select coalesce(3,NULL,1,1);
 +-------------------------+
 | coalesce(3, NULL, 1, 1) |
 +-------------------------+
 |                       3 |
 +-------------------------+
-1 row in set (0.00 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/condition-functions/coalesce.md">StarRocks documentation</a></p>
+1 row in set (0.00 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/condition-functions/coalesce.md">StarRocks documentation</a></p>
 </body></html>

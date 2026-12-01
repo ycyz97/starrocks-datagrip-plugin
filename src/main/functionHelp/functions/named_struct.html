@@ -1,38 +1,41 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>named_struct</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>named_struct</title></head><body>
 <h2>named_struct</h2>
 <p>Creates a struct with the specified field names and values.</p>
 <p>This function is supported from v3.1 onwards.</p>
-<h3>Syntax</h3>
-<pre><code>STRUCT named_struct({STRING name1, ANY val1} [, ...] )</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>STRUCT named_struct({STRING name1, ANY val1} [, ...] )
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>nameN</code>: A STRING field.</li>
-</ul>
-<ul>
-<li><code>valN</code>: An expression of any type that specifies the value for field N. Values are nullable.</li>
+<li><p><code>nameN</code>: A STRING field.</p>
+</li>
+<li><p><code>valN</code>: An expression of any type that specifies the value for field N. Values are nullable.</p>
+</li>
 </ul>
 <p>The expressions of names and values must be in pairs. Otherwise, the struct cannot be created. You must pass at least one pair of field name and value, separated by a comma (<code>,</code>).</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a STRUCT value.</p>
-<h3>Examples</h3>
-<pre><code>SELECT named_struct('a', 1, 'b', 2, 'c', 3);
+<h2>Examples</h2>
+<pre><code>SELECT named_struct(&#39;a&#39;, 1, &#39;b&#39;, 2, &#39;c&#39;, 3);
 +--------------------------------------+
-| named_struct('a', 1, 'b', 2, 'c', 3) |
+| named_struct(&#39;a&#39;, 1, &#39;b&#39;, 2, &#39;c&#39;, 3) |
 +--------------------------------------+
 | {&quot;a&quot;:1,&quot;b&quot;:2,&quot;c&quot;:3}                  |
 +--------------------------------------+
 
-SELECT named_struct('a', null, 'b', 2, 'c', 3);
+SELECT named_struct(&#39;a&#39;, null, &#39;b&#39;, 2, &#39;c&#39;, 3);
 +-----------------------------------------+
-| named_struct('a', null, 'b', 2, 'c', 3) |
+| named_struct(&#39;a&#39;, null, &#39;b&#39;, 2, &#39;c&#39;, 3) |
 +-----------------------------------------+
 | {&quot;a&quot;:null,&quot;b&quot;:2,&quot;c&quot;:3}                  |
-+-----------------------------------------+</code></pre>
-<h3>References</h3>
++-----------------------------------------+
+</code></pre>
+<h2>References</h2>
 <ul>
-<li>STRUCT data type</li>
-<li>row/struct</li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/data-types/semi_structured/STRUCT.md">STRUCT data type</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/struct-functions/row.md">row/struct</a></li>
 </ul>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/struct-functions/named_struct.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/struct-functions/named_struct.md">StarRocks documentation</a></p>
 </body></html>

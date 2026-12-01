@@ -1,61 +1,61 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>array_join</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>array_join</title></head><body>
 <h2>array_join</h2>
 <p>Concatenates the elements of an array into a string.</p>
-<h3>Syntax</h3>
-<pre><code>array_join(array, sep[, null_replace_str])</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>array_join(array, sep[, null_replace_str])
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>array</code>: the array whose elements you want to concatenate. Only the ARRAY data type is supported.</li>
+<li><p><code>array</code>: the array whose elements you want to concatenate. Only the ARRAY data type is supported.</p>
+</li>
+<li><p><code>sep</code>: the delimiter that is used to separate the concatenated array elements. Only the VARCHAR data type is supported.</p>
+</li>
+<li><p><code>null_replace_str</code>: the string that is used to substitute <code>NULL</code> values. Only the VARCHAR data type is supported.</p>
+</li>
 </ul>
-<ul>
-<li><code>sep</code>: the delimiter that is used to separate the concatenated array elements. Only the VARCHAR data type is supported.</li>
-</ul>
-<ul>
-<li><code>null_replace_str</code>: the string that is used to substitute <code>NULL</code> values. Only the VARCHAR data type is supported.</li>
-</ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the VARCHAR data type.</p>
-<h3>Usage notes</h3>
+<h2>Usage notes</h2>
 <ul>
-<li>The value of the <code>array</code> parameter must be a one-dimensional array.</li>
+<li><p>The value of the <code>array</code> parameter must be a one-dimensional array.</p>
+</li>
+<li><p>The <code>array</code> parameter does not support DECIMAL values.</p>
+</li>
+<li><p>If you set the <code>sep</code> parameter to <code>NULL</code>, the return value is <code>NULL</code>.</p>
+</li>
+<li><p>If you do not specify the <code>null_replace_str</code> parameter, <code>NULL</code> values are discarded.</p>
+</li>
+<li><p>If you set the <code>null_replace_str</code> parameter to <code>NULL</code>, the return value is <code>NULL</code>.</p>
+</li>
 </ul>
-<ul>
-<li>The <code>array</code> parameter does not support DECIMAL values.</li>
-</ul>
-<ul>
-<li>If you set the <code>sep</code> parameter to <code>NULL</code>, the return value is <code>NULL</code>.</li>
-</ul>
-<ul>
-<li>If you do not specify the <code>null_replace_str</code> parameter, <code>NULL</code> values are discarded.</li>
-</ul>
-<ul>
-<li>If you set the <code>null_replace_str</code> parameter to <code>NULL</code>, the return value is <code>NULL</code>.</li>
-</ul>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Concatenate the elements of an array. In this example, the <code>NULL</code> value in the array is discarded, and the concatenated array elements are separated by underscores (<code>_</code>).</p>
-<pre><code>mysql&gt; select array_join([1, 3, 5, null], '_');
+<pre><code>mysql&gt; select array_join([1, 3, 5, null], &#39;_&#39;);
 
 +-------------------------------+
 
-| array_join([1,3,5,NULL], '_') |
+| array_join([1,3,5,NULL], &#39;_&#39;) |
 
 +-------------------------------+
 
 | 1_3_5                         |
 
-+-------------------------------+</code></pre>
++-------------------------------+
+</code></pre>
 <p>Example 2: Concatenate the elements of an array. In this example, the <code>NULL</code> value in the array is substituted with <code>NULL</code> strings, and the concatenated array elements are separated by underscores (<code>_</code>).</p>
-<pre><code>mysql&gt; select array_join([1, 3, 5, null], '_', 'NULL');
+<pre><code>mysql&gt; select array_join([1, 3, 5, null], &#39;_&#39;, &#39;NULL&#39;);
 
 +---------------------------------------+
 
-| array_join([1,3,5,NULL], '_', 'NULL') |
+| array_join([1,3,5,NULL], &#39;_&#39;, &#39;NULL&#39;) |
 
 +---------------------------------------+
 
 | 1_3_5_NULL                            |
 
-+---------------------------------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/array-functions/array_join.md">StarRocks documentation</a></p>
++---------------------------------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/array-functions/array_join.md">StarRocks documentation</a></p>
 </body></html>

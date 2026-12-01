@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>array_length</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>array_length</title></head><body>
 <h2>array_length</h2>
 <p>Returns the number of elements in an array. The result type is INT. If the input parameter is NULL, the result is also NULL. Null elements are counted in the length.</p>
-<p>It has an alias cardinality().</p>
-<h3>Syntax</h3>
-<pre><code>INT array_length(any_array)</code></pre>
-<h3>Parameters</h3>
+<p>It has an alias <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/array-functions/cardinality.md">cardinality()</a>.</p>
+<h2>Syntax</h2>
+<pre><code>INT array_length(any_array)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>any_array</code>: the ARRAY value from which you want to retrieve the number of elements.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns an INT value.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select array_length([1,2,3]);
 +-----------------------+
 | array_length([1,2,3]) |
@@ -31,8 +32,10 @@ mysql&gt; select array_length([[1,2], [3,4]]);
 +-----------------------------+
 |                           2 |
 +-----------------------------+
-1 row in set (0.01 sec)</code></pre>
-<h3>keywords</h3>
+1 row in set (0.01 sec)
+</code></pre>
+<h2>keywords</h2>
 <p>ARRAY_LENGTH, ARRAY, CARDINALITY</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/array-functions/array_length.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/array-functions/array_length.md">StarRocks documentation</a></p>
 </body></html>

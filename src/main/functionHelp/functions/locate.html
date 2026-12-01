@@ -1,31 +1,34 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>locate</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>locate</title></head><body>
 <h2>locate</h2>
 <p>This function is used for finding the location of a substring in a string (starting counting from 1 and measured in characters). If the third argument pos is specified, it will start to find positions of substr in strings below pos. If str is not found, it will return 0.</p>
-<h3>Syntax</h3>
-<pre><code>INT locate(VARCHAR substr, VARCHAR str[, INT pos])</code></pre>
-<h3>Examples</h3>
-<pre><code>MySQL &gt; SELECT LOCATE('bar', 'foobarbar');
+<h2>Syntax</h2>
+<pre><code>INT locate(VARCHAR substr, VARCHAR str[, INT pos])
+</code></pre>
+<h2>Examples</h2>
+<pre><code>MySQL &gt; SELECT LOCATE(&#39;bar&#39;, &#39;foobarbar&#39;);
 +----------------------------+
-| locate('bar', 'foobarbar') |
+| locate(&#39;bar&#39;, &#39;foobarbar&#39;) |
 +----------------------------+
 |                          4 |
 +----------------------------+
 
-MySQL &gt; SELECT LOCATE('xbar', 'foobar');
+MySQL &gt; SELECT LOCATE(&#39;xbar&#39;, &#39;foobar&#39;);
 +--------------------------+
-| locate('xbar', 'foobar') |
+| locate(&#39;xbar&#39;, &#39;foobar&#39;) |
 +--------------------------+
 |                        0 |
 +--------------------------+
 
-MySQL &gt; SELECT LOCATE('bar', 'foobarbar', 5);
+MySQL &gt; SELECT LOCATE(&#39;bar&#39;, &#39;foobarbar&#39;, 5);
 +-------------------------------+
-| locate('bar', 'foobarbar', 5) |
+| locate(&#39;bar&#39;, &#39;foobarbar&#39;, 5) |
 +-------------------------------+
 |                             7 |
-+-------------------------------+</code></pre>
-<h3>keyword</h3>
++-------------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>LOCATE</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/locate.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/locate.md">StarRocks documentation</a></p>
 </body></html>

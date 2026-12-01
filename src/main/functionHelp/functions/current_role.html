@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>current_role</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>current_role</title></head><body>
 <h2>current_role</h2>
 <p>Queries roles that are activated for the current user.</p>
-<h3>Syntax</h3>
+<h2>Syntax</h2>
 <pre><code>current_role();
-current_role;</code></pre>
-<h3>Parameters</h3>
+current_role;
+</code></pre>
+<h2>Parameters</h2>
 <p>None.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a VARCHAR value.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select current_role();
 +----------------+
 | current_role() |
 +----------------+
 | db_admin       |
-+----------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/utility-functions/current_role.md">StarRocks documentation</a></p>
++----------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/utility-functions/current_role.md">StarRocks documentation</a></p>
 </body></html>

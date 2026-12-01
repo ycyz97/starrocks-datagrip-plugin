@@ -1,16 +1,18 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>multiply</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>multiply</title></head><body>
 <h2>multiply</h2>
 <p>Computes the product of the arguments.</p>
-<h3>Syntax</h3>
-<pre><code>multiply(arg1, arg2)</code></pre>
-<h4>Parameters</h4>
-<p><code>arg1</code>: numeric source column or literal.<br><code>arg2</code>: numeric source column or literal.</p>
-<h3>Return value</h3>
+<h2>Syntax</h2>
+<pre><code>multiply(arg1, arg2)
+</code></pre>
+<h3>Parameters</h3>
+<p><code>arg1</code>: numeric source column or literal.
+<code>arg2</code>: numeric source column or literal.</p>
+<h2>Return value</h2>
 <p>Returns the product of two arguments. The return type depends on the arguments.</p>
-<h3>Usage notes</h3>
+<h2>Usage notes</h2>
 <p>If you specify a non-numeric value, this function will fail.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>MySQL [test]&gt; select multiply(10,2);
 +-----------------+
 | multiply(10, 2) |
@@ -41,8 +43,10 @@ MySQL [test]&gt; select multiply(1.0,id) from t;
 +-------------------+
 |                 2 |
 +-------------------+
-1 row in set (0.01 sec)</code></pre>
-<h3>keyword</h3>
+1 row in set (0.01 sec)
+</code></pre>
+<h2>keyword</h2>
 <p>multiply</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/multiply.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/multiply.md">StarRocks documentation</a></p>
 </body></html>

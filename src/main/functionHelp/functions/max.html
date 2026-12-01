@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>max</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>max</title></head><body>
 <h2>max</h2>
 <p>Returns the maximum value of the expr expression.</p>
-<h3>Syntax</h3>
-<pre><code>MAX(expr)</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>MAX(expr)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select max(scan_rows)
 from log_statis
 group by datetime;
@@ -12,8 +13,10 @@ group by datetime;
 | max(`scan_rows`) |
 +------------------+
 |          4671587 |
-+------------------+</code></pre>
-<h3>keyword</h3>
++------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>MAX</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/aggregate-functions/max.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/aggregate-functions/max.md">StarRocks documentation</a></p>
 </body></html>

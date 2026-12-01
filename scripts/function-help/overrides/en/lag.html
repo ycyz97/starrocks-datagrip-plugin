@@ -1,0 +1,129 @@
+<h2>lag</h2>
+<p>Returns the value of the row that lags the current row by <code>offset</code> rows. This function is often used to compare values between rows and filter data.</p>
+<p><code>LAG()</code> can be used to query data of the following types:</p>
+<ul>
+<li>Numeric: TINYINT, SMALLINT, INT, BIGINT, LARGEINT, FLOAT, DOUBLE, DECIMAL</li>
+<li>String: CHAR, VARCHAR</li>
+<li>Date: DATE, DATETIME</li>
+<li>BITMAP and HLL are supported from StarRocks v2.5.</li>
+<li>ARRAY types are supported from StarRocks v3.5.</li>
+</ul>
+<h3>Syntax</h3>
+<pre><code>LAG(expr [IGNORE NULLS] [, offset[, default]])
+OVER([&lt;partition_by_clause&gt;] [&lt;order_by_clause&gt;])</code></pre>
+<h3>Parameters</h3>
+<ul>
+<li><code>expr</code>: the field you want to compute.</li>
+<li><code>offset</code>: the offset. It must be a <b>positive integer</b>. If this parameter is not specified, 1 is the default.</li>
+<li><code>default</code>: the default value returned if no matching row is found. If this parameter is not specified, NULL is the default. <code>default</code> supports any expression whose type is compatible with <code>expr</code>, since version 4.0, default no longer has to be a constant—it can be a column name.</li>
+<li><code>IGNORE NULLS</code> is supported from v3.0. It is used to determine whether NULL values of <code>expr</code> are included in the result. By default, NULL values are included when <code>offset</code> rows are counted, which means NULL is returned if the value of the destination row is NULL. See Example 1. If you specify IGNORE NULLS, NULL values are ignored when <code>offset</code> rows are counted and the system continues to search for <code>offset</code> non-null values. If <code>offset</code> non-null values cannot be found, NULL or <code>default</code> (if specified) is returned. See Example 2.</li>
+</ul>
+<h3>Examples</h3>
+<h3>Example 1: IGNORE NULLS is not specified</h3>
+<p>Create a table and insert values:</p>
+<pre><code>CREATE TABLE test_tbl (col_1 INT, col_2 INT)
+DISTRIBUTED BY HASH(col_1);
+
+INSERT INTO test_tbl VALUES
+    (1, NULL),
+    (2, 4),
+    (3, NULL),
+    (4, 2),
+    (5, NULL),
+    (6, 7),
+    (7, 6),
+    (8, 5),
+    (9, NULL),
+    (10, NULL);</code></pre>
+<p>Query data from this table, where <code>offset</code> is 2, which means traversing the previous two rows; <code>default</code> is 0, which means 0 is returned if no matching rows are found.</p>
+<p>Output:</p>
+<pre><code>SELECT col_1, col_2, LAG(col_2,2,0) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+---------------------------------------------+
+| col_1 | col_2 | lag(col_2, 2, 0) OVER (ORDER BY col_1 ASC ) |
++-------+-------+---------------------------------------------+
+|     1 |  NULL |                                           0 |
+|     2 |     4 |                                           0 |
+|     3 |  NULL |                                        NULL |
+|     4 |     2 |                                           4 |
+|     5 |  NULL |                                        NULL |
+|     6 |     7 |                                           2 |
+|     7 |     6 |                                        NULL |
+|     8 |     5 |                                           7 |
+|     9 |  NULL |                                           6 |
+|    10 |  NULL |                                           5 |
++-------+-------+---------------------------------------------+</code></pre>
+<p>For the first two rows, no previous two rows exist and the default value 0 is returned.</p>
+<p>For NULL in row 3, the value two rows backward is NULL and NULL is returned because NULL values are allowed.</p>
+<h3>Example 2: IGNORE NULLS is specified</h3>
+<p>Use the preceding table and parameter settings.</p>
+<pre><code>SELECT col_1, col_2, LAG(col_2 IGNORE NULLS,2,0) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+---------------------------------------------+
+| col_1 | col_2 | lag(col_2, 2, 0) OVER (ORDER BY col_1 ASC ) |
++-------+-------+---------------------------------------------+
+|     1 |  NULL |                                           0 |
+|     2 |     4 |                                           0 |
+|     3 |  NULL |                                           0 |
+|     4 |     2 |                                           0 |
+|     5 |  NULL |                                           4 |
+|     6 |     7 |                                           4 |
+|     7 |     6 |                                           2 |
+|     8 |     5 |                                           7 |
+|     9 |  NULL |                                           6 |
+|    10 |  NULL |                                           6 |
++-------+-------+---------------------------------------------+</code></pre>
+<p>For rows 1 to 4, the system cannot find two non-NULL values for each of them in the previous rows and the default value 0 is returned.</p>
+<p>For value 6 in row 7, the value two rows backward is NULL and NULL is ignored because IGNORE NULLS is specified. The system continues to search for non-null values and 2 in row 4 is returned.</p>
+<h3>Example 3: Setting the default value in LAG() to a column name</h3>
+<p>Use the preceding table and parameter settings.</p>
+<pre><code>SELECT col_1, col_2, LAG(col_2 ,2,col_1) OVER (ORDER BY col_1)
+FROM test_tbl ORDER BY col_1;
++-------+-------+-------------------------------------------------+
+| col_1 | col_2 | lag(col_2, 2, col_1) OVER (ORDER BY col_1 ASC ) |
++-------+-------+-------------------------------------------------+
+|     1 |  NULL |                                               1 |
+|     2 |     4 |                                               2 |
+|     3 |  NULL |                                            NULL |
+|     4 |     2 |                                               4 |
+|     5 |  NULL |                                            NULL |
+|     6 |     7 |                                               2 |
+|     7 |     6 |                                            NULL |
+|     8 |     5 |                                               7 |
+|     9 |  NULL |                                               6 |
+|    10 |  NULL |                                               5 |
++-------+-------+-------------------------------------------------+</code></pre>
+<p>As you can see, for rows 1 and 2 there are not two non-NULL values when scanning backward, so the default returned is the current row’s col_1 value.</p>
+<p>All other rows behave the same as in Example 1.</p>
+<h3>Example 4: Using LAG() with ARRAY types</h3>
+<p>Create a table with ARRAY columns:</p>
+<pre><code>CREATE TABLE test_array_value (
+    col_1 INT,
+    arr1 ARRAY&lt;INT&gt;,
+    arr2 ARRAY&lt;INT&gt; NOT NULL
+) DISTRIBUTED BY HASH(col_1);
+
+INSERT INTO test_array_value (col_1, arr1, arr2) VALUES
+    (1, [1, 11], [101, 111]),
+    (2, [2, 22], [102, 112]),
+    (3, [3, 33], [103, 113]),
+    (4, NULL,    [104, 114]),
+    (5, [5, 55], [105, 115]),
+    (6, [6, 66], [106, 116]);</code></pre>
+<p>Query data using LAG() with ARRAY types:</p>
+<pre><code>SELECT col_1, arr1, LAG(arr1, 2, arr2) OVER (ORDER BY col_1) AS lag_result
+FROM test_array_value;</code></pre>
+<p>Output:</p>
+<pre><code>+-------+--------+-------------+
+| col_1 | arr1   | lag_result  |
++-------+--------+-------------+
+|     1 | [1,11] | [101,111]   |
+|     2 | [2,22] | [102,112]   |
+|     3 | [3,33] | [1,11]      |
+|     4 | NULL   | [2,22]      |
+|     5 | [5,55] | [3,33]      |
+|     6 | [6,66] | NULL        |
++-------+--------+-------------+</code></pre>
+<p>For the first two rows, no previous two rows exist, so the default value from <code>arr2</code> is returned.</p>
+<h3>keyword</h3>
+<p>LAG</p>

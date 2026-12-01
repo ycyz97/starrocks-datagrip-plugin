@@ -1,25 +1,28 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>weeks_sub</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>weeks_sub</title></head><body>
 <h2>weeks_sub</h2>
 <p>Subtracts a specified number of weeks from a datetime or date value.</p>
-<h3>Syntax</h3>
-<pre><code>DATETIME weeks_sub(DATETIME expr1, INT expr2);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>DATETIME weeks_sub(DATETIME expr1, INT expr2);
+</code></pre>
+<h2>Parameters</h2>
 <ul>
-<li><code>expr1</code>: the original date. It must be of the <code>DATETIME</code> type.</li>
+<li><p><code>expr1</code>: the original date. It must be of the <code>DATETIME</code> type.</p>
+</li>
+<li><p><code>expr2</code>: the number of weeks. It must be of the <code>INT</code> type.</p>
+</li>
 </ul>
-<ul>
-<li><code>expr2</code>: the number of weeks. It must be of the <code>INT</code> type.</li>
-</ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a <code>DATETIME</code> value.</p>
 <p><code>NULL</code> is returned if the date does not exist.</p>
-<h3>Examples</h3>
-<pre><code>select weeks_sub('2022-12-22',2);
+<h2>Examples</h2>
+<pre><code>select weeks_sub(&#39;2022-12-22&#39;,2);
 +----------------------------+
-| weeks_sub('2022-12-22', 2) |
+| weeks_sub(&#39;2022-12-22&#39;, 2) |
 +----------------------------+
 |        2022-12-08 00:00:00 |
-+----------------------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/weeks_sub.md">StarRocks documentation</a></p>
++----------------------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/weeks_sub.md">StarRocks documentation</a></p>
 </body></html>

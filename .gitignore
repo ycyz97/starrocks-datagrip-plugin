@@ -46,3 +46,4 @@ bin/
 ### Local Tooling Caches ###
 .intellijPlatform/
 .kotlin/
+node_modules/

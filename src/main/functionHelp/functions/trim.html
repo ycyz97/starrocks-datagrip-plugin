@@ -1,77 +1,87 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>trim</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>trim</title></head><body>
 <h2>trim</h2>
 <p>Removes consecutive spaces or specified characters from the beginning and end of the <code>str</code> argument. Removing specified characters are supported from StarRocks 2.5.0.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR trim(VARCHAR str[, VARCHAR characters])</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>VARCHAR trim(VARCHAR str[, VARCHAR characters])
+</code></pre>
+<h2>Parameters</h2>
 <p><code>str</code>: required, the string to trim, which must evaluate to a VARCHAR value.</p>
 <p><code>characters</code>: optional, the characters to remove, which must be a VARCHAR value. If this parameter is not specified, spaces are removed from the string by default. If this parameter is set to an empty string, an error is returned.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a VARCHAR value.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Remove the five spaces from the beginning and end of the string.</p>
 <pre><code>MySQL &gt; SELECT trim(&quot;   ab c  &quot;);
 +-------------------+
-| trim('   ab c  ') |
+| trim(&#39;   ab c  &#39;) |
 +-------------------+
 | ab c              |
 +-------------------+
-1 row in set (0.00 sec)</code></pre>
+1 row in set (0.00 sec)
+</code></pre>
 <p>Example 2: Remove specified characters from the beginning and end of the string.</p>
 <pre><code>MySQL &gt; SELECT trim(&quot;abcd&quot;, &quot;ad&quot;);
 +--------------------+
-| trim('abcd', 'ad') |
+| trim(&#39;abcd&#39;, &#39;ad&#39;) |
 +--------------------+
 | bc                 |
 +--------------------+
 
 MySQL &gt; SELECT trim(&quot;xxabcdxx&quot;, &quot;x&quot;);
 +-----------------------+
-| trim('xxabcdxx', 'x') |
+| trim(&#39;xxabcdxx&#39;, &#39;x&#39;) |
 +-----------------------+
 | abcd                  |
-+-----------------------+</code></pre>
-<h3>MySQL-compatible <code>TRIM(... FROM ...)</code> syntax</h3>
++-----------------------+
+</code></pre>
+<h2>MySQL-compatible <code>TRIM(... FROM ...)</code> syntax</h2>
 <p>In addition to <code>trim(str)</code> and <code>trim(str, characters)</code>, StarRocks supports the MySQL/SQL-standard form:</p>
-<pre><code>TRIM([{BOTH | LEADING | TRAILING}] [remstr] FROM str)</code></pre>
+<pre><code>TRIM([{BOTH | LEADING | TRAILING}] [remstr] FROM str)
+</code></pre>
 <ul>
 <li><code>BOTH</code> (assumed when the specifier is omitted) trims both ends; <code>LEADING</code> trims only the start; <code>TRAILING</code> trims only the end.</li>
-<li><code>remstr</code> is an optional <b>string literal</b>. If omitted, spaces are trimmed.</li>
-<li><b><code>remstr</code> is removed as a whole substring, repeatedly</b> — it is NOT treated as a set of characters. This differs from <code>trim(str, characters)</code>, where the second argument is a character set.</li>
+<li><code>remstr</code> is an optional <strong>string literal</strong>. If omitted, spaces are trimmed.</li>
+<li><strong><code>remstr</code> is removed as a whole substring, repeatedly</strong> — it is NOT treated as a set of characters. This differs from <code>trim(str, characters)</code>, where the second argument is a character set.</li>
 </ul>
-<pre><code>MySQL &gt; SELECT TRIM(LEADING 'x' FROM 'xxxbarxxx');
+<pre><code>MySQL &gt; SELECT TRIM(LEADING &#39;x&#39; FROM &#39;xxxbarxxx&#39;);
 +------------------------------------+
-| TRIM(LEADING 'x' FROM 'xxxbarxxx') |
+| TRIM(LEADING &#39;x&#39; FROM &#39;xxxbarxxx&#39;) |
 +------------------------------------+
 | barxxx                             |
 +------------------------------------+
 
-MySQL &gt; SELECT TRIM(TRAILING 'xyz' FROM 'barxxyzxyz');
+MySQL &gt; SELECT TRIM(TRAILING &#39;xyz&#39; FROM &#39;barxxyzxyz&#39;);
 +----------------------------------------+
-| TRIM(TRAILING 'xyz' FROM 'barxxyzxyz') |
+| TRIM(TRAILING &#39;xyz&#39; FROM &#39;barxxyzxyz&#39;) |
 +----------------------------------------+
 | barx                                   |
 +----------------------------------------+
 
-MySQL &gt; SELECT TRIM(BOTH 'ab' FROM 'abfooab');
+MySQL &gt; SELECT TRIM(BOTH &#39;ab&#39; FROM &#39;abfooab&#39;);
 +--------------------------------+
-| TRIM(BOTH 'ab' FROM 'abfooab') |
+| TRIM(BOTH &#39;ab&#39; FROM &#39;abfooab&#39;) |
 +--------------------------------+
 | foo                            |
-+--------------------------------+</code></pre>
++--------------------------------+
+</code></pre>
 <p>Note the difference between the substring (<code>FROM</code>) form and the character-set (comma) form:</p>
-<pre><code>-- substring: removes the whole 'xyz' once, leaving 'barx'
-MySQL &gt; SELECT TRIM(TRAILING 'xyz' FROM 'barxxyz');  -- 'barx'
+<pre><code>-- substring: removes the whole &#39;xyz&#39; once, leaving &#39;barx&#39;
+MySQL &gt; SELECT TRIM(TRAILING &#39;xyz&#39; FROM &#39;barxxyz&#39;);  -- &#39;barx&#39;
 
--- character set: removes any trailing x/y/z, leaving 'bar'
-MySQL &gt; SELECT rtrim('barxxyz', 'xyz');              -- 'bar'</code></pre>
+-- character set: removes any trailing x/y/z, leaving &#39;bar&#39;
+MySQL &gt; SELECT rtrim(&#39;barxxyz&#39;, &#39;xyz&#39;);              -- &#39;bar&#39;
+</code></pre>
 <p>The <code>FROM</code> form is backed by the builtins <code>trim_string(str, remstr)</code>, <code>ltrim_string(str, remstr)</code>, and <code>rtrim_string(str, remstr)</code>, which can also be called directly. <code>remstr</code> must be a constant string literal.</p>
-<p>&gt; <b>NOTE</b><br>&gt;<br>&gt; <code>remstr</code> must not be NULL. Passing a NULL <code>remstr</code> to these builtins (for example <code>trim_string('abc', CAST(NULL AS STRING))</code>) returns an error rather than NULL. This is consistent with the comma form <code>trim(str, characters)</code> and differs from MySQL, which returns NULL. A NULL <code>str</code> still propagates to NULL (for example <code>TRIM('x' FROM NULL)</code> returns NULL).</p>
-<h3>References</h3>
+<blockquote>
+<p><strong>NOTE</strong></p>
+<p><code>remstr</code> must not be NULL. Passing a NULL <code>remstr</code> to these builtins (for example <code>trim_string(&#39;abc&#39;, CAST(NULL AS STRING))</code>) returns an error rather than NULL. This is consistent with the comma form <code>trim(str, characters)</code> and differs from MySQL, which returns NULL. A NULL <code>str</code> still propagates to NULL (for example <code>TRIM(&#39;x&#39; FROM NULL)</code> returns NULL).</p>
+</blockquote>
+<h2>References</h2>
 <ul>
-<li>ltrim</li>
-<li>rtrim</li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/ltrim.md">ltrim</a></li>
+<li><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/rtrim.md">rtrim</a></li>
 </ul>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/trim.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/trim.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,25 +1,26 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>unnest</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>unnest</title></head><body>
 <h2>unnest</h2>
 <p>UNNEST is a table function that takes an array and converts elements in that array into multiple rows of a table. The conversion is also known as &quot;flattening&quot;.</p>
-<p>You can use Lateral Join with UNNEST to implement common conversions, for example, from STRING, ARRAY, or BITMAP to multiple rows. For more information, see Lateral join.</p>
-<p>From v2.5, UNNEST can take a variable number of array parameters. The arrays can vary in type and length (number of elements). If the arrays have different lengths, the largest length prevails, which means nulls will be added to arrays that are less than this length. See Example 2 for more information.</p>
-<p>From v3.2.7, UNNEST can be used with LEFT JOIN ON TRUE, which is to retain all rows in the left table even if the corresponding rows in the right table are empty or have null values. NULLs are returned for such empty or NULL rows. See Example 3 for more information.</p>
-<h3>Syntax</h3>
-<pre><code>unnest(array0[, array1 ...])</code></pre>
-<h3>Parameters</h3>
+<p>You can use Lateral Join with UNNEST to implement common conversions, for example, from STRING, ARRAY, or BITMAP to multiple rows. For more information, see <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/using_starrocks/Lateral_join.md">Lateral join</a>.</p>
+<p>From v2.5, UNNEST can take a variable number of array parameters. The arrays can vary in type and length (number of elements). If the arrays have different lengths, the largest length prevails, which means nulls will be added to arrays that are less than this length. See <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/array-functions/unnest.md#example-2-unnest-takes-multiple-parameters">Example 2</a> for more information.</p>
+<p>From v3.2.7, UNNEST can be used with LEFT JOIN ON TRUE, which is to retain all rows in the left table even if the corresponding rows in the right table are empty or have null values. NULLs are returned for such empty or NULL rows. See <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/array-functions/unnest.md#example-3-unnest-with-left-join-on-true">Example 3</a> for more information.</p>
+<h2>Syntax</h2>
+<pre><code>unnest(array0[, array1 ...])
+</code></pre>
+<h2>Parameters</h2>
 <p><code>array</code>: the array you want to convert. It must be an array or expression that can evaluate to an ARRAY data type. You can specify one or more arrays or array expressions.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns the multiple rows converted from the array. The type of return value depends on the types of elements in the array.</p>
-<p>For the element types supported in an array, see ARRAY.</p>
-<h3>Usage notes</h3>
+<p>For the element types supported in an array, see <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/data-types/semi_structured/Array.md">ARRAY</a>.</p>
+<h2>Usage notes</h2>
 <ul>
 <li>UNNEST is a table function. It must be used with Lateral Join but the keyword Lateral Join does not need to be explicitly specified.</li>
 <li>If the array expression evaluates to NULL or it is empty, no rows will be returned (except for LEFT JOIN ON TRUE).</li>
 <li>If an element in the array is NULL, NULL is returned for that element.</li>
 </ul>
-<h3>Examples</h3>
-<h4>Example 1: UNNEST takes one parameter</h4>
+<h2>Examples</h2>
+<h3>Example 1: UNNEST takes one parameter</h3>
 <pre><code>-- Create table student_score where scores is an ARRAY column.
 CREATE TABLE student_score
 (
@@ -62,11 +63,12 @@ SELECT id, scores, unnest FROM student_score, unnest(scores) AS unnest;
 |    2 | [77,null,89] |     89 |
 |    5 | [90,92]      |     90 |
 |    5 | [90,92]      |     92 |
-+------+--------------+--------+</code></pre>
++------+--------------+--------+
+</code></pre>
 <p>[80,85,87] corresponding to <code>id = 1</code> is converted into three rows.</p>
 <p>[77,null,89] corresponding to <code>id = 2</code> retains the null value.</p>
 <p><code>scores</code> corresponding to  <code>id = 3</code> and <code>id = 4</code> are NULL and empty, which are skipped.</p>
-<h4>Example 2: UNNEST takes multiple parameters</h4>
+<h3>Example 2: UNNEST takes multiple parameters</h3>
 <pre><code>-- Create table example_table where the type and scores columns vary in type.
 CREATE TABLE example_table (
 id varchar(65533) NULL COMMENT &quot;&quot;,
@@ -105,13 +107,14 @@ FROM example_table, unnest(split(type, &quot;;&quot;), scores) AS unnest(type,sc
 | 2    | typeA |     87 |
 | 2    | typeB |     90 |
 | 2    | typeC |     95 |
-+------+-------+--------+</code></pre>
++------+-------+--------+
+</code></pre>
 <p><code>type</code> and  <code>scores</code> in <code>UNNEST</code> vary in type and length.</p>
 <p><code>type</code> is a VARCHAR column while <code>scores</code> is an ARRAY column. The split() function is used to convert <code>type</code> into ARRAY.</p>
 <p>For <code>id = 1</code>, <code>type</code> is converted into [&quot;typeA&quot;,&quot;typeB&quot;], which has two elements.</p>
 <p>For <code>id = 2</code>, <code>type</code> is converted into  [&quot;typeA&quot;,&quot;typeB&quot;,&quot;typeC&quot;], which has three elements.</p>
 <p>To ensure consistent numbers of rows for each <code>id</code>, a null element is added to [&quot;typeA&quot;,&quot;typeB&quot;].</p>
-<h4>Example 3: UNNEST with LEFT JOIN ON TRUE</h4>
+<h3>Example 3: UNNEST with LEFT JOIN ON TRUE</h3>
 <pre><code>-- Create table student_score where scores is an ARRAY column.
 CREATE TABLE student_score
 (
@@ -159,9 +162,11 @@ SELECT id, scores, unnest FROM student_score LEFT JOIN unnest(scores) AS unnest 
 |  4   | []           |   NULL |
 |  5   | [90,92]      |     90 |
 |  5   | [90,92]      |     92 |
-+------+--------------+--------+</code></pre>
++------+--------------+--------+
+</code></pre>
 <p>[80,85,87] corresponding to <code>id = 1</code> is converted into three rows.</p>
 <p>The null value in [77,null,89] corresponding to <code>id = 2</code> is retained.</p>
 <p><code>scores</code> corresponding to <code>id = 3</code> and <code>id = 4</code> are NULL and empty. Left Join reserves these two rows and returns NULLs for them.</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/array-functions/unnest.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/array-functions/unnest.md">StarRocks documentation</a></p>
 </body></html>

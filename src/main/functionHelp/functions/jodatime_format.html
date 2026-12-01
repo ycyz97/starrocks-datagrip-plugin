@@ -1,74 +1,84 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>jodatime_format</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>jodatime_format</title></head><body>
 <h2>jodatime_format</h2>
 <p>Converts the specified date into a string in the specified Joda DateTimeFormat pattern format.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR JODATIME_FORMAT(DATETIME | DATE date, VARCHAR format)</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>VARCHAR JODATIME_FORMAT(DATETIME | DATE date, VARCHAR format)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
 <li><code>date</code>: the date you want to convert. It must be a valid date or date expression.</li>
-<li><code>format</code>: the format of the date and time to be returned. For information about the available formats, see Joda-Time format.</li>
+<li><code>format</code>: the format of the date and time to be returned. For information about the available formats, see <a href="https://joda-time.sourceforge.net/apidocs/org/joda/time/format/DateTimeFormat.html">Joda-Time format</a>.</li>
 </ul>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Currently, the return value is a string that contains a maximum of 128 bytes in length. If the length of the string converted from the specified date exceeds 128 bytes, <code>NULL</code> is returned.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Convert the date <code>2020-06-25 15:58:51</code> into a string in <code>yyyy-MM-dd</code> format.</p>
-<pre><code>MySQL &gt; select jodatime_format('2020-06-25 15:58:51', 'yyyy-MM-dd');
+<pre><code>MySQL &gt; select jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;yyyy-MM-dd&#39;);
 +------------------------------------------------------+
-| jodatime_format('2020-06-25 15:58:51', 'yyyy-MM-dd') |
+| jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;yyyy-MM-dd&#39;) |
 +------------------------------------------------------+
 | 2020-06-25                                           |
-+------------------------------------------------------+</code></pre>
++------------------------------------------------------+
+</code></pre>
 <p>Example 2: Convert the date <code>2020-06-25 15:58:51</code> into a string in <code>yyyy-MM-dd HH:mm:ss</code> format.</p>
-<pre><code>MySQL &gt; select jodatime_format('2020-06-25 15:58:51', 'yyyy-MM-dd HH:mm:ss');
+<pre><code>MySQL &gt; select jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;yyyy-MM-dd HH:mm:ss&#39;);
 +---------------------------------------------------------------+
-| jodatime_format('2020-06-25 15:58:51', 'yyyy-MM-dd HH:mm:ss') |
+| jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;yyyy-MM-dd HH:mm:ss&#39;) |
 +---------------------------------------------------------------+
 | 2020-06-25 15:58:51                                           |
-+---------------------------------------------------------------+</code></pre>
++---------------------------------------------------------------+
+</code></pre>
 <p>Example 3: Convert the date <code>2020-06-25 15:58:51</code> into a string in <code>MM dd ee EE</code> format.</p>
-<pre><code>MySQL &gt; select jodatime_format('2020-06-25 15:58:51', 'MM dd ee EE');
+<pre><code>MySQL &gt; select jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;MM dd ee EE&#39;);
 +-------------------------------------------------------+
-| jodatime_format('2020-06-25 15:58:51', 'MM dd ee EE') |
+| jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;MM dd ee EE&#39;) |
 +-------------------------------------------------------+
 | 06 25 04 Thu                                          |
-+-------------------------------------------------------+</code></pre>
++-------------------------------------------------------+
+</code></pre>
 <p>Example 4: Convert the date <code>2020-06-25 15:58:51</code> into a string in <code>MMM dd ee EEE</code> format.</p>
-<pre><code>MySQL &gt; select jodatime_format('2020-06-25 15:58:51', 'MMM dd ee EEE');
+<pre><code>MySQL &gt; select jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;MMM dd ee EEE&#39;);
 +---------------------------------------------------------+
-| jodatime_format('2020-06-25 15:58:51', 'MMM dd ee EEE') |
+| jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;MMM dd ee EEE&#39;) |
 +---------------------------------------------------------+
 | Jun 25 04 Thu                                           |
-+---------------------------------------------------------+</code></pre>
++---------------------------------------------------------+
+</code></pre>
 <p>Example 5: Convert the date <code>2020-06-25 15:58:51</code> into a string in <code>MMMM dd ee EEEE</code> format.</p>
-<pre><code>MySQL &gt; select jodatime_format('2020-06-25 15:58:51', 'MMMM dd ee EEEE');
+<pre><code>MySQL &gt; select jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;MMMM dd ee EEEE&#39;);
 +-----------------------------------------------------------+
-| jodatime_format('2020-06-25 15:58:51', 'MMMM dd ee EEEE') |
+| jodatime_format(&#39;2020-06-25 15:58:51&#39;, &#39;MMMM dd ee EEEE&#39;) |
 +-----------------------------------------------------------+
 | June 25 04 Thursday                                       |
-+-----------------------------------------------------------+</code></pre>
++-----------------------------------------------------------+
+</code></pre>
 <p>Example 6: Convert the date <code>2023-06-25 12:00:00</code> into a string in <code>KK:mm:ss a</code> format.</p>
-<pre><code>MySQL &gt; select jodatime_format('2023-06-25 12:00:00', 'KK:mm:ss a');
+<pre><code>MySQL &gt; select jodatime_format(&#39;2023-06-25 12:00:00&#39;, &#39;KK:mm:ss a&#39;);
 +------------------------------------------------------+
-| jodatime_format('2023-06-25 12:00:00', 'KK:mm:ss a') |
+| jodatime_format(&#39;2023-06-25 12:00:00&#39;, &#39;KK:mm:ss a&#39;) |
 +------------------------------------------------------+
 | 00:00:00 PM                                          |
-+------------------------------------------------------+</code></pre>
-<p>Example 7: Convert the date <code>2023-06-25 12:00:00</code> into a string in <code>hh:mm:ss a</code> format.</p>
-<pre><code>MySQL &gt; select jodatime_format('2023-06-25 12:00:00', 'hh:mm:ss a');
 +------------------------------------------------------+
-| jodatime_format('2023-06-25 12:00:00', 'hh:mm:ss a') |
+</code></pre>
+<p>Example 7: Convert the date <code>2023-06-25 12:00:00</code> into a string in <code>hh:mm:ss a</code> format.</p>
+<pre><code>MySQL &gt; select jodatime_format(&#39;2023-06-25 12:00:00&#39;, &#39;hh:mm:ss a&#39;);
++------------------------------------------------------+
+| jodatime_format(&#39;2023-06-25 12:00:00&#39;, &#39;hh:mm:ss a&#39;) |
 +------------------------------------------------------+
 | 12:00:00 PM                                          |
-+------------------------------------------------------+</code></pre>
-<p>Example 8: Convert the date <code>2023-06-25 00:00:00</code> into a string in <code>yyyyMMdd ''starrocks''</code> format.</p>
-<pre><code>MySQL &gt; select jodatime_format('2023-06-25 00:00:00', 'yyyyMMdd ''starrocks''');
++------------------------------------------------------+
+</code></pre>
+<p>Example 8: Convert the date <code>2023-06-25 00:00:00</code> into a string in <code>yyyyMMdd &#39;&#39;starrocks&#39;&#39;</code> format.</p>
+<pre><code>MySQL &gt; select jodatime_format(&#39;2023-06-25 00:00:00&#39;, &#39;yyyyMMdd &#39;&#39;starrocks&#39;&#39;&#39;);
 +------------------------------------------------------------------+
-| jodatime_format('2023-06-25 00:00:00', 'yyyyMMdd \'starrocks\'') |
+| jodatime_format(&#39;2023-06-25 00:00:00&#39;, &#39;yyyyMMdd \&#39;starrocks\&#39;&#39;) |
 +------------------------------------------------------------------+
 | 20230625 starrocks                                               |
-+------------------------------------------------------------------+</code></pre>
-<h3>Keywords</h3>
++------------------------------------------------------------------+
+</code></pre>
+<h2>Keywords</h2>
 <p>JODATIME_FORMAT, JODA, FORMAT</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/jodatime_format.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/jodatime_format.md">StarRocks documentation</a></p>
 </body></html>

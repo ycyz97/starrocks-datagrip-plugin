@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>array_min</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>array_min</title></head><body>
 <h2>array_min</h2>
 <p>Obtains the minimum value of all data in an ARRAY and return this result.</p>
-<h3>Syntax</h3>
-<pre><code>array_min(array(type))</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>array_min(array(type))
+</code></pre>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select array_min([113, 11, 12]);
 +------------------------+
 | array_min([113,11,12]) |
@@ -19,13 +20,15 @@ mysql&gt; select array_min([11.33, 11.11, 12.324]);
 | 11.11                           |
 +---------------------------------+
 
-mysql&gt; select array_min([cast('2020-02-25 11:35:17' as datetime), cast('2019-08-25 17:07:10' as datetime), cast('2025-08-25 17:07:10' as datetime)]);
+mysql&gt; select array_min([cast(&#39;2020-02-25 11:35:17&#39; as datetime), cast(&#39;2019-08-25 17:07:10&#39; as datetime), cast(&#39;2025-08-25 17:07:10&#39; as datetime)]);
 +--------------------------------------------------------------------------------------------------------------------------------------+
-| array_min([CAST('2020-02-25 11:35:17' AS DATETIME),CAST('2019-08-25 17:07:10' AS DATETIME),CAST('2025-08-25 17:07:10' AS DATETIME)]) |
+| array_min([CAST(&#39;2020-02-25 11:35:17&#39; AS DATETIME),CAST(&#39;2019-08-25 17:07:10&#39; AS DATETIME),CAST(&#39;2025-08-25 17:07:10&#39; AS DATETIME)]) |
 +--------------------------------------------------------------------------------------------------------------------------------------+
 | 2019-08-25 17:07:10                                                                                                                  |
-+--------------------------------------------------------------------------------------------------------------------------------------+</code></pre>
-<h3>keyword</h3>
++--------------------------------------------------------------------------------------------------------------------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>ARRAY_MIN,ARRAY</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/array-functions/array_min.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/array-functions/array_min.md">StarRocks documentation</a></p>
 </body></html>

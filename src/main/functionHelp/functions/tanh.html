@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>tanh</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>tanh</title></head><body>
 <h2>tanh</h2>
 <p>Computes the hyperbolic tangent of the argument.</p>
 <p>This function is supported from v3.0.</p>
-<h3>Syntax</h3>
-<pre><code>DOUBLE tanh(DOUBLE arg)</code></pre>
-<h4>Parameters</h4>
+<h2>Syntax</h2>
+<pre><code>DOUBLE tanh(DOUBLE arg)
+</code></pre>
+<h3>Parameters</h3>
 <p><code>arg</code>: You can specify only a numeric value. This function converts the numeric value into a DOUBLE value before it computes the hyperbolic tangent of the value.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a value of the DOUBLE data type.</p>
-<h3>Usage notes</h3>
+<h2>Usage notes</h2>
 <p>If you specify a non-numeric value, this function returns <code>NULL</code>.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select tanh(-1);
 +---------------------+
 | tanh(-1)            |
@@ -35,11 +36,13 @@ mysql&gt; select tanh(1);
 
 mysql&gt; select tanh(&quot;&quot;);
 +----------+
-| tanh('') |
+| tanh(&#39;&#39;) |
 +----------+
 |     NULL |
-+----------+</code></pre>
-<h3>keyword</h3>
++----------+
+</code></pre>
+<h2>keyword</h2>
 <p>TANH</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/tanh.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/tanh.md">StarRocks documentation</a></p>
 </body></html>

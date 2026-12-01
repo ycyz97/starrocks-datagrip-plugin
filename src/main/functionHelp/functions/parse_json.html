@@ -1,67 +1,76 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>parse_json</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>parse_json</title></head><body>
 <h2>parse_json</h2>
 <p>Converts a string to a JSON value.</p>
-<p>:::tip<br>All of the JSON functions and operators are listed in the navigation and on the overview page</p>
-<p>Accelerate your queries with generated columns</p>
-<pre><code>:::</code></pre>
-<h3>Syntax</h3>
-<pre><code>parse_json(string_expr)</code></pre>
-<h3>Parameters</h3>
+<p>All of the JSON functions and operators are listed in the navigation and on the <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/json-functions/overview-of-json-functions-and-operators.md">overview page</a></p>
+<p>Accelerate your queries with <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-statements/generated_columns.md">generated columns</a></p>
+<h2>Syntax</h2>
+<pre><code>parse_json(string_expr)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>string_expr</code>: the expression that represents the string. Only the STRING, VARCHAR, and CHAR data types are supported.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns a JSON value.</p>
-<p>&gt; Note: If the string cannot be parsed into a standard JSON value, the PARSE_JSON function returns <code>NULL</code> (see Example 5). For information about the JSON specifications, see RFC 7159.</p>
-<h3>Examples</h3>
+<blockquote>
+<p>Note: If the string cannot be parsed into a standard JSON value, the PARSE_JSON function returns <code>NULL</code> (see Example 5). For information about the JSON specifications, see <a href="https://tools.ietf.org/html/rfc7159?spm=a2c63.p38356.0.0.14d26b9fcp7fcf#page-4">RFC 7159</a>.</p>
+</blockquote>
+<h2>Examples</h2>
 <p>Example 1: Convert a STRING value of <code>1</code> to a JSON value of <code>1</code>.</p>
-<pre><code>mysql&gt; SELECT parse_json('1');
+<pre><code>mysql&gt; SELECT parse_json(&#39;1&#39;);
 +-----------------+
-| parse_json('1') |
+| parse_json(&#39;1&#39;) |
 +-----------------+
 | &quot;1&quot;             |
-+-----------------+</code></pre>
++-----------------+
+</code></pre>
 <p>Example 2: Convert an array of the STRING data type to a JSON array.</p>
-<pre><code>mysql&gt; SELECT parse_json('[1,2,3]');
+<pre><code>mysql&gt; SELECT parse_json(&#39;[1,2,3]&#39;);
 +-----------------------+
-| parse_json('[1,2,3]') |
+| parse_json(&#39;[1,2,3]&#39;) |
 +-----------------------+
 | [1, 2, 3]             |
-+-----------------------+ </code></pre>
++-----------------------+
+</code></pre>
 <p>Example 3: Convert an object of the STRING data type to a JSON object.</p>
-<pre><code>mysql&gt; SELECT parse_json('{&quot;star&quot;: &quot;rocks&quot;}');
+<pre><code>mysql&gt; SELECT parse_json(&#39;{&quot;star&quot;: &quot;rocks&quot;}&#39;);
 +---------------------------------+
-| parse_json('{&quot;star&quot;: &quot;rocks&quot;}') |
+| parse_json(&#39;{&quot;star&quot;: &quot;rocks&quot;}&#39;) |
 +---------------------------------+
 | {&quot;star&quot;: &quot;rocks&quot;}               |
-+---------------------------------+</code></pre>
++---------------------------------+
+</code></pre>
 <p>Example 4: Construct a JSON value of <code>NULL</code>.</p>
-<pre><code>mysql&gt; SELECT parse_json('null');
+<pre><code>mysql&gt; SELECT parse_json(&#39;null&#39;);
 +--------------------+
-| parse_json('null') |
+| parse_json(&#39;null&#39;) |
 +--------------------+
 | &quot;null&quot;             |
-+--------------------+</code></pre>
++--------------------+
+</code></pre>
 <p>Example 5: If the string cannot be parsed into a standard JSON value, the PARSE_JSON function returns <code>NULL</code>. In this example, <code>star</code> is not enclosed in double quotation marks (&quot;). Therefore, the PARSE_JSON function returns <code>NULL</code>.</p>
-<pre><code>mysql&gt; SELECT parse_json('{star: &quot;rocks&quot;}');
+<pre><code>mysql&gt; SELECT parse_json(&#39;{star: &quot;rocks&quot;}&#39;);
 +-------------------------------+
-| parse_json('{star: &quot;rocks&quot;}') |
+| parse_json(&#39;{star: &quot;rocks&quot;}&#39;) |
 +-------------------------------+
 | NULL                          |
-+-------------------------------+</code></pre>
-<p>Example 6: If a JSON key contains a '.', for example, 'a.1', it must be escaped with '\\' or you need to enclose the entire key value along with double quotes in single quotes.</p>
-<pre><code>mysql&gt; select parse_json('{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}')-&gt;&quot;a\\.1&quot;;
++-------------------------------+
+</code></pre>
+<p>Example 6: If a JSON key contains a &#39;.&#39;, for example, &#39;a.1&#39;, it must be escaped with &#39;\&#39; or you need to enclose the entire key value along with double quotes in single quotes.</p>
+<pre><code>mysql&gt; select parse_json(&#39;{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}&#39;)-&gt;&quot;a\\.1&quot;;
 +--------------------------------------------+
-| parse_json('{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}')-&gt;'a\\.1' |
+| parse_json(&#39;{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}&#39;)-&gt;&#39;a\\.1&#39; |
++--------------------------------------------+
+| &quot;1&quot;                                        |
++--------------------------------------------+
+mysql&gt; select parse_json(&#39;{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}&#39;)-&gt;&#39;&quot;a.1&quot;&#39;;
++--------------------------------------------+
+| parse_json(&#39;{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}&#39;)-&gt;&#39;&quot;a.1&quot;&#39; |
 +--------------------------------------------+
 | &quot;1&quot;                                        |
 +--------------------------------------------+
-mysql&gt; select parse_json('{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}')-&gt;'&quot;a.1&quot;';
-+--------------------------------------------+
-| parse_json('{&quot;b&quot;:4, &quot;a.1&quot;: &quot;1&quot;}')-&gt;'&quot;a.1&quot;' |
-+--------------------------------------------+
-| &quot;1&quot;                                        |
-+--------------------------------------------+</code></pre>
-<h3>Keywords</h3>
+</code></pre>
+<h2>Keywords</h2>
 <p>parse_json, parse json</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/json-functions/json-constructor-functions/parse_json.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/json-functions/json-constructor-functions/parse_json.md">StarRocks documentation</a></p>
 </body></html>

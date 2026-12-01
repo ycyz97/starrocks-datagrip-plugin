@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>grouping</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>grouping</title></head><body>
 <h2>grouping</h2>
 <p>Indicates whether a column is an aggregate column. If it is an aggregate column, 0 is returned. Otherwise, 1 is returned.</p>
-<h3>Syntax</h3>
-<pre><code>GROUPING(col_expr)</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>GROUPING(col_expr)
+</code></pre>
+<h2>Parameters</h2>
 <p><code>col_expr</code>: An expression for a dimension column specified in the expression-list of the ROLLUP, CUBE, or GROUPING SETS expansion of the GROUP BY clause.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select * from t;
 +------+------+
 | k1   | k2   |
@@ -39,6 +40,8 @@ MySQL &gt; SELECT k1, k2, GROUPING(k1), GROUPING(k2), COUNT(*) FROM t GROUP BY R
 | a    | B    |            0 |            0 |        1 |
 | a    | b    |            0 |            0 |        1 |
 +------+------+--------------+--------------+----------+
-12 rows in set (0.12 sec)</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/aggregate-functions/grouping.md">StarRocks documentation</a></p>
+12 rows in set (0.12 sec)
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/aggregate-functions/grouping.md">StarRocks documentation</a></p>
 </body></html>

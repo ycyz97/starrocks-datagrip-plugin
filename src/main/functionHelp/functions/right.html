@@ -1,17 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>right</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>right</title></head><body>
 <h2>right</h2>
-<p>This function returns a specified length of characters from the right side of a given string. Length unit: utf8 character.<br>Note: This function is also named as strright.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR right(VARCHAR str,INT len)</code></pre>
-<h3>Examples</h3>
+<p>This function returns a specified length of characters from the right side of a given string. Length unit: utf8 character.
+Note: This function is also named as <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/strright.md">strright</a>.</p>
+<h2>Syntax</h2>
+<pre><code>VARCHAR right(VARCHAR str,INT len)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select right(&quot;Hello starrocks&quot;,9);
 +-----------------------------+
-| right('Hello starrocks', 9) |
+| right(&#39;Hello starrocks&#39;, 9) |
 +-----------------------------+
 | starrocks                   |
-+-----------------------------+</code></pre>
-<h3>keyword</h3>
++-----------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>RIGHT</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/right.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/right.md">StarRocks documentation</a></p>
 </body></html>

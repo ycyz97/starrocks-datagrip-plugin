@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>avg</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>avg</title></head><body>
 <h2>avg</h2>
 <p>Returns the average value of selected fields.</p>
 <p>Optional field DISTINCT parameters can be used to return the weighted average.</p>
-<h3>Syntax</h3>
-<pre><code>AVG([DISTINCT] expr)</code></pre>
-<h3>Examples</h3>
+<h2>Syntax</h2>
+<pre><code>AVG([DISTINCT] expr)
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; SELECT datetime, AVG(cost_time)
 FROM log_statis
 group by datetime;
@@ -24,7 +25,8 @@ group by datetime;
 | 2019-07-04 02:23:24 |        20.666666666666668 |
 +---------------------+---------------------------+
 </code></pre>
-<h3>keyword</h3>
+<h2>keyword</h2>
 <p>AVG</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/aggregate-functions/avg.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/aggregate-functions/avg.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>utc_timestamp</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>utc_timestamp</title></head><body>
 <h2>utc_timestamp</h2>
-<p>Returns the current UTC date and time as a value in 'YYYY-MM-DD HH:MM:SS' or 'YYYYMMDDHHMMSS' format depending on the usage of the function, for example, in a string or numeric context.</p>
-<h3>Syntax</h3>
-<pre><code>DATETIME UTC_TIMESTAMP()</code></pre>
-<h3>Examples</h3>
+<p>Returns the current UTC date and time as a value in &#39;YYYY-MM-DD HH:MM:SS&#39; or &#39;YYYYMMDDHHMMSS&#39; format depending on the usage of the function, for example, in a string or numeric context.</p>
+<h2>Syntax</h2>
+<pre><code>DATETIME UTC_TIMESTAMP()
+</code></pre>
+<h2>Examples</h2>
 <pre><code>MySQL &gt; select utc_timestamp(),utc_timestamp() + 1;
 +---------------------+---------------------+
 | utc_timestamp()     | utc_timestamp() + 1 |
 +---------------------+---------------------+
 | 2019-07-10 12:31:18 |      20190710123119 |
-+---------------------+---------------------+</code></pre>
++---------------------+---------------------+
+</code></pre>
 <p><code>utc_timestamp() + N</code> means adding <code>N</code> seconds to the current time.</p>
-<h3>keyword</h3>
+<h2>keyword</h2>
 <p>UTC_TIMESTAMP,UTC,TIMESTAMP</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/utc_timestamp.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/utc_timestamp.md">StarRocks documentation</a></p>
 </body></html>

@@ -1,22 +1,29 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>st_geomfromtext</title></head><body>
-<h2>ST_GeomFromText, ST_GeometryFromText</h2>
+<html lang="en"><head><meta charset="UTF-8"><title>st_geomfromtext</title></head><body>
+<h2>st_geomfromtext</h2>
 <p><code>ST_GeomFromText(wkt, crs)</code> constructs a native planar <code>GEOMETRY</code> value from two-dimensional OGC Well-Known Text (WKT). The CRS is required and becomes part of the native type descriptor.</p>
 <p>The existing one-argument <code>ST_GeomFromText</code> and <code>ST_GeometryFromText</code> signatures keep returning the legacy <code>VARCHAR</code> representation.</p>
-<h3>Syntax</h3>
+<h2>Syntax</h2>
 <pre><code>GEOMETRY ST_GeomFromText(VARCHAR wkt, VARCHAR crs)
 VARCHAR ST_GeomFromText(VARCHAR wkt)
-VARCHAR ST_GeometryFromText(VARCHAR wkt)</code></pre>
+VARCHAR st_geomfromtext(VARCHAR wkt)
+</code></pre>
 <p>For the native signature, <code>crs</code> must be a non-empty string literal. There is no default CRS and no implicit coordinate conversion or reprojection. The function supports all seven 2D OGC geometry families, <code>EMPTY</code>, and empty children. Invalid WKT returns <code>NULL</code>; a <code>NULL</code> WKT returns <code>NULL</code>.</p>
-<p>Native <code>GEOGRAPHY</code> and <code>GEOMETRY</code> values cannot be nested in <code>ARRAY</code>, <code>MAP</code>, or <code>STRUCT</code>. Analysis rejects these types even when an outer expression returns a scalar or the geo value is <code>NULL</code>.</p>
-<h3>Examples</h3>
-<pre><code>MySQL &gt; SELECT ST_AsText(ST_GeomFromText('LINESTRING (1 1, 2 2)', 'EPSG:3857'));
+<p>In queries, compatible native geo values can be used as <code>ARRAY</code> elements, <code>MAP</code> values, or <code>STRUCT</code> fields. You can construct these containers, read elements and fields, use <code>cardinality</code> or <code>array_length</code>, expand arrays with <code>UNNEST</code>, and use <code>array_map</code>, <code>array_filter</code>, or unordered <code>array_agg</code> and <code>map_agg</code> without <code>DISTINCT</code>.</p>
+<p>A <code>MAP</code> key cannot contain geo values. Operations that require geo equality, ordering, or hashing are rejected, including comparisons, sorting, and deduplication. Saved SQL definitions, including views, materialized views, SQL UDFs, generated columns, SQL plan baselines, and pipes, cannot use nested geo expressions.</p>
+<p>To return a container to the client, convert its geo elements or fields with <code>ST_AsText</code> or <code>ST_AsBinary</code> first. Scalar <code>GEOGRAPHY</code> can be returned directly. Scalar <code>GEOMETRY</code> also requires explicit conversion.</p>
+<pre><code>SELECT array_map(x -&gt; ST_AsText(x), [ST_GeomFromText(&#39;POINT (1 2)&#39;, &#39;EPSG:3857&#39;)]);
+</code></pre>
+<h2>Examples</h2>
+<pre><code>MySQL &gt; SELECT ST_AsText(ST_GeomFromText(&#39;LINESTRING (1 1, 2 2)&#39;, &#39;EPSG:3857&#39;));
 +----------------------------------------------------------------------------+
-| st_astext(st_geomfromtext('LINESTRING (1 1, 2 2)', 'EPSG:3857'))           |
+| st_astext(st_geomfromtext(&#39;LINESTRING (1 1, 2 2)&#39;, &#39;EPSG:3857&#39;))           |
 +----------------------------------------------------------------------------+
 | LINESTRING (1 1, 2 2)                                                      |
-+----------------------------------------------------------------------------+</code></pre>
-<h3>keyword</h3>
++----------------------------------------------------------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>ST_GEOMETRYFROMTEXT, ST_GEOMFROMTEXT, GEOMETRY, WKT, CRS</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/spatial-functions/st_geometryfromtext.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/spatial-functions/st_geometryfromtext.md">StarRocks documentation</a></p>
 </body></html>

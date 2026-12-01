@@ -1,19 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>ln</title></head><body>
-<h2>ln, dlog1, log</h2>
+<html lang="en"><head><meta charset="UTF-8"><title>ln</title></head><body>
+<h2>ln</h2>
 <p>Computes the natural (base <code>e</code>) logarithm of a number.</p>
-<h3>Syntax</h3>
+<h2>Syntax</h2>
 <pre><code>ln(arg)
-log(arg)
-dlog1(arg)</code></pre>
-<h3>Parameters</h3>
+ln(arg)
+ln(arg)
+</code></pre>
+<h2>Parameters</h2>
 <ul>
 <li><code>arg</code>: the value whose logarithm you want to calculate. Only the DOUBLE data type is supported.</li>
 </ul>
-<p>&gt; <b>NOTE</b><br>&gt;<br>&gt; StarRocks returns NULL if <code>arg</code> is specified as a negative or 0.</p>
-<h3>Return value</h3>
+<blockquote>
+<p><strong>NOTE</strong></p>
+<p>StarRocks returns NULL if <code>arg</code> is specified as a negative or 0.</p>
+</blockquote>
+<h2>Return value</h2>
 <p>Returns a value of the DOUBLE data type.</p>
-<h3>Example</h3>
+<h2>Example</h2>
 <p>Example 1: Calculate the natural logarithm of 3.</p>
 <pre><code>mysql&gt; select ln(3);
 +--------------------+
@@ -23,21 +27,22 @@ dlog1(arg)</code></pre>
 +--------------------+
 1 row in set (0.00 sec)
 
-mysql&gt; select dlog1(3);
+mysql&gt; select ln(3);
 +--------------------+
-| dlog1(3)              |
+| ln(3)              |
 +--------------------+
 | 1.0986122886681098 |
 +--------------------+
 1 row in set (0.00 sec)
 
-mysql&gt; select log(3);
+mysql&gt; select ln(3);
 +--------------------+
-| log(3)              |
+| ln(3)              |
 +--------------------+
 | 1.0986122886681098 |
 +--------------------+
 1 row in set (0.00 sec)
 </code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/ln.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/ln.md">StarRocks documentation</a></p>
 </body></html>

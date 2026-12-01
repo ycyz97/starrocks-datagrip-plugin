@@ -1,27 +1,30 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>field</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>field</title></head><body>
 <h2>field</h2>
 <p>Returns the index (position) of a value in a list of values.</p>
 <p>This function is supported from v3.5.</p>
-<h3>Syntax</h3>
-<pre><code>INT field(VARCHAR val, VARCHAR val1, val2, ...);</code></pre>
+<h2>Syntax</h2>
+<pre><code>INT field(VARCHAR val, VARCHAR val1, val2, ...);
+</code></pre>
 <ul>
 <li><code>val</code>: The value to search for in the list.</li>
 <li><code>val1</code>, <code>val2</code>, ...: The values in the list.</li>
 </ul>
-<h3>Usage notes</h3>
+<h2>Usage notes</h2>
 <ul>
 <li>If the specified value is not found in the list of values, this function will return <code>0</code>. If the specified value is NULL, this function will return <code>0</code>.</li>
 <li>If all arguments to the function are strings, all arguments are compared as strings. If all arguments are numbers, they are compared as numbers. Otherwise, the arguments are compared as DOUBLE.</li>
 </ul>
-<h3>Examples</h3>
-<pre><code>MYSQL &gt; select field('a', 'b', 'a', 'd');
+<h2>Examples</h2>
+<pre><code>MYSQL &gt; select field(&#39;a&#39;, &#39;b&#39;, &#39;a&#39;, &#39;d&#39;);
 +---------------------------+
-| field('a', 'b', 'a', 'd') |
+| field(&#39;a&#39;, &#39;b&#39;, &#39;a&#39;, &#39;d&#39;) |
 +---------------------------+
 |                         2 |
-+---------------------------+</code></pre>
-<h3>keyword</h3>
++---------------------------+
+</code></pre>
+<h2>keyword</h2>
 <p>FIELD</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/string-functions/field.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/string-functions/field.md">StarRocks documentation</a></p>
 </body></html>

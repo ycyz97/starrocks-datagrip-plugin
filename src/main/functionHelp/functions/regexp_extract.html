@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>regexp_extract</title></head><body>
-<p>import Tip from '../../../_assets/commonMarkdown/quickstart-shared-nothing-tip.mdx';</p>
+<html lang="en"><head><meta charset="UTF-8"><title>regexp_extract</title></head><body>
 <h2>regexp_extract</h2>
 <p>This function returns the first matching substring in the target value which matches the regular expression pattern. It extracts the item in pos that matches the pattern. The pattern must completely match some parts of str so that the function can return parts needed to be matched in the pattern. If no matches are found, it will return an empty string.</p>
-<h3>Syntax</h3>
-<pre><code>VARCHAR regexp_extract(VARCHAR str, VARCHAR pattern, int pos)</code></pre>
-<h3>Examples</h3>
-<p>&lt;Tip /&gt;</p>
+<h2>Syntax</h2>
+<pre><code>VARCHAR regexp_extract(VARCHAR str, VARCHAR pattern, int pos)
+</code></pre>
+<h2>Examples</h2>
 <p>Given this data:</p>
 <pre><code>SELECT HourlySkyConditions FROM quickstart.weatherdata
-WHERE HourlySkyConditions LIKE '%OVC%'
-LIMIT 10;</code></pre>
+WHERE HourlySkyConditions LIKE &#39;%OVC%&#39;
+LIMIT 10;
+</code></pre>
 <pre><code>+---------------------+
 | HourlySkyConditions |
 +---------------------+
@@ -25,13 +25,15 @@ LIMIT 10;</code></pre>
 | OVC:08 23           |
 | OVC:08 22           |
 +---------------------+
-10 rows in set (0.03 sec)</code></pre>
-<h4>Return the two sets of digits following the string <code>OVC: </code></h4>
-<pre><code>SELECT regexp_extract(HourlySkyConditions, 'OVC:(\\d+ \\d+)', 1) FROM quickstart.weatherdata
-WHERE HourlySkyConditions LIKE '%OVC%'
-LIMIT 10;</code></pre>
+10 rows in set (0.03 sec)
+</code></pre>
+<h3>Return the two sets of digits following the string <code>OVC: </code></h3>
+<pre><code>SELECT regexp_extract(HourlySkyConditions, &#39;OVC:(\\d+ \\d+)&#39;, 1) FROM quickstart.weatherdata
+WHERE HourlySkyConditions LIKE &#39;%OVC%&#39;
+LIMIT 10;
+</code></pre>
 <pre><code>+-----------------------------------------------------------+
-| regexp_extract(HourlySkyConditions, 'OVC:(\\d+ \\d+)', 1) |
+| regexp_extract(HourlySkyConditions, &#39;OVC:(\\d+ \\d+)&#39;, 1) |
 +-----------------------------------------------------------+
 | 08 110                                                    |
 | 08 120                                                    |
@@ -44,11 +46,13 @@ LIMIT 10;</code></pre>
 | 08 23                                                     |
 | 08 22                                                     |
 +-----------------------------------------------------------+
-10 rows in set (0.01 sec)</code></pre>
-<h4>Return only the second set of digits following the string <code>OVC: </code></h4>
-<pre><code>SELECT regexp_extract(HourlySkyConditions, 'OVC:(\\d+) (\\d+)', 2) FROM quickstart.weatherdata WHERE HourlySkyConditions LIKE '%OVC%' LIMIT 10;</code></pre>
+10 rows in set (0.01 sec)
+</code></pre>
+<h3>Return only the second set of digits following the string <code>OVC: </code></h3>
+<pre><code>SELECT regexp_extract(HourlySkyConditions, &#39;OVC:(\\d+) (\\d+)&#39;, 2) FROM quickstart.weatherdata WHERE HourlySkyConditions LIKE &#39;%OVC%&#39; LIMIT 10;
+</code></pre>
 <pre><code>+-------------------------------------------------------------+
-| regexp_extract(HourlySkyConditions, 'OVC:(\\d+) (\\d+)', 2) |
+| regexp_extract(HourlySkyConditions, &#39;OVC:(\\d+) (\\d+)&#39;, 2) |
 +-------------------------------------------------------------+
 | 110                                                         |
 | 120                                                         |
@@ -61,11 +65,13 @@ LIMIT 10;</code></pre>
 | 23                                                          |
 | 22                                                          |
 +-------------------------------------------------------------+
-10 rows in set (0.01 sec)</code></pre>
-<p>:::tip<br>The same result could be returned by not wrapping the first set of digits in a matching group <code>()</code> and returning the first group:</p>
-<pre><code>regexp_extract(HourlySkyConditions, 'OVC:\\d+ (\\d+)', 1)</code></pre>
-<pre><code>:::</code></pre>
-<h3>keyword</h3>
+10 rows in set (0.01 sec)
+</code></pre>
+<p>The same result could be returned by not wrapping the first set of digits in a matching group <code>()</code> and returning the first group:</p>
+<pre><code>regexp_extract(HourlySkyConditions, &#39;OVC:\\d+ (\\d+)&#39;, 1)
+</code></pre>
+<h2>keyword</h2>
 <p>REGEXP_EXTRACT,REGEXP,EXTRACT</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/like-predicate-functions/regexp_extract.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/like-predicate-functions/regexp_extract.md">StarRocks documentation</a></p>
 </body></html>

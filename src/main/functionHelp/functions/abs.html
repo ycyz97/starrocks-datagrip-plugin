@@ -1,23 +1,26 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>abs</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>abs</title></head><body>
 <h2>abs</h2>
 <p>Returns the absolute value of the numeric value <code>x</code>. If the input value is NULL, NULL is returned.</p>
-<h3>Syntax</h3>
-<pre><code>ABS(x);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>ABS(x);
+</code></pre>
+<h2>Parameters</h2>
 <p><code>x</code>: the numeric value or expression.</p>
 <p>Supported data types: DOUBLE, FLOAT, LARGEINT, BIGINT, INT, SMALLINT, TINYINT, DECIMALV2, DECIMAL32, DECIMAL64, DECIMAL128.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>The data type of the return value is the same as the type of <code>x</code>.</p>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <pre><code>mysql&gt; select abs(-1);
 +---------+
 | abs(-1) |
 +---------+
 |       1 |
 +---------+
-1 row in set (0.00 sec)</code></pre>
-<h3>Keywords</h3>
+1 row in set (0.00 sec)
+</code></pre>
+<h2>Keywords</h2>
 <p>abs, absolute</p>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/math-functions/abs.md">StarRocks documentation</a></p>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/math-functions/abs.md">StarRocks documentation</a></p>
 </body></html>

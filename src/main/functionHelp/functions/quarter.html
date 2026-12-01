@@ -1,38 +1,40 @@
 <!DOCTYPE html>
-<html lang="en"><head><title>quarter</title></head><body>
+<html lang="en"><head><meta charset="UTF-8"><title>quarter</title></head><body>
 <h2>quarter</h2>
 <p>Returns the quarter part of a date, in the range of 1 to 4.</p>
-<h3>Syntax</h3>
-<pre><code>INT quarter(DATETIME|DATE date);</code></pre>
-<h3>Parameters</h3>
+<h2>Syntax</h2>
+<pre><code>INT quarter(DATETIME|DATE date);
+</code></pre>
+<h2>Parameters</h2>
 <p><code>date</code>: It must be of the DATETIME or DATE type.</p>
-<h3>Return value</h3>
+<h2>Return value</h2>
 <p>Returns an INT value.</p>
 <p>NULL is returned in any of the following scenarios:</p>
 <ul>
-<li>The date is not a valid DATETIME or DATE value.</li>
+<li><p>The date is not a valid DATETIME or DATE value.</p>
+</li>
+<li><p>The input is empty.</p>
+</li>
+<li><p>The date does not exist, for example, 2022-02-29.</p>
+</li>
 </ul>
-<ul>
-<li>The input is empty.</li>
-</ul>
-<ul>
-<li>The date does not exist, for example, 2022-02-29.</li>
-</ul>
-<h3>Examples</h3>
+<h2>Examples</h2>
 <p>Example 1: Return the quarter part of a DATETIME value.</p>
 <pre><code>SELECT QUARTER(&quot;2022-10-09 15:59:33&quot;);
 +--------------------------------+
-| quarter('2022-10-09 15:59:33') |
+| quarter(&#39;2022-10-09 15:59:33&#39;) |
 +--------------------------------+
 |                              4 |
-+--------------------------------+</code></pre>
++--------------------------------+
+</code></pre>
 <p>Example 2: Return the quarter part of a DATE value.</p>
 <pre><code>SELECT QUARTER(&quot;2022-10-09&quot;);
 +-----------------------+
-| quarter('2022-10-09') |
+| quarter(&#39;2022-10-09&#39;) |
 +-----------------------+
 |                     4 |
-+-----------------------+</code></pre>
++-----------------------+
+</code></pre>
 <p>Example 3: Return the quarter part that corresponds to the current time or date.</p>
 <pre><code>SELECT QUARTER(NOW());
 +----------------+
@@ -46,6 +48,8 @@ SELECT QUARTER(CURDATE());
 | quarter(curdate()) |
 +--------------------+
 |                  4 |
-+--------------------+</code></pre>
-<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/main/docs/en/sql-reference/sql-functions/date-time-functions/quarter.md">StarRocks documentation</a></p>
++--------------------+
+</code></pre>
+
+<p><b>Source:</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/en/sql-reference/sql-functions/date-time-functions/quarter.md">StarRocks documentation</a></p>
 </body></html>

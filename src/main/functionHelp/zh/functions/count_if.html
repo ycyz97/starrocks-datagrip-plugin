@@ -5,7 +5,7 @@
 <p>该函数不支持 <code>DISTINCT</code>，举例：<code>count_if(DISTINCT x)</code>。</p>
 <p>该函数会内部转化为 <code>COUNT</code> + <code>IF</code>:</p>
 <ul>
-<li>转化前：<code>COUNT_IF(x)</code>  </li>
+<li>转化前：<code>COUNT_IF(x)</code></li>
 <li>转化后：<code>COUNT(IF(x, 1, NULL))</code></li>
 </ul>
 <h2>语法</h2>
@@ -80,5 +80,5 @@ from test_count_if;
 |                  2 |                                3 |                                 1 |
 </code></pre>
 
-<p><b>来源：</b><a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/count_if.md">StarRocks 官方中文文档</a></p>
+<p><b>来源：</b> <a href="https://github.com/StarRocks/starrocks/blob/059693fa52dd0111ce5716f39abfd159d25b4ece/docs/zh/sql-reference/sql-functions/aggregate-functions/count_if.md">StarRocks documentation</a></p>
 </body></html>
