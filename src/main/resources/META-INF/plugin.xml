@@ -32,16 +32,13 @@
 
     <change-notes><![CDATA[
         <ul>
+            <li>Added DataGrip Explain Plan support for StarRocks <code>SELECT</code> queries, including CTEs. View planned partition and tablet scans, the selected rollup, estimated row counts, and the original <code>EXPLAIN COSTS</code> output.</li>
             <li>Expanded query syntax support for <code>ASOF JOIN</code>, join hints, <code>PIVOT</code>, <code>SELECT * EXCLUDE</code>, <code>LIMIT ... OFFSET</code>, and Iceberg time travel.</li>
+            <li>Fixed false editor errors for <code>PIVOT</code> aggregates and source columns, and for join hints such as <code>[SHUFFLE]</code> and <code>[BROADCAST]</code>.</li>
             <li>Expanded parsing for temporary tables and partitions, external table refresh, materialized view options, index definitions, and <code>DECIMAL256</code>.</li>
             <li>Added parsing for prepared statements, task management, UDF definitions, and Pipe, Dictionary, Storage Volume, and Resource Group commands.</li>
-            <li>Fixed false editor errors for <code>PIVOT</code> aggregates and source columns, and for join hints such as <code>[SHUFFLE]</code> and <code>[BROADCAST]</code>.</li>
-            <li>Added offline Chinese function documentation that follows the IDE interface language, with English documentation for other languages.</li>
-            <li>Provided a separate Chinese help page for each built-in function, including dedicated syntax and examples for aliases.</li>
-            <li>Corrected the English SCHEMA function documentation and added validation for both language catalogs.</li>
-            <li>Replaced generic function signatures with named parameters, concrete argument and return types, and overloads.</li>
-            <li>Improved optional and variadic parameters, array element types, and SQL interval arguments while preserving completion insertion and caret behavior.</li>
-            <li>Removed non-callable constants and aggregate-state suffixes from function completion.</li>
+            <li>Added offline Chinese function help for Chinese-language IDEs, including dedicated syntax and examples for aliases, and corrected the English <code>SCHEMA</code> help.</li>
+            <li>Improved function completion with named and typed parameters, return types, and overloads. Refined optional and variadic arguments, array element types, and SQL intervals, and removed non-callable entries.</li>
         </ul>
     ]]></change-notes>
 
@@ -68,6 +65,7 @@
     <extensions defaultExtensionNs="com.intellij.database">
         <dbms id="STARROCKS" instance="com.github.ycyz.starrocks.datagrip.database.StarRocksDbms.INSTANCE"/>
         <dialect dbms="STARROCKS" implementationClass="com.github.ycyz.starrocks.datagrip.database.StarRocksDatabaseDialect"/>
+        <explainPlanProvider dbms="STARROCKS" implementationClass="com.github.ycyz.starrocks.datagrip.database.plan.StarRocksExplainPlanProvider"/>
         <sqlEffectAnalyzer dbms="STARROCKS" implementationClass="com.github.ycyz.starrocks.datagrip.database.StarRocksAffectAnalyzer"/>
         <modelFacade dbms="STARROCKS" implementationClass="com.intellij.database.dialects.generic.model.GenericModelFacade"/>
         <introspector dbms="STARROCKS" implementationClass="com.intellij.database.dialects.base.introspector.jdbc.JdbcIntrospector$Factory"/>
