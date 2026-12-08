@@ -32,6 +32,10 @@
 
     <change-notes><![CDATA[
         <ul>
+            <li>Expanded query syntax support for <code>ASOF JOIN</code>, join hints, <code>PIVOT</code>, <code>SELECT * EXCLUDE</code>, <code>LIMIT ... OFFSET</code>, and Iceberg time travel.</li>
+            <li>Expanded parsing for temporary tables and partitions, external table refresh, materialized view options, index definitions, and <code>DECIMAL256</code>.</li>
+            <li>Added parsing for prepared statements, task management, UDF definitions, and Pipe, Dictionary, Storage Volume, and Resource Group commands.</li>
+            <li>Fixed false editor errors for <code>PIVOT</code> aggregates and source columns, and for join hints such as <code>[SHUFFLE]</code> and <code>[BROADCAST]</code>.</li>
             <li>Added offline Chinese function documentation that follows the IDE interface language, with English documentation for other languages.</li>
             <li>Provided a separate Chinese help page for each built-in function, including dedicated syntax and examples for aliases.</li>
             <li>Corrected the English SCHEMA function documentation and added validation for both language catalogs.</li>

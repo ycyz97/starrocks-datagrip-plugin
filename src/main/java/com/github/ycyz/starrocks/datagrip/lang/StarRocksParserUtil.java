@@ -91,6 +91,14 @@ public class StarRocksParserUtil extends SqlGeneratedParserUtil {
         return true;
     }
 
+    public static boolean consumeTrinoSqlToken(PsiBuilder builder, int level) {
+        if (builder.eof()) {
+            return false;
+        }
+        builder.advanceLexer();
+        return true;
+    }
+
     public static boolean parseVariable(PsiBuilder builder, int level) {
         String text = builder.getTokenText();
         if (text == null || !text.startsWith("@")) {

@@ -403,6 +403,7 @@ tasks {
                 append("    SQL_OP_NOT2=\"!\"\n")
                 append("    STARROCKS_OP_NULL_SAFE_EQ=\"<=>\"\n")
                 append("    STARROCKS_OP_BITWISE_NOT=\"~\"\n")
+                append("    STARROCKS_AT_SIGN=\"@\"\n")
                 keywords.forEach { keyword -> append("    $keyword=\"$keyword\"\n") }
                 append("  ]")
             }

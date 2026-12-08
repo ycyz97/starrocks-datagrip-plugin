@@ -86,6 +86,7 @@ STRING='([^'\\]|\\.|'')*'|\"([^\"\\]|\\.|\"\")*\"
 "&"                  { return SqlTokens.SQL_OP_BITWISE_AND; }
 "~"                  { return StarRocksElementTypes.STARROCKS_OP_BITWISE_NOT; }
 ":"                  { return SqlTokens.SQL_COLON; }
+"@"                  { return StarRocksElementTypes.STARROCKS_AT_SIGN; }
 
 {IDENT}              {
                        String word = yytext().toString().toUpperCase(Locale.ROOT);

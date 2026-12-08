@@ -22,9 +22,9 @@ import com.intellij.sql.psi.impl.SqlCreateViewStatementImpl
 import com.intellij.sql.psi.impl.SqlDeleteStatementImpl
 import com.intellij.sql.psi.impl.SqlExplainStatementImpl
 import com.intellij.sql.psi.impl.SqlExpressionListImpl
-import com.intellij.sql.psi.impl.SqlFromClauseImpl
 import com.intellij.sql.psi.impl.SqlFunctionCallExpressionImpl
 import com.intellij.sql.psi.impl.SqlFunctionCallTableExpressionImpl
+import com.intellij.sql.psi.impl.SqlFromClauseImpl
 import com.intellij.sql.psi.impl.SqlGrantStatementImpl
 import com.intellij.sql.psi.impl.SqlInsertStatementImpl
 import com.intellij.sql.psi.impl.SqlIndexDefinitionImpl
@@ -56,6 +56,9 @@ class StarRocksElementFactory : SqlElementFactory(), StarRocksTokens {
         }
         if (type == StarRocksElementTypes.STARROCKS_COLUMN_ALIAS_DEFINITION) {
             return StarRocksColumnAliasDefinition(type)
+        }
+        if (type == StarRocksElementTypes.PIVOT_CLAUSE) {
+            return StarRocksPivotClause(type)
         }
         if (type == SqlCompositeElementTypes.SQL_TABLE_PROCEDURE_CALL_EXPRESSION) {
             return SqlFunctionCallTableExpressionImpl(type)

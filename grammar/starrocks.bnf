@@ -20,11 +20,19 @@ private statement ::= dml_statement | ddl_statement | other_statement {
 private statement_recover ::= !(";" | ddl_statement_start | dml_statement_start | other_statement_start)
 private ddl_statement_start ::= "CREATE" | "ALTER" | "DROP" | "TRUNCATE" | "REFRESH" | "GRANT" | "REVOKE"
 private dml_statement_start ::= "SELECT" | "WITH" | "VALUES" | "INSERT" | "UPDATE" | "DELETE" | "MERGE" | "("
-private other_statement_start ::= "SHOW" | "ADMIN" | "ANALYZE" | "SET" | "UNSET" | "KILL" | "SYNC" | "CALL" | "BEGIN" | "START" | "COMMIT" | "ROLLBACK" | "USE" | "EXPLAIN" | "DESC" | "DESCRIBE" | "LOAD" | "CANCEL" | "SUBMIT" | "EXPORT" | "BACKUP" | "RESTORE" | "RECOVER" | "PAUSE" | "RESUME" | "STOP"
+private other_statement_start ::= "SHOW" | "ADMIN" | "ANALYZE" | "SET" | "UNSET" | "KILL" | "SYNC" | "CALL" | "BEGIN" | "START" | "COMMIT" | "ROLLBACK" | "USE" | "EXPLAIN" | "DESC" | "DESCRIBE" | "LOAD" | "CANCEL" | "SUBMIT" | "EXPORT" | "BACKUP" | "RESTORE" | "RECOVER" | "PAUSE" | "RESUME" | "STOP" | "PREPARE" | "EXECUTE" | "DEALLOCATE" | "TRANSLATE" | "CACHE"
 
-private ddl_statement ::= create_statement | alter_statement | drop_statement | truncate_table_statement | refresh_materialized_view_statement | grant_statement | revoke_statement
+private ddl_statement ::= create_statement | alter_statement | drop_statement | truncate_table_statement | refresh_statement | grant_statement
+private refresh_statement ::= &("REFRESH" "MATERIALIZED" "VIEW") refresh_materialized_view_statement
+  | refresh_external_table_statement
+  | refresh_dictionary_statement | revoke_statement
 
-private create_statement ::= create_materialized_view_guarded
+private create_statement ::= create_resource_group_statement
+  | create_storage_volume_statement
+  | create_pipe_statement
+  | create_dictionary_statement
+  | create_function_statement
+  | create_materialized_view_guarded
   | create_view_guarded
   | create_table_guarded
   | create_catalog_guarded
@@ -186,7 +194,7 @@ private materialized_view_option ::= comment_clause
   | materialized_view_partition_clause
   | materialized_view_order_by_clause
   | properties_clause
-materialized_view_distribution_clause ::= "DISTRIBUTED" "BY" "HASH" "(" column_reference ("," column_reference)* ")" buckets_clause? {
+materialized_view_distribution_clause ::= "DISTRIBUTED" "BY" distribution_expression buckets_clause? {
   elementType="DISTRIBUTION_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=2
@@ -198,7 +206,7 @@ materialized_view_refresh_clause ::= "REFRESH" refresh_moment? refresh_scheme {
   pin=1
   recoverWhile=clause_recover
 }
-materialized_view_partition_clause ::= "PARTITION" "BY" (materialized_view_partition_expression | "(" materialized_view_partition_expression ")") {
+materialized_view_partition_clause ::= "PARTITION" "BY" (materialized_view_partition_expression | "(" materialized_view_partition_expression ("," materialized_view_partition_expression)* ")") {
   elementType="PARTITION_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=2
@@ -219,7 +227,7 @@ refresh_clause ::= "REFRESH" refresh_moment? refresh_scheme? {
   recoverWhile=clause_recover
 }
 private refresh_moment ::= "IMMEDIATE" | "DEFERRED"
-private refresh_scheme ::= "MANUAL" | "ASYNC" refresh_schedule?
+private refresh_scheme ::= "MANUAL" | "ASYNC" refresh_schedule? | "SCHEDULE" refresh_schedule | "INCREMENTAL"
 private refresh_schedule ::= refresh_start? refresh_every
 private refresh_start ::= "START" parenthesized_value_expression
 private refresh_every ::= "EVERY" "(" interval_expression ")"
@@ -290,14 +298,19 @@ create_schema_statement ::= "CREATE" ("DATABASE" | "SCHEMA") if_not_exists? sche
   recoverWhile=statement_recover
 }
 
-create_index_statement ::= "CREATE" "BITMAP"? "INDEX" index_reference index_on_target_clause ("USING" "BITMAP")? properties_clause? comment_clause? {
+create_index_statement ::= "CREATE" "BITMAP"? "INDEX" index_reference index_on_target_clause index_using_clause? properties_clause? comment_clause? {
   elementType="SQL_CREATE_INDEX_STATEMENT"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=3
   recoverWhile=statement_recover
 }
 
-private alter_statement ::= alter_materialized_view_guarded
+private alter_statement ::= alter_resource_group_statement
+  | alter_storage_volume_statement
+  | alter_pipe_statement
+  | alter_task_statement
+  | alter_system_statement
+  | alter_materialized_view_guarded
   | alter_table_guarded
   | alter_view_guarded
   | alter_catalog_guarded
@@ -401,11 +414,12 @@ alter_view_statement ::= "ALTER" "VIEW" view_reference as_select_clause {
   recoverWhile=statement_recover
 }
 
-alter_materialized_view_statement ::= "ALTER" "MATERIALIZED" "VIEW" materialized_view_reference materialized_view_status? refresh_clause? properties_clause? {
+alter_materialized_view_statement ::= "ALTER" "MATERIALIZED" "VIEW" materialized_view_reference (materialized_view_alter_action | (materialized_view_status? refresh_clause? properties_clause?)) {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=3
   recoverWhile=statement_recover
 }
+private materialized_view_alter_action ::= "RENAME" identifier_reference | "SWAP" "WITH" materialized_view_reference | set_properties_action | "ADD" "COLUMN" identifier_reference column_generated_clause ("DEFAULT" value_expression)? comment_clause? | "DROP" "COLUMN" column_reference
 private materialized_view_status ::= "ACTIVE" | "INACTIVE" | "SUSPEND" | "RESUME"
 
 alter_catalog_statement ::= "ALTER" "CATALOG" catalog_reference set_properties_action {
@@ -448,7 +462,14 @@ alter_routine_load_statement ::= "ALTER" "ROUTINE" "LOAD" identifier_reference r
   recoverWhile=statement_recover
 }
 
-private drop_statement ::= drop_materialized_view_guarded
+private drop_statement ::= drop_resource_group_statement
+  | drop_storage_volume_statement
+  | drop_pipe_statement
+  | drop_dictionary_statement
+  | drop_task_statement
+  | drop_function_statement
+  | drop_prepared_statement
+  | drop_materialized_view_guarded
   | drop_table_guarded
   | drop_view_guarded
   | drop_catalog_guarded
@@ -520,7 +541,7 @@ truncate_table_statement ::= "TRUNCATE" "TABLE" table_reference {
   recoverWhile=statement_recover
 }
 
-refresh_materialized_view_statement ::= "REFRESH" "MATERIALIZED" "VIEW" materialized_view_reference refresh_partition_clause? "FORCE"? ("WITH" "SYNC" "MODE")? {
+refresh_materialized_view_statement ::= "REFRESH" "MATERIALIZED" "VIEW" materialized_view_reference refresh_partition_clause? "FORCE"? ("WITH" ("SYNC" | "ASYNC") "MODE")? ("WITH" "PRIORITY" numeric_literal)? {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=3
   recoverWhile=statement_recover
@@ -558,7 +579,7 @@ privilege_list ::= privilege_item ("," privilege_item)*
 privilege_item ::= "*" | identifier_reference
 privilege_target ::= ("TABLE" | "DATABASE" | "CATALOG" | "RESOURCE" | "SYSTEM")? qualified_identifier
 security_principal_list ::= security_principal ("," security_principal)*
-security_principal ::= principal_type? principal_name ("@" principal_name)?
+security_principal ::= principal_type? principal_name (("@" (principal_name | "[" principal_name "]")) | variable_reference)?
 private principal_name ::= identifier_reference | string_literal
 with_grant_option_clause ::= "WITH" "GRANT" "OPTION"
 
@@ -573,12 +594,13 @@ select_statement ::= top_query_expression {
   recoverWhile=statement_recover
 }
 
-private top_query_expression ::= parenthesized_query_expression | query_expression
+private top_query_expression ::= (parenthesized_query_expression | query_expression) query_outfile_clause?
+private query_outfile_clause ::= "INTO" "OUTFILE" string_literal ("FORMAT" "AS" (identifier_reference | string_literal))? properties_clause?
 private query_expression ::= with_query_expression_guarded | plain_query_expression
 private plain_query_expression ::= set_query_expression_guarded | values_expression_guarded
 private repository_location_clause ::= "ON" "LOCATION" string_literal
 private alter_schema_action ::= set_properties_action | "SET" "DATA" "QUOTA" numeric_literal identifier_reference?
-private embedded_query_expression ::= query_expression
+private embedded_query_expression ::= query_expression query_outfile_clause?
 private query_recover ::= !(";" | "," | ")" | "SELECT" | "WITH" | "VALUES" | "INSERT" | "UPDATE" | "DELETE" | "MERGE" | "FROM" | "WHERE" | "GROUP" | "HAVING" | "QUALIFY" | "WINDOW" | "ORDER" | "LIMIT" | "UNION" | "INTERSECT" | "EXCEPT" | "MINUS" | "ROWS" | "RANGE" | "GROUPS")
 private set_query_expression_guarded ::= &"SELECT" sql_query_expression
 private with_query_expression_guarded ::= &"WITH" with_query_expression
@@ -615,8 +637,8 @@ intersect_expression ::= sql_query_expression intersect_operator sql_query_expre
   elementType="SQL_UNION_EXPRESSION"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
 }
-private union_operator ::= ("UNION" "ALL"?) | "EXCEPT" | "MINUS"
-private intersect_operator ::= "INTERSECT"
+private union_operator ::= "UNION" ("ALL" | "DISTINCT")? | ("EXCEPT" | "MINUS") "DISTINCT"?
+private intersect_operator ::= "INTERSECT" "DISTINCT"?
 
 // Let the enclosing statement recover after all clause and set-operator
 // alternatives have contributed completion variants for a partial next keyword.
@@ -643,7 +665,8 @@ select_clause ::= "SELECT" select_modifier* select_item select_item_tail* {
   pin=1
 }
 private select_modifier ::= "ALL" | "DISTINCT"
-private select_item ::= select_all | select_target
+private select_item ::= select_all select_exclude_clause? | select_target
+select_exclude_clause ::= ("EXCLUDE" | "EXCEPT") "(" column_reference ("," column_reference)* ")"
 // Keep the comma committed while the next expression is being typed, and reset
 // parser variants at the new SELECT item boundary (as the MySQL parser does).
 private select_item_tail ::= "," <<clearVariants>> select_item {
@@ -664,7 +687,7 @@ private explicit_select_alias ::= "AS" (identifier_reference | string_literal) {
 private implicit_select_alias ::= !select_alias_boundary (identifier_reference | string_literal)
 private select_alias_boundary ::= "FROM" | "WHERE" | "GROUP" | "HAVING" | "QUALIFY" | "WINDOW" | "ORDER" | "LIMIT" | "UNION" | "INTERSECT" | "EXCEPT" | "MINUS"
 
-from_clause ::= "FROM" table_source {
+from_clause ::= "FROM" table_source pivot_clause? {
   elementType="SQL_FROM_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
@@ -677,9 +700,22 @@ table_as_expression ::= table_factor_base table_alias_clause {
 }
 private table_factor_base ::= lateral_table_factor
   | table_function_call
-  | table_reference
+  | table_reference query_period? query_partition_clause? query_sample_clause?
   | derived_query_table
   | parenthesized_join_table
+private query_period ::= "FOR"? ("VERSION" | "TIMESTAMP" | "SYSTEM_TIME") ("AS" "OF" value_expression | "BETWEEN" bitwise_expression "AND" value_expression | "FROM" value_expression "TO" value_expression | "ALL")
+private query_partition_clause ::= "TEMPORARY"? ("PARTITION" | "PARTITIONS") (parenthesized_identifier_list | partition_reference)
+private query_sample_clause ::= "SAMPLE" property_list?
+pivot_clause ::= "PIVOT" "(" pivot_aggregate ("," pivot_aggregate)* "FOR" pivot_columns "IN" "(" pivot_value ("," pivot_value)* ")" ")"
+private pivot_columns ::= pivot_column_reference | "(" pivot_column_reference ("," pivot_column_reference)* ","? ")"
+pivot_column_reference ::= identifier_reference {
+  elementType="SQL_COLUMN_REFERENCE"
+  elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
+}
+private pivot_aggregate ::= pivot_aggregate_call pivot_aggregate_alias?
+pivot_aggregate_call ::= function_call
+private pivot_aggregate_alias ::= !"FOR" select_alias_definition
+private pivot_value ::= (literal | typed_literal_expression | parenthesized_value_expression) select_alias_definition?
 private lateral_table_factor ::= "LATERAL" table_function_call
 private derived_query_table ::= &parenthesized_query_start parenthesized_query_expression
 private parenthesized_query_start ::= "(" ("SELECT" | "WITH" | "VALUES")
@@ -692,14 +728,16 @@ left join_expression_tail_guarded ::= &join_expression_tail_start join_expressio
   pin=1
 }
 private join_expression_tail_start ::= join_operator_start | ","
-private join_operator_start ::= "JOIN" | "STRAIGHT_JOIN" | "INNER" | "LEFT" | "RIGHT" | "FULL" | "CROSS" | "NATURAL" | "SEMI" | "ANTI"
+private join_operator_start ::= "ASOF" | "JOIN" | "STRAIGHT_JOIN" | "INNER" | "LEFT" | "RIGHT" | "FULL" | "CROSS" | "NATURAL" | "SEMI" | "ANTI"
 parenthesized_join_expression ::= "(" table_source ")" {
   elementType="SQL_PARENTHESIZED_JOIN_EXPRESSION"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
 }
 private join_expression ::= table_factor join_expression_tail_guarded+
-private join_expression_tail ::= join_operator table_factor join_condition_clause? | "," table_factor
-private join_operator ::= ("INNER" | "LEFT" ("OUTER" | "SEMI" | "ANTI")? | "RIGHT" ("OUTER" | "SEMI" | "ANTI")? | "FULL" "OUTER"? | "CROSS" | "NATURAL" | "SEMI" | "ANTI")? ("JOIN" | "STRAIGHT_JOIN")
+private join_expression_tail ::= join_operator join_hint? table_factor join_condition_clause? | "," table_factor
+private join_operator ::= asof_join_operator | ("INNER" | "LEFT" ("OUTER" | "SEMI" | "ANTI")? | "RIGHT" ("OUTER" | "SEMI" | "ANTI")? | "FULL" "OUTER"? | "CROSS" | "NATURAL" | "SEMI" | "ANTI")? ("JOIN" | "STRAIGHT_JOIN")
+asof_join_operator ::= "ASOF" ("INNER" | "LEFT" "OUTER"?)? "JOIN"
+join_hint ::= "[" identifier_text (("," identifier_text)* | "|" value_expression ("," value_expression)*) "]"
 join_condition_clause ::= "ON" value_expression | using_clause {
   elementType="SQL_JOIN_CONDITION_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
@@ -708,7 +746,7 @@ using_clause ::= "USING" "(" column_reference ("," column_reference)* ")" {
   elementType="SQL_USING_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
 }
-private table_alias_clause ::= "AS"? identifier_reference column_alias_list?
+private table_alias_clause ::= !("ASOF" ("JOIN" | "INNER" | "LEFT") | "PIVOT" "(" | "INTO" "OUTFILE") "AS"? identifier_reference column_alias_list?
 column_alias_list ::= "(" column_alias_definition ("," column_alias_definition)* ","? ")" {
   elementType="SQL_COLUMN_ALIAS_LIST"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
@@ -768,7 +806,7 @@ order_by_clause ::= "ORDER" "BY" ordering_item ("," ordering_item)* {
   pin=2
 }
 ordering_item ::= value_expression ("ASC" | "DESC")? ("NULLS" ("FIRST" | "LAST"))?
-limit_clause ::= "LIMIT" limit_expression ("," limit_expression)? {
+limit_clause ::= "LIMIT" limit_expression (("," | "OFFSET") limit_expression)? {
   elementType="SQL_LIMIT_CLAUSE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
@@ -783,7 +821,8 @@ values_clause ::= "VALUES" values_row ("," values_row)* {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
 }
-values_row ::= "(" value_expression ("," value_expression)* ")"
+values_row ::= "(" insert_value ("," insert_value)* ")"
+private insert_value ::= "DEFAULT" | value_expression
 
 insert_statement ::= "INSERT" insert_dml_instruction {
   elementType="SQL_INSERT_STATEMENT"
@@ -859,6 +898,8 @@ private other_statement ::= show_statement
   | analyze_statement
   | set_password_guarded
   | set_catalog_guarded
+  | set_role_statement
+  | set_default_storage_volume_statement
   | set_statement
   | unset_statement
   | kill_statement
@@ -874,6 +915,15 @@ private other_statement ::= show_statement
   | task_statement
   | export_guarded
   | backup_restore_statement
+  | cancel_alter_statement
+  | cancel_refresh_statement
+  | cancel_backup_restore_statement
+  | cancel_decommission_statement
+  | prepare_statement
+  | execute_prepared_statement
+  | deallocate_prepared_statement
+  | translate_statement
+  | cache_select_statement
 
 private set_password_guarded ::= &("SET" "PASSWORD") set_password_statement
 private set_catalog_guarded ::= &("SET" "CATALOG") set_catalog_statement
@@ -885,7 +935,7 @@ routine_load_control_statement ::= ("PAUSE" | "RESUME" | "STOP") "ROUTINE" "LOAD
   recoverWhile=statement_recover
 }
 
-show_statement ::= "SHOW" (show_processlist_clause | show_columns_clause | show_tables_clause | show_variables_clause | show_partitions_clause | show_table_status_clause | show_create_clause | show_schema_scoped_clause | show_generic_clause) {
+show_statement ::= "SHOW" (show_processlist_clause | show_columns_clause | show_tables_clause | show_variables_clause | show_partitions_clause | show_table_status_clause | show_create_clause | show_schema_scoped_clause | show_extended_clause | show_generic_clause) {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
   recoverWhile=statement_recover
@@ -896,22 +946,21 @@ delete_dml_instruction ::= "FROM"? dml_target_table delete_partition_clause? del
 }
 private delete_partition_clause ::= "PARTITION" (partition_reference | parenthesized_identifier_list)
 private delete_using_clause ::= "USING" table_source
-private show_partitions_clause ::= "PARTITIONS" ("FROM" | "IN") table_reference show_like_clause?
+private show_partitions_clause ::= "TEMPORARY"? "PARTITIONS" ("FROM" | "IN") table_reference show_like_clause? show_query_clauses
 private show_processlist_clause ::= "FULL"? "PROCESSLIST"
 private show_columns_clause ::= "FULL"? ("COLUMNS" | "FIELDS") ("FROM" | "IN") table_reference show_schema_from_clause? show_filter_clause?
-private show_tables_clause ::= "FULL"? "TABLES" show_schema_from_clause? show_filter_clause?
+private show_tables_clause ::= ("FULL" | "TEMPORARY")? "TABLES" show_schema_from_clause? show_like_clause? show_query_clauses
 private show_variables_clause ::= ("GLOBAL" | "SESSION" | "LOCAL")? "VARIABLES" show_filter_clause?
 private show_filter_clause ::= show_like_clause | where_clause
 private show_table_status_clause ::= "TABLE" "STATUS" show_schema_from_clause? show_like_clause?
 private show_create_clause ::= "CREATE" show_create_target
-private show_schema_scoped_clause ::= show_schema_scoped_target show_schema_from_clause? show_like_clause?
-private show_schema_scoped_target ::= "FUNCTIONS" | "MATERIALIZED" "VIEWS"
+private show_schema_scoped_clause ::= ("FULL"? ("BUILTIN" | "GLOBAL")? "FUNCTIONS" | "MATERIALIZED" "VIEWS") show_schema_from_clause? show_like_clause? show_query_clauses
 private show_schema_from_clause ::= ("FROM" | "IN") schema_reference
-private show_generic_clause ::= show_generic_target show_from_clause? show_like_clause?
-private show_generic_target ::= "DATABASES" | "SCHEMAS" | "ROLES" | "USERS" | "GRANTS" | "CATALOGS" | "RESOURCES" | "ANALYZE" "STATUS" | "STATS" "META" | "BACKUP" | "RESTORE" | "ROUTINE" "LOAD" "TASK"? | "PROC" value_expression?
+private show_generic_clause ::= show_generic_target show_from_clause? show_like_clause? show_query_clauses
+private show_generic_target ::= "DATABASES" | "SCHEMAS" | "ROLES" | "USERS" | "CATALOGS" | "RESOURCES" | "ANALYZE" "STATUS" | "STATS" "META" | "BACKUP" | "RESTORE" | "ROUTINE" "LOAD" "TASK"? | "PROC" value_expression?
 private show_from_clause ::= ("FROM" | "IN") qualified_identifier
 private show_like_clause ::= "LIKE" string_literal
-show_create_target ::= ("TABLE" table_reference) | ("VIEW" view_reference) | ("MATERIALIZED" "VIEW" materialized_view_reference) | ("CATALOG" catalog_reference)
+show_create_target ::= ("TABLE" table_reference) | ("VIEW" view_reference) | ("MATERIALIZED" "VIEW" materialized_view_reference) | ("CATALOG" catalog_reference) | (("DATABASE" | "SCHEMA") schema_reference)
 
 admin_statement ::= "ADMIN" "SHOW" ("FRONTEND" | "FRONTENDS" | "BACKEND" | "BACKENDS" | "BROKER" | "BROKERS") ("CONFIG" | "STATUS")? {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
@@ -919,7 +968,7 @@ admin_statement ::= "ADMIN" "SHOW" ("FRONTEND" | "FRONTENDS" | "BACKEND" | "BACK
   recoverWhile=statement_recover
 }
 
-analyze_statement ::= "ANALYZE" ("FULL" | "SAMPLE")? analyze_target properties_clause? {
+analyze_statement ::= "ANALYZE" ("FULL" | "SAMPLE")? analyze_target properties_clause? ("WITH" ("SYNC" | "ASYNC") "MODE")? {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
   recoverWhile=statement_recover
@@ -933,7 +982,7 @@ analyze_reference_list ::= "(" column_reference ("," column_reference)* ")" {
   elementType="SQL_REFERENCE_LIST"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
 }
-analyze_histogram_clause ::= "UPDATE" "HISTOGRAM" "ON" column_reference ("," column_reference)*
+analyze_histogram_clause ::= ("UPDATE" | "DROP") "HISTOGRAM" "ON" column_reference ("," column_reference)* ("WITH" numeric_literal "BUCKETS")?
 
 set_catalog_statement ::= "SET" "CATALOG" (catalog_reference | string_literal) {
   elementType="SQL_USE_CATALOG_STATEMENT"
@@ -1003,7 +1052,7 @@ explain_statement ::= explain_analyze_statement | explain_query_statement {
 }
 private explain_analyze_statement ::= "EXPLAIN" "ANALYZE" dml_statement
 private explain_query_statement ::= "EXPLAIN" ("LOGICAL" | "VERBOSE" | "COSTS")? select_statement
-describe_statement ::= ("DESC" | "DESCRIBE") "TABLE"? describe_target column_short_reference? {
+describe_statement ::= ("DESC" | "DESCRIBE") ("FILES" property_list | "PIPE" qualified_identifier | "STORAGE" "VOLUME" identifier_reference | "TABLE"? describe_target ("ALL" | column_short_reference)?) {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
   recoverWhile=statement_recover
@@ -1032,14 +1081,14 @@ cancel_load_statement ::= "CANCEL" "LOAD" ("FROM" schema_reference)? where_claus
   pin=2
   recoverWhile=statement_recover
 }
-task_statement ::= "SUBMIT" "TASK" identifier_reference? task_schedule_clause? properties_clause? "AS" task_etl_statement {
+task_statement ::= "SUBMIT" "TASK" qualified_identifier? (task_schedule_clause | properties_clause)* "AS" task_etl_statement {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=2
   recoverWhile=statement_recover
 }
 private task_schedule_clause ::= "SCHEDULE" task_schedule_start? "EVERY" "(" interval_expression ")"
 private task_schedule_start ::= "START" parenthesized_value_expression
-private task_etl_statement ::= refresh_materialized_view_statement | insert_statement | create_table_statement | query_expression
+private task_etl_statement ::= cache_select_statement | refresh_materialized_view_statement | insert_statement | create_table_statement | query_expression
 export_statement ::= "EXPORT" "TABLE" table_reference export_partition_clause? export_column_clause? "TO" string_literal properties_clause? export_broker_clause?
   | "CANCEL" "EXPORT" ("FROM" schema_reference)? where_clause? {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
@@ -1056,6 +1105,88 @@ backup_restore_statement ::= ("BACKUP" | "RESTORE") "SNAPSHOT" qualified_identif
   recoverWhile=statement_recover
 }
 
+// Query and administration statements that share existing SQL references and clauses.
+refresh_external_table_statement ::= "REFRESH" "EXTERNAL" "TABLE" table_reference ("PARTITION" string_list)? {pin=3}
+refresh_dictionary_statement ::= "REFRESH" "DICTIONARY" qualified_identifier {pin=2}
+cancel_alter_statement ::= "CANCEL" "ALTER" ("TABLE" alter_job_kind? "FROM" table_reference numeric_list? | "MATERIALIZED" "VIEW" "FROM" materialized_view_reference) {pin=2}
+cancel_refresh_statement ::= "CANCEL" "REFRESH" ("MATERIALIZED" "VIEW" materialized_view_reference "FORCE"? | "DICTIONARY" qualified_identifier) {pin=2}
+cancel_backup_restore_statement ::= "CANCEL" ("BACKUP" | "RESTORE") (show_schema_from_clause | "FOR" "EXTERNAL" "CATALOG")? {pin=2}
+cancel_decommission_statement ::= "CANCEL" "DECOMMISSION" "BACKEND" string_literal ("," string_literal)* {pin=2}
+private alter_job_kind ::= "COLUMN" | "ROLLUP" | "OPTIMIZE"
+
+private show_query_clauses ::= where_clause? order_by_clause? limit_clause?
+private show_extended_clause ::= show_alter_clause | show_load_clause | show_grants_clause
+  | show_resource_group_clause | show_pipe_clause | show_dictionary_clause | show_storage_volumes_clause
+  | "SNAPSHOT" "ON" identifier_reference show_snapshot_filter? order_by_clause? limit_clause?
+  | "REPOSITORIES" show_query_clauses
+  | "COMPUTE" "NODES" show_query_clauses
+private show_snapshot_filter ::= "WHERE" "SNAPSHOT" "=" string_literal ("AND" "TIMESTAMP" "=" string_literal)?
+private show_alter_clause ::= "ALTER" ("TABLE" alter_job_kind | "MATERIALIZED" "VIEW") show_schema_from_clause? show_query_clauses
+private show_load_clause ::= "LOAD" ("WARNINGS" (show_schema_from_clause | "ON" string_literal)? | "ALL"? show_schema_from_clause?) show_query_clauses
+private show_grants_clause ::= "GRANTS" ("FOR" grant_subject | show_from_clause | show_like_clause)? show_query_clauses
+private grant_subject ::= "EXTERNAL" "GROUP" identifier_reference | "ROLE" identifier_reference
+  | "CURRENT_USER" ("(" ")")? | "USER"? security_principal
+
+alter_task_statement ::= "ALTER" "TASK" if_exists? qualified_identifier ("SUSPEND" | "RESUME" | set_properties_action) {pin=2}
+drop_task_statement ::= "DROP" "TASK" if_exists? qualified_identifier "FORCE"? {pin=2}
+cache_select_statement ::= "CACHE" select_clause "FROM" table_reference where_clause? properties_clause? {pin=2}
+
+prepare_statement ::= "PREPARE" identifier_reference "FROM" (string_literal | select_statement) {pin=1}
+execute_prepared_statement ::= "EXECUTE" identifier_reference ("USING" variable_reference ("," variable_reference)*)? {pin=1}
+deallocate_prepared_statement ::= "DEALLOCATE" "PREPARE" identifier_reference {pin=2}
+drop_prepared_statement ::= "DROP" "PREPARE" identifier_reference {pin=2}
+translate_statement ::= "TRANSLATE" "TRINO" translate_query_token+ {pin=2}
+private translate_query_token ::= !";" <<consumeTrinoSqlToken>>
+
+set_role_statement ::= "SET" ("ROLE" !"=" ("DEFAULT" | "NONE" | "ALL" ("EXCEPT" role_names)? | role_names)
+  | "DEFAULT" "ROLE" ("NONE" | "ALL" | role_names) "TO" security_principal)
+private role_names ::= identifier_reference ("," identifier_reference)*
+set_default_storage_volume_statement ::= "SET" identifier_reference "AS" "DEFAULT" "STORAGE" "VOLUME"
+
+create_function_statement ::= "CREATE" ("OR" "REPLACE")? "GLOBAL"? ("TABLE" | "AGGREGATE")? "FUNCTION" if_not_exists? qualified_identifier
+  (udf_type_signature "RETURNS" type_element (properties_clause | udf_property+)? ("AS" string_literal)?
+   | "(" udf_parameter_list? ")" "RETURNS" value_expression)
+drop_function_statement ::= "DROP" "GLOBAL"? "FUNCTION" if_exists? qualified_identifier udf_type_signature
+private udf_type_signature ::= "(" (type_element ("," type_element)* ("," "." "." ".")?)? ")"
+private udf_parameter_list ::= identifier_reference type_element ("," identifier_reference type_element)*
+private udf_property ::= identifier_reference "=" string_literal
+
+create_pipe_statement ::= "CREATE" ("OR" "REPLACE")? "PIPE" if_not_exists? qualified_identifier properties_clause? "AS" insert_statement
+alter_pipe_statement ::= "ALTER" "PIPE" qualified_identifier ("SUSPEND" | "RESUME" | "RETRY" ("ALL" | "FILE" string_literal) | set_properties_action) {pin=2}
+drop_pipe_statement ::= "DROP" "PIPE" if_exists? qualified_identifier {pin=2}
+private show_pipe_clause ::= "PIPES" (show_like_clause | show_from_clause)? show_query_clauses
+
+create_dictionary_statement ::= "CREATE" "DICTIONARY" qualified_identifier "USING" table_reference
+  "(" dictionary_column ("," dictionary_column)* ")" properties_clause? {pin=2}
+private dictionary_column ::= column_reference ("KEY" | "VALUE")
+drop_dictionary_statement ::= "DROP" "DICTIONARY" qualified_identifier "CACHE"? {pin=2}
+private show_dictionary_clause ::= "DICTIONARY" qualified_identifier? show_query_clauses
+
+create_storage_volume_statement ::= "CREATE" "STORAGE" "VOLUME" if_not_exists? identifier_reference
+  "TYPE" "=" identifier_reference "LOCATIONS" "=" string_list comment_clause? properties_clause? {pin=3}
+alter_storage_volume_statement ::= "ALTER" "STORAGE" "VOLUME" if_exists? identifier_reference
+  alter_storage_volume_action ("," alter_storage_volume_action)* {pin=3}
+private alter_storage_volume_action ::= set_properties_action | "COMMENT" "=" string_literal
+drop_storage_volume_statement ::= "DROP" "STORAGE" "VOLUME" if_exists? identifier_reference {pin=3}
+private show_storage_volumes_clause ::= "STORAGE" "VOLUMES" show_like_clause? show_query_clauses
+
+create_resource_group_statement ::= "CREATE" "RESOURCE" "GROUP" if_not_exists? ("OR" "REPLACE")? identifier_reference
+  ("TO" classifier_list)? "WITH" property_list {pin=3}
+alter_resource_group_statement ::= "ALTER" "RESOURCE" "GROUP" identifier_reference
+  ("ADD" classifier_list | "DROP" (numeric_list | "ALL") | "WITH" property_list) {pin=3}
+drop_resource_group_statement ::= "DROP" "RESOURCE" "GROUP" if_exists? identifier_reference {pin=3}
+private classifier_list ::= parenthesized_value_expression ("," parenthesized_value_expression)*
+private show_resource_group_clause ::= ("USAGE" | "VERBOSE")? "RESOURCE" ("GROUP" identifier_reference | "GROUPS" "ALL"?) show_query_clauses
+private numeric_list ::= "(" numeric_literal ("," numeric_literal)* ")"
+private string_list ::= "(" string_literal ("," string_literal)* ")"
+
+alter_system_statement ::= "ALTER" "SYSTEM" alter_system_action ("," alter_system_action)* {pin=2}
+private alter_system_action ::= ("ADD" | "DROP" "FORCE"? | "DECOMMISSION") ("BACKEND" | "COMPUTE" "NODE" | "FOLLOWER" | "OBSERVER") cluster_endpoints
+  | "ADD" "BROKER" identifier_reference cluster_endpoints
+  | "DROP" ("ALL" "BROKER" identifier_reference | "BROKER" identifier_reference cluster_endpoints)
+  | "MODIFY" ("BACKEND" "HOST" string_literal "TO" string_literal | "FRONTEND" "HOST" string_literal "TO" string_literal | "BACKEND" string_literal set_properties_action)
+private cluster_endpoints ::= string_literal ("," string_literal)*
+
 private value_expression ::= or_expression
 private expression_recover ::= !("," | ")" | ";" | "." | "[" | "+" | "-" | "*" | "/" | "%" | "||" | "|" | "&" | "<<" | ">>" | "=" | "<" | ">" | "<=" | ">=" | "<>" | "!=" | "<=>" | "AND" | "OR" | "BETWEEN" | "NOT" | "IN" | "IS" | "LIKE" | "REGEXP" | "RLIKE" | "OVER" | "AS" | "FROM" | "WHERE" | "GROUP" | "HAVING" | "QUALIFY" | "WINDOW" | "ORDER" | "LIMIT" | "UNION" | "INTERSECT" | "EXCEPT" | "MINUS" | "JOIN" | "STRAIGHT_JOIN" | "INNER" | "LEFT" | "RIGHT" | "FULL" | "CROSS" | "NATURAL" | "SEMI" | "ANTI" | "WHEN" | "THEN" | "ELSE" | "END" | "SEPARATOR" | "ASC" | "DESC" | "NULLS" | "ROWS" | "RANGE" | "GROUPS" | "PRECEDING" | "FOLLOWING" | "MICROSECOND" | "MILLISECOND" | "SECOND" | "SECONDS" | "MINUTE" | "MINUTES" | "HOUR" | "HOURS" | "DAY" | "DAYS" | "WEEK" | "MONTH" | "QUARTER" | "YEAR" | SQL_IDENT | SQL_IDENT_DELIMITED | SQL_STRING_TOKEN)
 private or_expression ::= and_expression ("OR" and_expression)*
@@ -1070,7 +1201,7 @@ binary_comparison_expression ::= bitwise_expression (comparison_operator bitwise
   elementType="SQL_BINARY_EXPRESSION"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
 }
-private comparison_operator ::= "=" | "<" | ">" | "<=" | ">=" | "<>" | "!=" | "<=>" | "LIKE" | "REGEXP" | "RLIKE" | "IS" "NOT"?
+private comparison_operator ::= "=" | "<" | ">" | "<=" | ">=" | "<>" | "!=" | "<=>" | "LIKE" | "REGEXP" | "RLIKE" | "MATCH" | "MATCH_ANY" | "MATCH_ALL" | "IS" "NOT"?
 private bitwise_expression ::= additive_expression bitwise_operation*
 left bitwise_operation ::= ("|" | "&" | "<<" | ">>") additive_expression {
   elementType="SQL_BINARY_EXPRESSION"
@@ -1157,7 +1288,7 @@ cast_type ::= type_element {
   recoverWhile=type_recover
 }
 private type_recover ::= !("," | ")" | ">" | "KEY" | "NULL" | "NOT" | "DEFAULT" | "COMMENT" | "AUTO_INCREMENT" | "AS" | "AFTER" | "FIRST" | "TO" | "FROM" | "PROPERTIES" | "SUM" | "MAX" | "MIN" | "REPLACE" | "HLL_UNION" | "BITMAP_UNION" | "PERCENTILE_UNION" | "REPLACE_IF_NOT_NULL")
-scalar_type ::= "BOOLEAN" | "BOOL" | "TINYINT" | "SMALLINT" | "INT" | "INTEGER" | "BIGINT" | "LARGEINT" | "FLOAT" | "DOUBLE" | "DECIMAL" | "DECIMALV2" | "DECIMAL32" | "DECIMAL64" | "DECIMAL128" | "NUMERIC" | "CHAR" | "VARCHAR" | "VARCHAR2" | "STRING" | "TEXT" | "BINARY" | "VARBINARY" | "DATE" | "DATETIME" | "TIME" | "TIMESTAMP" | "JSON" | "VARIANT" | "BITMAP" | "HLL" | "PERCENTILE"
+scalar_type ::= "BOOLEAN" | "BOOL" | "TINYINT" | "SMALLINT" | "INT" | "INTEGER" | "BIGINT" | "LARGEINT" | "FLOAT" | "DOUBLE" | "DECIMAL" | "DECIMALV2" | "DECIMAL32" | "DECIMAL64" | "DECIMAL128" | "DECIMAL256" | "NUMERIC" | "CHAR" | "VARCHAR" | "VARCHAR2" | "STRING" | "TEXT" | "BINARY" | "VARBINARY" | "DATE" | "DATETIME" | "TIME" | "TIMESTAMP" | "JSON" | "VARIANT" | "BITMAP" | "HLL" | "PERCENTILE"
 type_parameters ::= "(" numeric_literal ("," numeric_literal)* ")" {
   elementType="SQL_TYPE_PARAMETER_LIST"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
@@ -1202,12 +1333,13 @@ column_generated_clause ::= "AS" value_expression {
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
 }
-index_definition ::= "INDEX" index_reference key_column_list ("USING" index_type)? index_comment_clause? {
+index_definition ::= "INDEX" index_reference key_column_list index_using_clause? index_comment_clause? {
   elementType="SQL_INDEX_DEFINITION"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
   pin=1
   recoverWhile=table_column_recover
 }
+private index_using_clause ::= "USING" index_type property_list?
 private index_type ::= "BITMAP" | "NGRAMBF" | "GIN" | "VECTOR"
 private index_comment_clause ::= "COMMENT" string_literal
 table_constraint ::= ("PRIMARY" | "UNIQUE" | "DUPLICATE" | "AGGREGATE") "KEY" key_column_list
@@ -1216,10 +1348,11 @@ private key_column ::= column_reference
 
 parenthesized_identifier_list ::= "(" identifier_reference ("," identifier_reference)* ","? ")"
 private qualified_identifier ::= identifier_reference ("." identifier_reference)*
-identifier_reference ::= identifier | delimited_identifier | quoted_identifier {
+identifier_reference ::= identifier_text {
   elementType="SQL_IDENTIFIER"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"
 }
+private identifier_text ::= identifier | delimited_identifier | quoted_identifier
 column_reference ::= qualified_column_reference | column_reference_name {
   elementType="SQL_COLUMN_REFERENCE"
   elementTypeFactory="com.github.ycyz.starrocks.datagrip.lang.StarRocksElementFactory.elementType"

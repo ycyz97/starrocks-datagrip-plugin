@@ -1,207 +1,108 @@
-# StarRocks SQL 语法支持进度
+# StarRocks SQL 语法覆盖
 
-English version: [`SYNTAX_COVERAGE.md`](SYNTAX_COVERAGE.md)
+[English](SYNTAX_COVERAGE.md)
 
-本文档用于持续跟踪插件对 StarRocks SQL 语法的实现情况，是一份工作清单，不代表项目已经实现完整兼容。
+以 StarRocks 4.1 为基准。`[x]` 表示列出的写法已有支持，`[ ]` 表示尚未支持或待核对。已知的编辑器限制列在对应条目中。
 
-## 基准与状态定义
+## 查询与表达式
 
-- 目标版本：项目 README 声明的 StarRocks 4.1。
-- 官方来源：[StarRocks SQL statements 文档目录][official-statements]。
-- 本次文档快照：2026-07-16，取自官方仓库的 `main/docs/en/sql-reference/sql-statements` 目录树。
-- 语法定义来源：[`grammar/starrocks.bnf`](grammar/starrocks.bnf)。
-- 解析词法来源：[`grammar/starrocks.flex`](grammar/starrocks.flex)。
-- 回归场景目录：[`src/testData/sql`](src/testData/sql)。
+- [x] `SELECT` 核心子句、子查询和 CTE，包括递归 CTE。
+- [x] JOIN、派生表、`LATERAL UNNEST`、`SEMI JOIN`、`ANTI JOIN` 和 `ASOF JOIN`。
+- [x] 方括号 JOIN Hint。`[SHUFFLE]`、`[BROADCAST]` 已通过编辑器检查。
+- [x] `UNION`、`INTERSECT`、`EXCEPT`、`MINUS`，支持显式 `DISTINCT`。
+- [x] 窗口定义、分析函数、窗口帧、`QUALIFY`、`GROUPING SETS`、`ROLLUP` 和 `CUBE`。
+- [x] `CASE`、`CAST`、`IN`、`BETWEEN`、`LIKE`、`REGEXP`、数组和复杂类型。聚合函数支持 `FILTER (WHERE ...)`。
+- [x] `LIMIT n OFFSET m` 和 `LIMIT m, n`。
+- [x] `PIVOT` 支持聚合函数及输入列解析，覆盖聚合参数和单列、多列 `FOR`。输出列引用待核对。
+- [x] `SELECT * EXCLUDE (...)` 和 `SELECT * EXCEPT (...)`。
+- [x] 查询源表的分区选择、`SAMPLE` 和 Iceberg `FOR VERSION AS OF`。
+- [x] `FROM FILES(...)` 和 `DESC FILES(...)` 可解析。编辑器仍会将 `FROM FILES(...)` 报为未知函数。
+- [x] `TRANSLATE TRINO` 可识别语句及其中的 SQL 文本，翻译由 StarRocks 执行。
 
-官方文档仓库在本次快照之后仍可能变化，因此每一项被标记为“完整”前，都必须再次对照实际的 StarRocks 4.1 文档。
+## 表、索引与 DML
 
-状态含义：
+- [x] CREATE TABLE、CTAS、CREATE TABLE LIKE。CTAS 支持显式列名列表。
+- [x] 当前文法列出的 OLAP 和外表引擎变体。
+- [x] Key 模型、单列和多列表达式分区、分布、桶、Rollup、索引、生成列和属性。
+- [x] `DROP TABLE`、`DROP TEMPORARY TABLE`、`TRUNCATE TABLE`。
+- [x] `CREATE INDEX`、`DROP INDEX`，支持 GIN 索引和内联索引参数。
+- [x] `CAST(... AS DECIMAL256(...))`。
+- [x] INSERT、INSERT OVERWRITE、UPDATE、DELETE、MERGE。INSERT 支持标签、属性、临时分区、`BY NAME`、`VALUES (DEFAULT)` 和 `INSERT INTO FILES`。DELETE 支持分区、`USING` 和 CTE。
+- [x] ALTER TABLE。支持逗号分隔动作、重命名与注释、分区与分桶、表达式分区合并、列与 STRUCT 字段、Rollup、索引、表属性、SWAP、Compaction 和持久化索引删除。
+- [x] CANCEL ALTER TABLE。
+- [x] REFRESH EXTERNAL TABLE。
+- [x] SHOW [FULL] TABLES 和 SHOW [FULL] COLUMNS/FIELDS，支持命名空间、LIKE 和 WHERE 分支。
+- [x] SHOW ALTER TABLE、SHOW TEMPORARY TABLES/PARTITIONS。
+- [ ] 缺失/待核对 — SHOW DELETE、SHOW DYNAMIC PARTITION TABLES、SHOW INDEX、SHOW TABLET。
 
-| 状态 | 含义 |
-| --- | --- |
-| 完整 | 官方语句及其重要分支均有结构化语法和解析测试。 |
-| 部分 | 已有语句入口，但缺少官方子句、变体或当前实现有所简化。 |
-| 缺失 | 未找到对应的顶层语法入口。 |
-| 待核对 | 尚未人工确认文档映射关系或该语法是否适用于 4.1。 |
-| 不适用 | 页面不是 SQL 解析入口，例如 HTTP 导入接口或概念说明。 |
+## 数据库、Catalog、视图与物化视图
 
-一项语法只有同时满足以下条件，才可以改为“完整”：
+- [x] CREATE/ALTER/DROP DATABASE 或 SCHEMA，以及 USE。
+- [x] SHOW CREATE DATABASE。
+- [ ] 缺失/待核对 — SHOW DATA。
+- [x] CREATE/ALTER/DROP CATALOG、SHOW CATALOGS、SHOW CREATE CATALOG。
+- [x] SET CATALOG，支持标识符、反引号标识符和字符串目标。标识符目标保留 Catalog 引用。
+- [x] CREATE/ALTER/DROP VIEW、SHOW CREATE VIEW。
+- [x] 物化视图的创建、修改、删除、刷新和常用 SHOW 命令。覆盖多列分区、随机分布、定时和增量刷新及重命名。
+- [x] CANCEL REFRESH MATERIALIZED VIEW。
+- [x] SHOW ALTER MATERIALIZED VIEW。
 
-- 存在结构化 BNF 规则，且没有整条语句兜底解析；
-- StarRocks 专属语法具备相应词法 Token；
-- 至少有一个无 PSI 错误的正向解析测试；
-- 重要可选分支和容易产生前缀歧义的写法已有测试；
-- 涉及 SQL 对象时，已检查格式化、PSI 结构和引用解析。
+## 函数、资源、存储卷与字典
 
-## 当前概要
+- [x] `CREATE FUNCTION` 可解析 Java 和 SQL UDF 定义。SQL UDF 的参数引用在 `RETURNS` 中仍可能被报为无法解析。
+- [x] DROP FUNCTION。
+- [ ] 待核对 — 目标版本是否提供 SHOW CREATE FUNCTION。
+- [x] `SHOW FUNCTIONS` 支持 `FULL`、`BUILTIN` 和 `GLOBAL` 变体。
+- [x] CREATE/ALTER/DROP RESOURCE、SHOW RESOURCES。
+- [x] Resource Group 的创建、修改、删除和查询，包括 `SHOW USAGE RESOURCE GROUPS`。
+- [x] Storage Volume 的创建、修改、删除、查询和设置默认存储卷。
+- [x] Dictionary 的创建、删除、查询、刷新和取消刷新。
 
-当前插件对核心查询、常用表 DDL/DML、视图、物化视图、Catalog 和 Resource 的支持较强；对集群管理、统计任务、剩余导入生命周期命令以及较新的托管对象语法支持明显不足。
+## 账户与权限
 
-核对时，官方目录共有 196 个 Markdown 页面。该数字不能直接作为兼容率分母，因为其中同时包含 SELECT 子句、功能说明、非 SQL 入口和独立 SQL 语句。
+- [x] 用户与角色的创建、修改和删除，`SET PASSWORD`、`SET ROLE` 和 `SET DEFAULT ROLE`。
+- [x] `GRANT`、`REVOKE`、`SHOW GRANTS`（含 `FOR`）、`SHOW ROLES` 和 `SHOW USERS`。
+- [ ] 缺失 — `EXECUTE AS`、`SHOW AUTHENTICATION`、`SHOW PROPERTY`。
 
-| 领域 | 当前评估 | 主要依据或限制 |
-| --- | --- | --- |
-| SELECT 与表达式 | 部分，覆盖较高 | 已覆盖 CTE、JOIN、子查询、集合运算、窗口、`QUALIFY`、grouping sets 和聚合 `FILTER`；`OFFSET`、`PIVOT`、`SELECT * EXCLUDE` 尚待核对或实现。 |
-| 表 DDL | 部分，覆盖较高 | 已建模 CREATE、DROP、TRUNCATE、CTAS、LIKE、多列表达式分区、分桶、索引、常用属性及官方文档中的 `ALTER TABLE` 动作类别。 |
-| DML | 部分，覆盖较高 | INSERT、UPDATE、DELETE、MERGE 已有结构化入口和场景；INSERT 已覆盖标签、属性、临时分区和 FILES 写出，DELETE 已覆盖分区、CTE 和 USING，仍需逐分支对照官方变体。 |
-| View | 部分 | 已有 CREATE、ALTER、DROP、SHOW CREATE；官方可选子句仍需核对。 |
-| Materialized View | 部分 | 已部分覆盖 CREATE、ALTER、DROP、REFRESH 和 SHOW；缺少取消刷新等管理变体。 |
-| Database/Schema | 部分 | 已有 CREATE、ALTER、DROP、USE 和常用 SHOW；SHOW DATA、SHOW CREATE DATABASE 等仍需补充。 |
-| Catalog | 部分 | 已有 CREATE、ALTER、DROP、SHOW CATALOGS、SHOW CREATE CATALOG 和 SET CATALOG；剩余变体仍需核对。 |
-| Resource | 部分 | 已有 CREATE、ALTER、DROP、SHOW RESOURCES；官方变体仍需核对。 |
-| 账户与权限 | 部分 | 已有常用用户/角色 DDL、GRANT、REVOKE、SET PASSWORD；角色切换、模拟执行及多个 SHOW 语句缺失。 |
-| Backup/Restore | 部分 | BACKUP、RESTORE、Repository、RECOVER 当前为简化语法。 |
-| 导入、导出与任务 | 部分 | 已覆盖 Broker Load/Routine Load 的常用列转换、过滤和分区分支，以及 SUBMIT TASK 的 INSERT/CTAS 调度和 EXPORT 的分区、列、Broker 分支；其余生命周期和 Pipe 命令仍缺失。 |
-| 统计信息 | 部分，覆盖较低 | 已有 ANALYZE TABLE 和部分 SHOW；统计任务生命周期语句大多缺失。 |
-| 集群管理 | 部分，覆盖较低 | 已有 SET、KILL、SYNC、EXPLAIN、SHOW PROC 以及少量 ADMIN SHOW；官方大部分集群管理语句缺失。 |
-| Function DDL | 缺失 | 函数调用和函数目录支持不等于支持 CREATE/DROP FUNCTION。 |
-| Pipe 与 Dictionary | 缺失 | 未找到对应顶层语法族。 |
-| Storage Volume 与 Resource Group | 缺失 | 未找到对应顶层语法族。 |
+## 导入、导出与任务
 
-## 详细核对清单
+- [x] Broker Load、CANCEL LOAD。Broker Load 支持列映射、路径列、过滤、负载模式和分区分支。
+- [x] CREATE、ALTER ROUTINE LOAD。Routine Load 支持列映射、过滤、分区、删除条件和常用生命周期控制。
+- [x] `SUBMIT TASK` 支持 INSERT、CTAS、`CACHE SELECT`、定时调度和任务属性。
+- [x] EXPORT、CANCEL EXPORT。EXPORT 支持分区、列列表和 Broker 属性。
+- [x] SHOW LOAD、SHOW LOAD WARNINGS。
+- [ ] 缺失/待核对 — ALTER LOAD、SHOW TRANSACTION。
+- [x] ALTER TASK、DROP TASK。
+- [x] PAUSE、RESUME、STOP ROUTINE LOAD。
+- [x] SHOW ROUTINE LOAD、SHOW ROUTINE LOAD TASK。
+- [x] CREATE/ALTER/DROP PIPE。
+- [x] SUSPEND/RESUME PIPE、RETRY FILE、SHOW PIPES。
 
-### 查询与表达式
+## 统计信息
 
-- [x] 部分 — SELECT 核心子句。
-- [x] 部分 — CTE，包括递归语法的接受能力。
-- [x] 部分 — JOIN、派生表、LATERAL UNNEST、SEMI JOIN、ANTI JOIN。
-- [x] 部分 — UNION、INTERSECT、EXCEPT、MINUS。
-- [x] 部分 — 窗口定义、分析函数和窗口帧。
-- [x] 部分 — QUALIFY、GROUPING SETS、ROLLUP、CUBE。
-- [x] 部分 — 子查询、CASE、CAST、IN、BETWEEN、LIKE、REGEXP、数组和复杂类型；聚合函数支持 `FILTER (WHERE ...)`。
-- [ ] 缺失/待核对 — `SELECT ... OFFSET`。
-- [ ] 缺失/待核对 — `PIVOT`。
-- [ ] 缺失/待核对 — `SELECT * EXCLUDE (...)`。
-- [ ] 缺失/待核对 — `TRANSLATE TRINO`。
-- [ ] 待核对 — 逐项比较官方 SELECT 修饰符和表达式运算符。
+- [x] `ANALYZE TABLE`，包括带 `WITH ... BUCKETS` 的直方图更新。
+- [x] 通过 SHOW 文法支持 SHOW ANALYZE STATUS、SHOW STATS META。
+- [ ] 缺失 — `CREATE ANALYZE`、`DROP ANALYZE`、`DROP STATS`、`KILL ANALYZE` 和 `SHOW ANALYZE JOB`。
 
-### 表、索引与 DML
+## 备份与恢复
 
-- [x] 部分 — CREATE TABLE、CTAS、CREATE TABLE LIKE；CTAS 支持显式列名列表。
-- [x] 部分 — 当前文法列出的 OLAP 和外表引擎变体。
-- [x] 部分 — Key 模型、单列和多列表达式分区、分布、桶、Rollup、索引、生成列和属性。
-- [x] 部分 — DROP TABLE、TRUNCATE TABLE、CREATE INDEX、DROP INDEX。
-- [x] 部分 — INSERT、INSERT OVERWRITE、UPDATE、DELETE、MERGE；INSERT 支持标签、属性、临时分区、BY NAME 和 `INSERT INTO FILES`，DELETE 支持分区、USING 和 CTE。
-- [x] 覆盖较高 — ALTER TABLE。支持逗号分隔动作、重命名与注释、分区与分桶、表达式分区合并、列与 STRUCT 字段、Rollup、索引、表属性、SWAP、Compaction 和持久化索引删除。
-- [ ] 缺失/待核对 — CANCEL ALTER TABLE。
-- [ ] 缺失/待核对 — REFRESH EXTERNAL TABLE。
-- [x] 部分 — SHOW [FULL] TABLES 和 SHOW [FULL] COLUMNS/FIELDS，支持命名空间、LIKE 和 WHERE 分支。
-- [ ] 缺失/待核对 — SHOW ALTER、SHOW DELETE、SHOW DYNAMIC PARTITION TABLES、SHOW INDEX、SHOW TABLET。
-- [ ] 待核对 — 比较所有分区、Rollup、索引和属性变更分支。
+- [x] `BACKUP`、`RESTORE`、`RECOVER`，以及备份和恢复的查询、取消命令。
+- [x] Repository 的创建、删除和查询，以及 `SHOW SNAPSHOT`。
+- [ ] 待核对 — 备份对象列表、分区和恢复时间戳的其他写法。
 
-### Database、Catalog、View 与 Materialized View
+## 集群管理
 
-- [x] 部分 — CREATE/ALTER/DROP DATABASE 或 SCHEMA，以及 USE。
-- [ ] 缺失/待核对 — SHOW CREATE DATABASE、SHOW DATA。
-- [x] 部分 — CREATE/ALTER/DROP CATALOG、SHOW CATALOGS、SHOW CREATE CATALOG。
-- [x] 部分 — SET CATALOG，支持标识符、反引号标识符和字符串目标；标识符目标保留 Catalog 引用。
-- [x] 部分 — CREATE/ALTER/DROP VIEW、SHOW CREATE VIEW。
-- [x] 部分 — CREATE/ALTER/DROP/REFRESH MATERIALIZED VIEW 及常用 SHOW。
-- [ ] 缺失/待核对 — CANCEL REFRESH MATERIALIZED VIEW。
-- [ ] 缺失/待核对 — SHOW ALTER MATERIALIZED VIEW。
-- [ ] 待核对 — 比较物化视图的刷新、分区、分布和属性变体。
+- [x] 部分 `ADMIN SHOW` 命令，以及 `SHOW PROC`、`SHOW TABLE STATUS`、`SHOW COMPUTE NODES`、`ALTER SYSTEM` 和 `CANCEL DECOMMISSION`。
+- [ ] 缺失 — `ADMIN SET CONFIG`、`REFRESH CONNECTIONS`，以及黑名单、文件、插件和 Tablet 或 Replica 管理命令。
+- [ ] 缺失或待核对 — `SHOW RUNNING QUERIES` 和 Profile 语句。
 
-### Function、Resource、Storage 与 Dictionary
+## 会话、预处理语句与事务
 
-- [ ] 缺失 — CREATE FUNCTION。
-- [ ] 缺失 — DROP FUNCTION。
-- [ ] 缺失 — SHOW CREATE FUNCTION。
-- [x] 部分 — 通过通用 SHOW 文法支持 SHOW FUNCTIONS。
-- [x] 部分 — CREATE/ALTER/DROP RESOURCE、SHOW RESOURCES。
-- [ ] 缺失 — CREATE/ALTER/DROP RESOURCE GROUP。
-- [ ] 缺失 — SHOW RESOURCE GROUP、SHOW USAGE RESOURCE GROUPS。
-- [ ] 缺失 — CREATE/ALTER/DROP STORAGE VOLUME。
-- [ ] 缺失 — SET DEFAULT STORAGE VOLUME、DESC STORAGE VOLUME、SHOW STORAGE VOLUMES。
-- [ ] 缺失 — CREATE/DROP/REFRESH DICTIONARY。
-- [ ] 缺失 — CANCEL REFRESH DICTIONARY、SHOW DICTIONARY。
-
-### 账户与权限
-
-- [x] 部分 — CREATE/ALTER/DROP USER。
-- [x] 部分 — CREATE/ALTER/DROP ROLE。
-- [x] 部分 — GRANT、REVOKE。
-- [x] 部分 — SET PASSWORD。
-- [x] 部分 — 通过通用 SHOW 文法支持 SHOW GRANTS、SHOW ROLES、SHOW USERS。
-- [ ] 缺失 — EXECUTE AS。
-- [ ] 缺失 — SET ROLE、SET DEFAULT ROLE。
-- [ ] 缺失 — SHOW AUTHENTICATION、SHOW PROPERTY。
-- [ ] 待核对 — 权限对象范围、用户/角色身份形式、认证选项和 GRANT OPTION 变体。
-
-### 导入、导出与任务
-
-- [x] 部分 — Broker Load、CANCEL LOAD；Broker Load 支持列映射、路径列、过滤、负载模式和分区分支。
-- [x] 部分 — CREATE、ALTER ROUTINE LOAD；Routine Load 支持列映射、过滤、分区、删除条件和常用生命周期控制。
-- [x] 部分 — SUBMIT TASK；支持 INSERT、CTAS、定时调度和任务属性。
-- [x] 部分 — EXPORT、CANCEL EXPORT；EXPORT 支持分区、列列表和 Broker 属性。
-- [ ] 缺失/待核对 — ALTER LOAD、SHOW LOAD、SHOW TRANSACTION。
-- [ ] 缺失 — ALTER TASK、DROP TASK。
-- [x] 部分 — PAUSE、RESUME、STOP ROUTINE LOAD。
-- [x] 部分 — SHOW ROUTINE LOAD、SHOW ROUTINE LOAD TASK。
-- [ ] 缺失 — CREATE/ALTER/DROP PIPE。
-- [ ] 缺失 — SUSPEND/RESUME PIPE、RETRY FILE、SHOW PIPES。
-- [ ] 待核对/不适用 — 根据实际入口区分 Spark Load、Stream Load 是 SQL 语句还是外部协议。
-
-### 统计信息
-
-- [x] 部分 — ANALYZE TABLE。
-- [x] 部分 — 通过 SHOW 文法支持 SHOW ANALYZE STATUS、SHOW STATS META。
-- [ ] 缺失 — CREATE ANALYZE。
-- [ ] 缺失 — DROP ANALYZE、DROP STATS。
-- [ ] 缺失 — KILL ANALYZE。
-- [ ] 缺失 — SHOW ANALYZE JOB。
-- [ ] 待核对 — Histogram、FULL/SAMPLE、Predicate Column 和 PROPERTIES 变体。
-
-### Backup 与 Restore
-
-- [x] 部分 — BACKUP、RESTORE。
-- [x] 部分 — CREATE、DROP REPOSITORY。
-- [x] 部分 — RECOVER。
-- [x] 部分 — 通过通用 SHOW 文法支持 SHOW BACKUP、SHOW RESTORE。
-- [ ] 缺失/待核对 — CANCEL BACKUP、CANCEL RESTORE。
-- [ ] 缺失/待核对 — SHOW REPOSITORIES、SHOW SNAPSHOT。
-- [ ] 待核对 — 对象列表、分区、时间戳、属性和 Repository Location 分支。
-
-### 集群管理
-
-- [x] 部分 — SET、UNSET、KILL、SYNC、EXPLAIN、DESCRIBE。
-- [x] 部分 — ADMIN SHOW Frontend/Backend/Broker 的配置或状态。
-- [x] 部分 — SHOW VARIABLES、SHOW PROC、SHOW TABLE STATUS。
-- [ ] 缺失 — ADMIN SET CONFIG、REFRESH CONNECTIONS。
-- [ ] 缺失 — ALTER SYSTEM、CANCEL DECOMMISSION。
-- [ ] 缺失 — ADD/DELETE BACKEND BLACKLIST。
-- [ ] 缺失 — ADD/DELETE/SHOW SQLBLACKLIST。
-- [ ] 缺失 — CREATE/DROP FILE、SHOW FILE。
-- [ ] 缺失 — INSTALL/UNINSTALL PLUGIN、SHOW PLUGINS。
-- [x] 部分 — SHOW [FULL] PROCESSLIST；SHOW [GLOBAL/SESSION/LOCAL] VARIABLES 的 LIKE/WHERE；KILL [QUERY/CONNECTION]。由 `testCommonSession*` 的解析、恢复、PSI、格式化测试及 `admin/show-admin.sql` 覆盖。
-- [ ] 缺失/待核对 — SHOW COMPUTE NODES、SHOW RUNNING QUERIES 和 Profile 语句。
-- [ ] 缺失 — Tablet/Replica Repair、Check、Version、Status、Distribution 和 Transaction 管理命令。
-- [ ] 待核对 — 逐项分类官方 `cluster-management` 目录中的所有页面。
-
-### Prepared Statement 与事务
-
-- [x] 部分 — BEGIN/START TRANSACTION、COMMIT、ROLLBACK。
-- [ ] 缺失/待核对 — Prepared Statement 文档中的 PREPARE、EXECUTE、DEALLOCATE PREPARE。
+- [x] `SET`、`UNSET`、`SYNC`、`EXPLAIN`、`DESCRIBE`、`SHOW [FULL] PROCESSLIST`、`SHOW VARIABLES`（含作用域和过滤条件）和 `KILL [QUERY/CONNECTION]`。
+- [x] BEGIN/START TRANSACTION、COMMIT、ROLLBACK。
+- [x] `PREPARE`、`EXECUTE`、`DROP PREPARE`、`DEALLOCATE PREPARE`。
 - [ ] 待核对 — 事务修饰符以及官方记录的隔离级别和访问模式。
 
-## 现有回归覆盖
+## 验证
 
-当前场景清单包含 17 个 SQL Fixture 文件，覆盖核心查询、嵌套查询、集合与窗口查询、表 DDL、物化视图、视图、复杂类型、函数、Catalog/Resource、Load/Task、管理、安全与事务、DML 变更、Export/Analyze、Backup/Restore。
-
-[`StarRocksParsingTest.testEveryDeclaredScenarioBuildsAnErrorFreePsiTree`](src/test/kotlin/com/github/ycyz/starrocks/datagrip/StarRocksParsingTest.kt) 要求每个已声明场景都能构造没有解析错误的 PSI 树。它只能证明清单中的 Fixture，不代表官方全量语法支持。
-
-## 维护流程
-
-每批语法实现应遵循以下步骤：
-
-1. 打开对应的 StarRocks 4.1 官方语句页面。
-2. 把官方记录的语法分支补充到对应清单项。
-3. 在 `grammar/starrocks.bnf` 增加或扩展结构化规则，并按需在 `grammar/starrocks.flex` 增加 Token。
-4. 添加针对性解析测试，包括可选子句和错误恢复。
-5. 如果属于新的语法领域，增加场景 Fixture。
-6. 运行 `validateGrammarSources`、`validateStarRocksScenarios` 和 `test`。
-7. 只有文法和测试覆盖官方重要分支后，才将状态改成“完整”。
-8. 在清单项中补充简短证据或准确的文法/测试位置。
-
-在官方页面全部被归类为“完整、部分、缺失、待核对、不适用”，并且使用稳定的 4.1 文档快照之前，不计算整体支持百分比。
-
-[official-statements]: https://github.com/StarRocks/starrocks/tree/main/docs/en/sql-reference/sql-statements
+方括号 JOIN Hint、`PIVOT` 聚合及输入列解析已通过 DataGrip 2026.3 实机检查。不存在的输入列和 `WHERE` 中的聚合仍会报错。 [解析测试](src/test/kotlin/com/github/ycyz/starrocks/datagrip/StarRocksParsingTest.kt) · [SQL 测试场景](src/testData/sql) · [StarRocks SQL 文档](https://docs.starrocks.io/docs/sql-reference/sql-statements/)

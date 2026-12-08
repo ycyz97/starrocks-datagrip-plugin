@@ -699,6 +699,84 @@ class StarRocksParsingTest : BasePlatformTestCase() {
         }
     }
 
+    fun testPivotAllowsAggregatesWithoutAllowingAggregatesInWhere() {
+        myFixture.enableInspections(SqlAggregatesInspection())
+        val sql = """
+            CREATE TABLE inventory (v INT, k VARCHAR(10));
+            SELECT * FROM inventory PIVOT (SUM(v) AS total, COUNT(v) AS cnt FOR k IN ('a', 'b'));
+            SELECT * FROM inventory WHERE SUM(v) > 1;
+        """.trimIndent()
+        myFixture.configureByText("pivot-aggregates.sql", sql)
+        val virtualFile = myFixture.file.virtualFile
+        SqlDialectMappings.getInstance(project).setMapping(virtualFile, StarRocksDialect.INSTANCE)
+        FileContentUtil.reparseFiles(project, listOf(virtualFile), true)
+
+        val errors = myFixture.doHighlighting().filter {
+            it.description?.contains("Aggregate calls are not allowed here", ignoreCase = true) == true
+        }
+        assertEquals("Only the aggregate in WHERE should be flagged: $errors", 1, errors.size)
+        assertTrue(errors.single().startOffset >= sql.lastIndexOf("WHERE"))
+    }
+
+    fun testPivotResolvesInputColumnsAndReportsMissingColumns() {
+        myFixture.enableInspections(SqlResolveInspection())
+        val sql = """
+            CREATE TABLE inventory (v INT, k VARCHAR(10), region VARCHAR(10));
+            SELECT * FROM inventory PIVOT (SUM(v) AS total, COUNT(v) AS cnt FOR k IN ('a', 'b'));
+            WITH input_rows AS (SELECT v, k, region FROM inventory)
+            SELECT * FROM input_rows i PIVOT (SUM(i.v) FOR (k, region) IN (('a', 'east')));
+            SELECT * FROM inventory PIVOT (SUM(missing_value) FOR missing_key IN ('a'));
+        """.trimIndent()
+        myFixture.configureByText("pivot-input-columns.sql", sql)
+        val virtualFile = myFixture.file.virtualFile
+        SqlDialectMappings.getInstance(project).setMapping(virtualFile, StarRocksDialect.INSTANCE)
+        FileContentUtil.reparseFiles(project, listOf(virtualFile), true)
+
+        val pivots = elementsOfType(myFixture.file, StarRocksElementTypes.PIVOT_CLAUSE)
+        assertEquals(3, pivots.size)
+        val definitions = elementsOfType(myFixture.file, SqlCompositeElementTypes.SQL_COLUMN_DEFINITION)
+            .filterIsInstance<SqlColumnDefinition>().associateBy { it.name }
+        val inputReferences = elementsOfType(pivots.first(), SqlCompositeElementTypes.SQL_COLUMN_REFERENCE)
+            .filterIsInstance<SqlReferenceExpression>()
+        assertEquals(listOf("v", "v", "k"), inputReferences.map { it.text })
+        inputReferences.forEach { reference ->
+            assertSame(definitions.getValue(reference.text), reference.resolve())
+        }
+
+        val derivedInputReferences = elementsOfType(pivots[1], SqlCompositeElementTypes.SQL_COLUMN_REFERENCE)
+            .filterIsInstance<SqlReferenceExpression>()
+        assertEquals(listOf("i.v", "k", "region"), derivedInputReferences.map { it.text })
+        derivedInputReferences.forEach { reference ->
+            assertNotNull("PIVOT must resolve ${reference.text} against the CTE", reference.resolve())
+        }
+
+        val unresolved = myFixture.doHighlighting().mapNotNull { it.description }
+            .filter { it.contains("Unable to resolve", ignoreCase = true) }
+        assertEquals("Only missing PIVOT columns should be unresolved: $unresolved", 2, unresolved.size)
+        assertTrue(unresolved.any { it.contains("missing_value") })
+        assertTrue(unresolved.any { it.contains("missing_key") })
+    }
+
+    fun testJoinHintNamesDoNotTriggerResolveInspection() {
+        myFixture.enableInspections(SqlResolveInspection())
+        val sql = """
+            CREATE TABLE sales (id INT);
+            CREATE TABLE items (id INT);
+            SELECT s.id FROM sales s LEFT JOIN [SHUFFLE] items i ON s.id = i.id;
+            SELECT s.id FROM sales s JOIN [broadcast] items i ON s.id = i.id;
+            SELECT s.missing_column FROM sales s JOIN [SHUFFLE] items i ON s.id = i.id;
+        """.trimIndent()
+        myFixture.configureByText("join-hints.sql", sql)
+        val virtualFile = myFixture.file.virtualFile
+        SqlDialectMappings.getInstance(project).setMapping(virtualFile, StarRocksDialect.INSTANCE)
+        FileContentUtil.reparseFiles(project, listOf(virtualFile), true)
+
+        val unresolved = myFixture.doHighlighting().mapNotNull { it.description }
+            .filter { it.contains("Unable to resolve", ignoreCase = true) }
+        assertEquals("Only the missing column should be unresolved: $unresolved", 1, unresolved.size)
+        assertTrue(unresolved.single().contains("missing_column"))
+    }
+
     fun testSemiAndAntiJoinsParseWithoutPsiErrors() {
         assertParsesWithoutPsiErrors(
             "SELECT * FROM orders o LEFT ANTI JOIN test_orders t ON o.id = t.id;"
@@ -1346,6 +1424,131 @@ class StarRocksParsingTest : BasePlatformTestCase() {
             SHOW PROC '/frontends';
             SELECT @start_date;
         """.trimIndent())
+    }
+
+    fun testExtendedTaskAndSessionSyntax() {
+        assertParsesWithoutPsiErrors("""
+            SHOW LOAD FROM db;
+            DROP TASK task_1;
+            PREPARE stmt FROM 'SELECT 1';
+            EXECUTE stmt;
+            DEALLOCATE PREPARE stmt;
+            SHOW GRANTS FOR 'test'@'%';
+            SET ROLE r;
+            ANALYZE TABLE t UPDATE HISTOGRAM ON k WITH 10 BUCKETS;
+            CREATE FUNCTION f(x INT) RETURNS x + 1;
+            TRANSLATE TRINO SELECT 1;
+            ALTER TASK task_1 SUSPEND;
+            SUBMIT TASK task_1 AS CACHE SELECT * FROM hive.db.t;
+            SHOW FULL BUILTIN FUNCTIONS;
+            SHOW GLOBAL FUNCTIONS;
+        """.trimIndent())
+    }
+
+    fun testExtendedTableAndMaterializedViewSyntax() {
+        assertParsesWithoutPsiErrors("""
+            DROP TEMPORARY TABLE IF EXISTS t;
+            SHOW TEMPORARY TABLES;
+            REFRESH EXTERNAL TABLE ice.db.t;
+            CANCEL ALTER TABLE COLUMN FROM t;
+            SHOW ALTER TABLE COLUMN;
+            SHOW CREATE DATABASE db;
+            CANCEL REFRESH MATERIALIZED VIEW mv;
+            CREATE MATERIALIZED VIEW mv PARTITION BY (d, k) REFRESH ASYNC AS SELECT d, k FROM t;
+            SELECT CAST(1 AS DECIMAL256(50, 0));
+            CREATE INDEX idx ON t(c) USING GIN;
+            CREATE TABLE t (id BIGINT, v VARCHAR(100), INDEX idx (v) USING GIN ('parser' = 'english')) DUPLICATE KEY(id);
+            ALTER MATERIALIZED VIEW mv RENAME mv_new;
+            CREATE INDEX idx ON t(c) USING BITMAP;
+            CREATE MATERIALIZED VIEW mv REFRESH SCHEDULE EVERY (INTERVAL 1 DAY) AS SELECT * FROM t;
+            CREATE MATERIALIZED VIEW mv REFRESH INCREMENTAL AS SELECT * FROM t;
+            CREATE MATERIALIZED VIEW mv DISTRIBUTED BY RANDOM REFRESH ASYNC AS SELECT * FROM t;
+        """.trimIndent())
+    }
+
+    fun testExtendedQueryAndInsertSyntax() {
+        assertParsesWithoutPsiErrors("""
+            SELECT * FROM t LIMIT 10 OFFSET 20;
+            SELECT * FROM t LIMIT 20, 10;
+            SELECT t.* EXCLUDE (id) FROM t;
+            SELECT * EXCEPT (id) FROM t;
+            SELECT * FROM t PIVOT (SUM(v) FOR k IN ('a', 'b'));
+            SELECT * FROM t ASOF LEFT JOIN s ON t.id = s.id AND t.ts >= s.ts;
+            SELECT * FROM t JOIN [BROADCAST] s ON t.id = s.id;
+            SELECT * FROM ice.db.t FOR VERSION AS OF 123;
+            SELECT * FROM t PARTITION (p1);
+            SELECT * FROM t SAMPLE ('percent' = '10');
+            SELECT 1 UNION DISTINCT SELECT 2;
+            SELECT 1 INTERSECT DISTINCT SELECT 2;
+            SELECT * FROM FILES('path' = 's3://bucket/a.parquet', 'format' = 'parquet');
+            DESC FILES('path' = 's3://bucket/a.parquet', 'format' = 'parquet');
+            SELECT * FROM t INTO OUTFILE 's3://bucket/out/' FORMAT AS PARQUET;
+            SELECT SUM(v) FILTER (WHERE k = 1) FROM t;
+            SELECT * FROM t WHERE v MATCH 'term';
+            SELECT * FROM t TEMPORARY PARTITION (p1);
+            SHOW TEMPORARY PARTITIONS FROM t;
+            INSERT INTO t VALUES (DEFAULT);
+            SELECT 1 EXCEPT DISTINCT SELECT 2;
+        """.trimIndent())
+    }
+
+    fun testExtendedAdministrationSyntax() {
+        assertParsesWithoutPsiErrors("""
+            CREATE OR REPLACE PIPE etl.ingest AS INSERT INTO t SELECT * FROM source;
+            ALTER PIPE etl.ingest RETRY FILE 'file.parquet';
+            ALTER PIPE etl.ingest RETRY ALL;
+            ALTER PIPE etl.ingest SUSPEND;
+            ALTER PIPE etl.ingest RESUME;
+            ALTER PIPE etl.ingest SET ('auto_ingest' = 'true');
+            SHOW PIPES FROM etl;
+            DESC PIPE etl.ingest;
+            DROP PIPE IF EXISTS etl.ingest;
+            CREATE DICTIONARY d USING db.t (id KEY, v VALUE);
+            SHOW DICTIONARY d;
+            REFRESH DICTIONARY d;
+            CANCEL REFRESH DICTIONARY d;
+            DROP DICTIONARY d CACHE;
+            CREATE STORAGE VOLUME sv TYPE = S3 LOCATIONS = ('s3://bucket/path') PROPERTIES ('enabled' = 'true');
+            ALTER STORAGE VOLUME sv SET ('enabled' = 'true'), COMMENT = 'primary';
+            SET sv AS DEFAULT STORAGE VOLUME;
+            DESC STORAGE VOLUME sv;
+            SHOW STORAGE VOLUMES LIKE 's%';
+            DROP STORAGE VOLUME IF EXISTS sv;
+            CREATE RESOURCE GROUP rg TO (user = 'app', query_type IN ('select')) WITH ('cpu_weight' = '10');
+            ALTER RESOURCE GROUP rg ADD (user = 'etl');
+            ALTER RESOURCE GROUP rg DROP (1, 2);
+            ALTER RESOURCE GROUP rg WITH ('cpu_weight' = '5');
+            SHOW VERBOSE RESOURCE GROUP rg;
+            SHOW USAGE RESOURCE GROUPS;
+            DROP RESOURCE GROUP IF EXISTS rg;
+            CANCEL BACKUP FROM db;
+            CANCEL RESTORE FROM db;
+            SHOW SNAPSHOT ON repo WHERE SNAPSHOT = 'daily';
+            SHOW REPOSITORIES;
+            ALTER SYSTEM ADD BACKEND 'be1:9050', 'be2:9050';
+            CANCEL DECOMMISSION BACKEND 'be1:9050';
+            SHOW COMPUTE NODES;
+            CREATE GLOBAL FUNCTION f(INT) RETURNS BIGINT PROPERTIES ('symbol' = 'Example');
+            DROP GLOBAL FUNCTION IF EXISTS f(INT);
+            SET ROLE ALL EXCEPT analyst;
+            SET DEFAULT ROLE analyst TO 'test'@'%';
+            PREPARE stmt FROM SELECT ?;
+            EXECUTE stmt USING @id;
+            DROP PREPARE stmt;
+            SHOW ALTER MATERIALIZED VIEW FROM db WHERE STATE = 'FINISHED';
+            REFRESH EXTERNAL TABLE hive.db.t PARTITION ('dt=2026-01-01');
+            REFRESH MATERIALIZED VIEW mv WITH ASYNC MODE WITH PRIORITY 10;
+        """.trimIndent())
+    }
+
+    fun testAsofJoinHasItsOwnOperatorInPsi() {
+        val file = createPsiFile("SELECT * FROM orders o ASOF LEFT JOIN history h ON o.ts >= h.ts;")
+        val operator = elementsOfType(file, StarRocksElementTypes.ASOF_JOIN_OPERATOR).single()
+        assertEquals("ASOF LEFT JOIN", operator.text)
+        assertTrue(
+            "ASOF must belong to the JOIN expression.\n${psiSummary(file)}",
+            elementsOfType(file, SqlCompositeElementTypes.SQL_JOIN_EXPRESSION).any { it.text.contains(operator.text) }
+        )
     }
 
     fun testCommonSessionCommandsRejectIncompleteSyntaxAndRecover() {

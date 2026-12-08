@@ -3,6 +3,7 @@ package com.github.ycyz.starrocks.datagrip.dialect
 import com.github.ycyz.starrocks.datagrip.StarRocksIcons
 import com.github.ycyz.starrocks.datagrip.database.StarRocksDataType
 import com.github.ycyz.starrocks.datagrip.database.StarRocksDbms
+import com.github.ycyz.starrocks.datagrip.lang.StarRocksElementTypes
 import com.github.ycyz.starrocks.datagrip.lang.StarRocksTokens
 import com.intellij.database.Dbms
 import com.intellij.database.model.ObjectKind
@@ -52,6 +53,10 @@ class StarRocksDialect private constructor() : SqlLanguageDialectBase("StarRocks
     }
     override fun isOperatorSupported(token: IElementType?): Boolean = true
     override fun getSystemVariables(): Set<String> = emptySet()
+
+    override fun allowsAggregateCalls(element: PsiElement): Boolean =
+        element.node.elementType == StarRocksElementTypes.PIVOT_AGGREGATE_CALL ||
+            super.allowsAggregateCalls(element)
 
     override fun shouldSkipResolveNameCheck(
         symbol: DasSymbol?,
