@@ -53,11 +53,14 @@
         <lang.parserDefinition language="StarRocks" implementationClass="com.github.ycyz.starrocks.datagrip.lang.StarRocksParserDefinition"/>
         <lang.syntaxHighlighterFactory language="StarRocks" implementationClass="com.github.ycyz.starrocks.datagrip.highlight.StarRocksSyntaxHighlighterFactory"/>
         <sql.formatterHelper language="StarRocks" implementationClass="com.github.ycyz.starrocks.datagrip.format.StarRocksFormatterHelper"/>
+        <postFormatProcessor implementation="com.github.ycyz.starrocks.datagrip.format.StarRocksFormatDiagnostics"/>
         <completion.contributor language="StarRocks" implementationClass="com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionContributor"/>
         <platform.backend.documentation.psiTargetProvider order="first" implementation="com.github.ycyz.starrocks.datagrip.documentation.StarRocksDocumentationTargetProvider"/>
     </extensions>
 
     <projectListeners>
+        <listener class="com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksAnalysisDiagnostics"
+                  topic="com.intellij.codeInsight.daemon.DaemonCodeAnalyzer$DaemonListener"/>
         <listener class="com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionLookupDiagnostics"
                   topic="com.intellij.codeInsight.lookup.LookupManagerListener"/>
     </projectListeners>

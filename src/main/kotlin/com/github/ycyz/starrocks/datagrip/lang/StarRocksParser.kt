@@ -1,5 +1,7 @@
 package com.github.ycyz.starrocks.datagrip.lang
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area.PARSER
 import com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect
 import com.intellij.lang.PsiBuilder
 import com.intellij.psi.tree.IElementType
@@ -13,8 +15,30 @@ import com.intellij.sql.psi.SqlCompositeElementTypes
 import com.intellij.sql.psi.SqlTokens.SQL_IDENT_DELIMITED
 import com.intellij.sql.psi.SqlTokens.SQL_ASTERISK
 import com.intellij.database.DatabaseBundle
+import java.util.concurrent.CancellationException
 
 class StarRocksParser : SqlParser(StarRocksDialect.INSTANCE) {
+    override fun parseLight(root: IElementType, builder: PsiBuilder) {
+        if (!StarRocksDiagnostics.enabled()) {
+            super.parseLight(root, builder)
+            return
+        }
+        val start = System.nanoTime()
+        try {
+            super.parseLight(root, builder)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            StarRocksDiagnostics.log(PARSER, "status=failed root=$root elapsedMs=${StarRocksDiagnostics.elapsedMs(start)}" +
+                " exception=${error.javaClass.name}")
+            throw error
+        }
+        val elapsed = StarRocksDiagnostics.elapsedMs(start)
+        if (elapsed >= 250) {
+            StarRocksDiagnostics.log(PARSER, "status=slow root=$root characters=${builder.originalText.length} elapsedMs=$elapsed")
+        }
+    }
+
     override fun getLanguage(): SqlLanguageDialectEx = StarRocksDialect.INSTANCE
 
     override fun getCurrentSqlInjection(): SqlSuggestedInjection = STARROCKS_INJECTION

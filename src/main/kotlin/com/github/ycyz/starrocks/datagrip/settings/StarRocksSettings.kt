@@ -18,6 +18,7 @@ class StarRocksSettings : PersistentStateComponent<StarRocksSettings.Options> {
     @Volatile
     private var options = Options()
 
+    // Keep the option name so existing installations retain their selection.
     var completionDiagnosticsEnabled: Boolean
         get() = options.completionDiagnosticsEnabled
         set(value) {

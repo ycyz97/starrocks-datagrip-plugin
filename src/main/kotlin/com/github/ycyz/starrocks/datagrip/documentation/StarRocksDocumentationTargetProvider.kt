@@ -1,6 +1,8 @@
 package com.github.ycyz.starrocks.datagrip.documentation
 
 import com.github.ycyz.starrocks.datagrip.database.StarRocksDbms
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area.DEFINITION
 import com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect
 import com.intellij.database.access.ConnectionProvider
 import com.intellij.database.dataSource.connection.DGDepartment
@@ -52,7 +54,10 @@ internal class StarRocksTableDocumentationTarget(
                 pointer.element?.takeIf { it.isValid && !it.project.isDisposed }
             } ?: return@Supplier null
             val definition = try {
-                loadDefinition(table)
+                StarRocksDiagnostics.operation(
+                    DEFINITION, "quickDocumentation",
+                    result = { "found=${it.isNotBlank()}" },
+                ) { loadDefinition(table) }
             } catch (cancelled: ProcessCanceledException) {
                 throw cancelled
             } catch (cancelled: CancellationException) {

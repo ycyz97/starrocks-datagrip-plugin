@@ -1,5 +1,7 @@
 package com.github.ycyz.starrocks.datagrip.database;
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics;
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area;
 import com.intellij.database.dataSource.DatabaseConnectionCore;
 import com.intellij.database.jdbc.wrappers.ClosableIt;
 import com.intellij.database.jdbc.wrappers.DatabaseMetaDataWrapper;
@@ -27,7 +29,7 @@ public final class StarRocksMetadataWrapper extends DatabaseMetaDataWrapper {
     // Database Tools represents a SQL catalog as DATABASE and a SQL database as SCHEMA.
     @Override
     public ClosableIt<String> databases() throws SQLException {
-        return query("SHOW CATALOGS", rs -> rs.getString(1));
+        return query("catalogs", null, "SHOW CATALOGS", rs -> rs.getString(1));
     }
 
     @Override
@@ -36,7 +38,7 @@ public final class StarRocksMetadataWrapper extends DatabaseMetaDataWrapper {
         try (ClosableIt<String> names = catalogs.isEmpty() ? databases() : ClosableIt.from(catalogs.iterator())) {
             while (names.hasNext()) {
                 String catalog = names.next();
-                try (ClosableIt<Schema> databases = query("SHOW DATABASES FROM " + identifier(catalog),
+                try (ClosableIt<Schema> databases = query("schemas", catalog, "SHOW DATABASES FROM " + identifier(catalog),
                     rs -> new Schema(rs.getString(1), catalog))) {
                     databases.forEachRemaining(schemas::add);
                 }
@@ -52,7 +54,7 @@ public final class StarRocksMetadataWrapper extends DatabaseMetaDataWrapper {
 
     @Override
     public ClosableIt<? extends Table> tables(Schema schema, String pattern, String[] types) throws SQLException {
-        return query(tablesQuery(schema, pattern), rs -> {
+        return query("tables", namespace(schema), tablesQuery(schema, pattern), rs -> {
             Table table = new Table(schema, rs.getString(1));
             table.type = tableType(rs.getString(2));
             return table;
@@ -81,7 +83,7 @@ public final class StarRocksMetadataWrapper extends DatabaseMetaDataWrapper {
         for (String name : names) {
             Table table = new Table(schema, name);
             int[] position = {0};
-            try (var tableColumns = query(columnsQuery(schema, name), rs -> {
+            try (var tableColumns = query("columns", namespace(schema) + "." + identifier(name), columnsQuery(schema, name), rs -> {
                 TableColumn column = new TableColumn(table);
                 // SHOW FULL COLUMNS: Field, Type, Collation, Null, Key, Default,
                 // Extra, Privileges, Comment. Key is deliberately not introspected.
@@ -149,7 +151,10 @@ public final class StarRocksMetadataWrapper extends DatabaseMetaDataWrapper {
         };
     }
 
-    private <T> ClosableIt<T> query(String sql, RowReader<T> reader) throws SQLException {
+    private <T> ClosableIt<T> query(String operation, String object, String sql, RowReader<T> reader) throws SQLException {
+        boolean diagnostics = StarRocksDiagnostics.enabled();
+        long start = diagnostics ? System.nanoTime() : 0;
+        String context = diagnostics && object != null ? " object=" + StarRocksDiagnostics.label(object) : "";
         List<T> rows = new ArrayList<>();
         try {
             var statement = getConnection().getRemoteConnection().createStatement();
@@ -169,8 +174,21 @@ public final class StarRocksMetadataWrapper extends DatabaseMetaDataWrapper {
         } catch (com.intellij.openapi.progress.ProcessCanceledException cancelled) {
             throw cancelled;
         } catch (Exception error) {
+            if (diagnostics) {
+                String state = error instanceof SQLException jdbcError ? " sqlState=" + jdbcError.getSQLState() : "";
+                StarRocksDiagnostics.log(Area.METADATA, operation + " status=failed elapsedMs=" +
+                    StarRocksDiagnostics.elapsedMs(start) + context + " exception=" + error.getClass().getName() + state);
+            }
             if (error instanceof SQLException sqlError) throw sqlError;
             throw new SQLException("Unable to introspect StarRocks metadata: " + sql, error);
+        }
+        if (diagnostics) {
+            long elapsed = StarRocksDiagnostics.elapsedMs(start);
+            // Column introspection runs once per table. Keep fast successes at the namespace level.
+            if (!operation.equals("columns") || elapsed >= 500 || rows.isEmpty()) {
+                StarRocksDiagnostics.log(Area.METADATA, operation + " status=finished elapsedMs=" + elapsed +
+                    context + " rows=" + rows.size());
+            }
         }
         return ClosableIt.from(rows.iterator());
     }

@@ -1,6 +1,8 @@
 package com.github.ycyz.starrocks.datagrip.documentation
 
 import com.github.ycyz.starrocks.datagrip.database.StarRocksDbms
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area.DOCUMENTATION
 import com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect
 import com.intellij.lang.documentation.DocumentationProvider
 import com.intellij.l10n.LocalizationUtil
@@ -17,7 +19,11 @@ class StarRocksFunctionDocumentationProvider(
         if (locale().language != "zh") return null
         val function = DasSymbolUtil.getOrResolveSymbol(element)?.dasObject as? BuiltinFunction ?: return null
         if (function.dbms != StarRocksDbms.INSTANCE) return null
-        return localizedDocumentation(function.name)
+        return StarRocksDiagnostics.operation(
+            DOCUMENTATION, "localizedFunction",
+            details = { "function=${StarRocksDiagnostics.label(function.name)}" },
+            result = { "found=${it != null}" },
+        ) { localizedDocumentation(function.name) }
     }
 
     companion object {

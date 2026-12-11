@@ -1,5 +1,7 @@
 package com.github.ycyz.starrocks.datagrip
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksAnalysisDiagnostics
+import com.intellij.codeInsight.daemon.impl.HighlightInfoType
 import com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect
 import com.github.ycyz.starrocks.datagrip.format.StarRocksCodeStyleSettings
 import com.github.ycyz.starrocks.datagrip.format.StarRocksFormatterHelper
@@ -65,6 +67,35 @@ import com.intellij.sql.psi.impl.SqlTableElementListImpl
 import java.io.File
 
 class StarRocksParsingTest : BasePlatformTestCase() {
+    fun testAnalysisDiagnosticsDescribeNativeSqlHighlights() {
+        myFixture.enableInspections(SqlResolveInspection())
+        myFixture.configureByText("analysis-diagnostics.sql", """
+            CREATE TABLE inventory (id INT);
+            SELECT i.missing_column FROM inventory i;
+            SELECT * FROM missing_table;
+            SELECT 1 + ;
+        """.trimIndent())
+        val virtualFile = myFixture.file.virtualFile
+        SqlDialectMappings.getInstance(project).setMapping(virtualFile, StarRocksDialect.INSTANCE)
+        FileContentUtil.reparseFiles(project, listOf(virtualFile), true)
+
+        val highlights = myFixture.doHighlighting()
+        val resolve = highlights.filter { it.inspectionToolId == "SqlResolveInspection" }.map {
+            StarRocksAnalysisDiagnostics.describeProblem(myFixture.file, myFixture.editor.document, it)
+        }
+        assertTrue("Expected the missing column in $resolve. Highlights: $highlights", resolve.any {
+            it.startsWith("kind=column position=2:") && "name=i.missing_column" in it
+        })
+        assertTrue("Expected the missing table in $resolve", resolve.any {
+            it.startsWith("kind=table position=3:") && "name=missing_table" in it
+        })
+        assertTrue("Expected a syntax error on line 4", highlights.any {
+            it.inspectionToolId == null && it.type == HighlightInfoType.ERROR &&
+                StarRocksAnalysisDiagnostics.describeProblem(myFixture.file, myFixture.editor.document, it)
+                    .startsWith("kind=syntax position=4:")
+        })
+    }
+
     fun testUnqualifiedColumnsResolveInConsecutiveJoinConditions() {
         val sql = """
             CREATE TABLE orggoods (code INT);

@@ -1,5 +1,7 @@
 package com.github.ycyz.starrocks.datagrip.database
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area.DEFINITION
 import com.intellij.database.dataSource.DatabaseConnectionCore
 import com.intellij.database.dialects.AbstractDefinitionProvider
 import com.intellij.database.model.DasObject
@@ -19,19 +21,26 @@ class StarRocksDefinitionProvider : AbstractDefinitionProvider() {
     ) {
         val remoteConnection = connection.remoteConnection
         objects.filter(::isSupported).forEach { obj ->
-            val statementText = StarRocksDdlStatements.showCreateStatement(obj.kind, qualifiedName(obj))
-            val statement = remoteConnection.createStatement()
-            try {
-                val resultSet = statement.executeQuery(statementText)
+            val name = qualifiedName(obj)
+            StarRocksDiagnostics.operation(
+                DEFINITION, "showCreate",
+                details = { "kind=${obj.kind} object=${StarRocksDiagnostics.label(name)}" },
+                result = { "found=$it" },
+            ) {
+                val statementText = StarRocksDdlStatements.showCreateStatement(obj.kind, name)
+                val statement = remoteConnection.createStatement()
                 try {
-                    if (resultSet.next()) {
-                        consumer.consume(obj, resultSet.getString(2) ?: resultSet.getString(1))
+                    val resultSet = statement.executeQuery(statementText)
+                    try {
+                        val found = resultSet.next()
+                        if (found) consumer.consume(obj, resultSet.getString(2) ?: resultSet.getString(1))
+                        found
+                    } finally {
+                        resultSet.close()
                     }
                 } finally {
-                    resultSet.close()
+                    statement.close()
                 }
-            } finally {
-                statement.close()
             }
         }
     }

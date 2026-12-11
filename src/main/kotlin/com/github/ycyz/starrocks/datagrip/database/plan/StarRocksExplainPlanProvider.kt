@@ -1,6 +1,8 @@
 package com.github.ycyz.starrocks.datagrip.database.plan
 
 import com.github.ycyz.starrocks.datagrip.database.StarRocksDbms
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area.EXPLAIN
 import com.github.ycyz.starrocks.datagrip.lang.StarRocksParserLexer
 import com.intellij.database.dataSource.DatabaseConnectionCore
 import com.intellij.database.dataSource.LocalDataSource
@@ -21,10 +23,17 @@ class StarRocksExplainPlanProvider : ExplainPlanProvider(StarRocksDbms.INSTANCE)
         statement: String,
         run: Boolean,
     ): DataRequest.RawRequest {
-        val sql = explainSql(statement, run)
+        val sql = prepareExplain(dataSource, statement, run)
         return object : DataRequest.RawRequest(owner) {
             override fun processRaw(context: DataRequest.Context, connection: DatabaseConnectionCore) {
-                val plan = StarRocksExplainPlan.parse(readPlan(connection, sql))
+                val planText = StarRocksDiagnostics.operation(
+                    EXPLAIN, "request",
+                    details = { "source=${StarRocksDiagnostics.label(dataSource.name)}" },
+                    result = { "characters=${it.length}" },
+                ) { readPlan(connection, sql) }
+                val plan = StarRocksDiagnostics.operation(EXPLAIN, "parsePlan") {
+                    StarRocksExplainPlan.parse(planText)
+                }
                 plan.dataSourceId = dataSource.uniqueId
                 plan.searchPath = context.searchPath
                 consumer.consume(plan)
@@ -35,8 +44,14 @@ class StarRocksExplainPlanProvider : ExplainPlanProvider(StarRocksDbms.INSTANCE)
     override fun createRawExplainTask(dataSource: LocalDataSource, run: Boolean): RawExplainTask =
         object : RawExplainTask() {
             override fun sqlExplainPlan(builder: DdlBuilder, statement: String): DdlBuilder =
-                builder.plain(explainSql(statement, run))
+                builder.plain(prepareExplain(dataSource, statement, run))
         }
+
+    private fun prepareExplain(dataSource: LocalDataSource, statement: String, run: Boolean): String =
+        StarRocksDiagnostics.operation(
+            EXPLAIN, "prepare",
+            details = { "source=${StarRocksDiagnostics.label(dataSource.name)} analyze=$run" },
+        ) { explainSql(statement, run) }
 
     private fun readPlan(connection: DatabaseConnectionCore, sql: String): String {
         val statement = connection.remoteConnection.createStatement()

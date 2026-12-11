@@ -4,9 +4,11 @@ import com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect
 import com.intellij.codeInsight.lookup.LookupElementPresentation
 import com.intellij.codeInsight.lookup.LookupManager
 import com.intellij.codeInsight.lookup.Lookup
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.sql.SqlFileType
 import com.intellij.sql.dialects.SqlDialectMappings
 import com.intellij.sql.inspections.SqlSignatureInspection
+import com.intellij.sql.psi.SqlFunctionCallExpression
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.FileContentUtil
 
@@ -71,6 +73,25 @@ class StarRocksFunctionSignatureTest : BasePlatformTestCase() {
             "${call.text}: ${call.parameterList?.expressionList?.map { "${it.text}:${it.javaClass.simpleName}:${it.dasType}" }}"
         }
         assertEquals(diagnostics, emptyList<String>(), warnings())
+    }
+
+    fun testMinAndMaxAcceptDateColumns() {
+        myFixture.enableInspections(SqlSignatureInspection())
+        configure(
+            """
+            CREATE TABLE activity_dates (min_date DATE, is_end TINYINT);
+            SELECT MIN(min_date), MAX(min_date) FROM activity_dates;
+            SET @start_date = (SELECT MIN(min_date) FROM activity_dates WHERE is_end = 0);
+            """.trimIndent()
+        )
+        val calls = PsiTreeUtil.findChildrenOfType(myFixture.file, SqlFunctionCallExpression::class.java)
+        val highlights = myFixture.doHighlighting().filter { it.inspectionToolId == "SqlSignatureInspection" }
+        val diagnostics = calls.joinToString("\n") { call ->
+            "${call.text}: ${call.parameterList?.expressionList?.map { it.dasType }} -> ${call.dasType}"
+        }
+        assertEquals(diagnostics, 3, calls.size)
+        println(diagnostics)
+        assertEquals(diagnostics, emptyList<String>(), highlights.mapNotNull { it.description })
     }
 
     fun testWrongArityIsReported() {
