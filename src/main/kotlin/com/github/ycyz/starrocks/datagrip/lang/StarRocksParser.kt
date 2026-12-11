@@ -19,7 +19,7 @@ import java.util.concurrent.CancellationException
 
 class StarRocksParser : SqlParser(StarRocksDialect.INSTANCE) {
     override fun parseLight(root: IElementType, builder: PsiBuilder) {
-        if (!StarRocksDiagnostics.enabled()) {
+        if (!StarRocksDiagnostics.enabled(PARSER)) {
             super.parseLight(root, builder)
             return
         }

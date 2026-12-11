@@ -8,6 +8,7 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.sql.dialects.base.SqlElementFactory
 import com.intellij.sql.psi.SqlCompositeElementTypes
 import com.intellij.sql.psi.SqlTokenType
+import com.intellij.sql.psi.impl.SqlAlterInstructionImpl
 import com.intellij.sql.psi.impl.SqlAlterStatementImpl
 import com.intellij.sql.psi.impl.SqlAlterTableStatementImpl
 import com.intellij.sql.psi.impl.SqlCommitStatementImpl
@@ -220,6 +221,11 @@ class StarRocksElementFactory : SqlElementFactory(), StarRocksTokens {
                 info,
                 SqlCompositeElementTypes.SQL_ALTER_TABLE_STATEMENT,
                 SqlAlterTableStatementImpl::class.java
+            )
+            registerImplementation(
+                info,
+                SqlCompositeElementTypes.SQL_ALTER_INSTRUCTION,
+                SqlAlterInstructionImpl::class.java
             )
             registerImplementation(
                 info,

@@ -32,13 +32,16 @@
 
     <change-notes><![CDATA[
         <ul>
-            <li>Added DataGrip Explain Plan support for StarRocks <code>SELECT</code> queries, including CTEs. View planned partition and tablet scans, the selected rollup, estimated row counts, and the original <code>EXPLAIN COSTS</code> output.</li>
+            <li>Added DataGrip Explain Plan support for StarRocks <code>SELECT</code> queries, including CTEs. The operator graph shows planned partition and tablet scans, the selected rollup, and estimated row counts. The original <code>EXPLAIN COSTS</code> output is also available.</li>
             <li>Expanded query syntax support for <code>ASOF JOIN</code>, join hints, <code>PIVOT</code>, <code>SELECT * EXCLUDE</code>, <code>LIMIT ... OFFSET</code>, and Iceberg time travel.</li>
             <li>Fixed false editor errors for <code>PIVOT</code> aggregates and source columns, and for join hints such as <code>[SHUFFLE]</code> and <code>[BROADCAST]</code>.</li>
             <li>Expanded parsing for temporary tables and partitions, external table refresh, materialized view options, index definitions, and <code>DECIMAL256</code>.</li>
             <li>Added parsing for prepared statements, task management, UDF definitions, and Pipe, Dictionary, Storage Volume, and Resource Group commands.</li>
             <li>Added offline Chinese function help for Chinese-language IDEs, including dedicated syntax and examples for aliases, and corrected the English <code>SCHEMA</code> help.</li>
             <li>Improved function completion with named and typed parameters, return types, and overloads. Refined optional and variadic arguments, array element types, and SQL intervals, and removed non-callable entries.</li>
+            <li>Completed multi-word SQL keywords as a single suggestion, including <code>GROUP BY</code> and <code>ORDER BY</code>.</li>
+            <li>Fixed inconsistent indentation of comma-separated <code>ALTER TABLE</code> actions so they follow the IDE's SQL Code Style.</li>
+            <li>Added category controls for diagnostic logging in the StarRocks settings, covering session and catalog context, SQL analysis, completion, metadata, documentation, Explain Plan, and formatting.</li>
         </ul>
     ]]></change-notes>
 

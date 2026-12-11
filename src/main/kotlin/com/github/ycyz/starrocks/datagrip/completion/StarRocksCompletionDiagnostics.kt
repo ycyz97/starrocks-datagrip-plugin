@@ -105,7 +105,7 @@ class StarRocksCompletionDiagnostics : CompletionContributor(), DumbAware {
     companion object {
         private val sequence = AtomicLong()
         private val initializationId = Key.create<Long>("starrocks.completion.diagnostic.init")
-        fun enabled(): Boolean = StarRocksDiagnostics.enabled()
+        fun enabled(): Boolean = StarRocksDiagnostics.enabled(StarRocksDiagnostics.Area.COMPLETION)
         fun log(message: String) = StarRocksDiagnostics.log(StarRocksDiagnostics.Area.COMPLETION, message)
 
         internal fun lookupEvent(lookup: Lookup, event: String) {

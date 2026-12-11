@@ -1,5 +1,6 @@
 package com.github.ycyz.starrocks.datagrip.database
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksSessionDiagnostics
 import com.intellij.database.model.ObjectKind
 import com.intellij.database.model.ModelFactory
 import com.intellij.database.DbmsExtension
@@ -68,6 +69,15 @@ class StarRocksDatabaseDialectTest : BasePlatformTestCase() {
         assertNotNull(searchPath)
         assertEquals(ObjectKind.DATABASE, searchPath!!.current.kind)
         assertEquals("default_catalog", searchPath.current.name)
+    }
+
+    fun testSessionDiagnosticsDistinguishMissingCatalogAndSelectedSchema() {
+        val catalog = ObjectPath.create("default_catalog", ObjectKind.DATABASE)
+        val schema = catalog.append("dwd", ObjectKind.SCHEMA)
+        assertEquals("<absent>", StarRocksSessionDiagnostics.describe(null))
+        val catalogLabel = "${ObjectKind.DATABASE}:default_catalog"
+        assertEquals(catalogLabel, StarRocksSessionDiagnostics.describe(SearchPath.of(catalog)))
+        assertEquals("$catalogLabel/${ObjectKind.SCHEMA}:dwd", StarRocksSessionDiagnostics.describe(SearchPath.of(schema)))
     }
 
     fun testUnrelatedGenericDialectBehaviorIsPreserved() {

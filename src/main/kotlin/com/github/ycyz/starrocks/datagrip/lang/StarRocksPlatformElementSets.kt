@@ -30,6 +30,7 @@ internal object StarRocksPlatformElementSets {
             StarRocksElementTypes.SQL_CREATE_SCHEMA_STATEMENT,
             StarRocksElementTypes.SQL_CREATE_INDEX_STATEMENT,
             StarRocksElementTypes.SQL_ALTER_TABLE_STATEMENT,
+            StarRocksElementTypes.SQL_ALTER_INSTRUCTION,
             StarRocksElementTypes.SQL_ALTER_SCHEMA_STATEMENT,
             StarRocksElementTypes.SQL_ALTER_VIEW_STATEMENT,
             StarRocksElementTypes.SQL_ALTER_CATALOG_STATEMENT,

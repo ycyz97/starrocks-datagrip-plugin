@@ -7,22 +7,33 @@ import java.util.concurrent.TimeUnit
 
 /** Shared logging and bounded SQL redaction; each diagnostic module owns its context and sampling. */
 internal object StarRocksDiagnostics {
-    enum class Area(val marker: String) {
-        COMPLETION("SR-COMP"),
-        ANALYSIS("SR-ANALYSIS"),
-        PARSER("SR-PARSER"),
-        METADATA("SR-METADATA"),
-        DEFINITION("SR-DDL"),
-        EXPLAIN("SR-EXPLAIN"),
-        FORMAT("SR-FORMAT"),
-        DOCUMENTATION("SR-DOC"),
+    enum class Category(val id: String) {
+        SESSION("session"),
+        ANALYSIS("analysis"),
+        COMPLETION("completion"),
+        METADATA("metadata"),
+        DOCUMENTATION("documentation"),
+        EXPLAIN("explain"),
+        FORMAT("format"),
+    }
+
+    enum class Area(val marker: String, val category: Category) {
+        SESSION("SR-SESSION", Category.SESSION),
+        COMPLETION("SR-COMP", Category.COMPLETION),
+        ANALYSIS("SR-ANALYSIS", Category.ANALYSIS),
+        PARSER("SR-PARSER", Category.ANALYSIS),
+        METADATA("SR-METADATA", Category.METADATA),
+        DEFINITION("SR-DDL", Category.DOCUMENTATION),
+        EXPLAIN("SR-EXPLAIN", Category.EXPLAIN),
+        FORMAT("SR-FORMAT", Category.FORMAT),
+        DOCUMENTATION("SR-DOC", Category.DOCUMENTATION),
     }
 
     private val logger = Logger.getInstance(StarRocksDiagnostics::class.java)
     private val literals = Regex("""'(?:''|\\.|[^'\\])*(?:'|$)|"(?:""|\\.|[^"\\])*(?:"|$)|/\*[\s\S]*?(?:\*/|$)|--[^\r\n]*""")
 
     @JvmStatic
-    fun enabled(): Boolean = StarRocksSettings.getInstance().completionDiagnosticsEnabled
+    fun enabled(area: Area): Boolean = StarRocksSettings.getInstance().isEnabled(area.category)
 
     @JvmStatic
     fun log(area: Area, message: String) = logger.info("[${area.marker}] $message")
@@ -40,7 +51,7 @@ internal object StarRocksDiagnostics {
         result: (T) -> String = { "" },
         run: () -> T,
     ): T {
-        if (!enabled()) return run()
+        if (!enabled(area)) return run()
         val start = System.nanoTime()
         val context = details()
         log(area, "$name status=started $context")

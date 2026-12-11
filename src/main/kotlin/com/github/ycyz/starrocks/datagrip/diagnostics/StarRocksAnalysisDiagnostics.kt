@@ -1,11 +1,14 @@
 package com.github.ycyz.starrocks.datagrip.diagnostics
 
 import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area.ANALYSIS
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area.SESSION
 import com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect
 import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.codeInsight.daemon.impl.DaemonCodeAnalyzerEx
 import com.intellij.codeInsight.daemon.impl.HighlightInfo
 import com.intellij.codeInsight.daemon.impl.HighlightInfoType
+import com.intellij.database.console.JdbcConsoleProviderCore
+import com.intellij.database.psi.DbDataSource
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.editor.Document
@@ -28,12 +31,13 @@ class StarRocksAnalysisDiagnostics(private val project: Project) : DaemonCodeAna
         var lastStart = 0L
         var lastReport = 0L
         var lastResult: List<String>? = null
+        var lastSessionContext: String? = null
     }
 
     private val files = WeakHashMap<VirtualFile, FileAnalysis>()
 
     override fun daemonStarting(fileEditors: Collection<FileEditor>) {
-        if (!StarRocksDiagnostics.enabled() || project.isDisposed) return
+        if (!StarRocksDiagnostics.enabled(ANALYSIS) || project.isDisposed) return
         val now = System.nanoTime()
         for ((editor, file) in starRocksFiles(fileEditors)) {
             val state = files.getOrPut(editor.file) { FileAnalysis() }
@@ -46,19 +50,30 @@ class StarRocksAnalysisDiagnostics(private val project: Project) : DaemonCodeAna
     }
 
     override fun daemonFinished(fileEditors: Collection<FileEditor>) {
-        if (!StarRocksDiagnostics.enabled() || project.isDisposed) return
+        if (project.isDisposed) return
+        val analysisEnabled = StarRocksDiagnostics.enabled(ANALYSIS)
+        val sessionEnabled = StarRocksDiagnostics.enabled(SESSION)
+        if (!analysisEnabled && !sessionEnabled) {
+            files.clear()
+            return
+        }
         for ((editor, file) in starRocksFiles(fileEditors)) {
             val state = files.getOrPut(editor.file) { FileAnalysis() }
             val elapsed = state.startedAt.takeUnless { it == 0L }?.let(StarRocksDiagnostics::elapsedMs)
             state.startedAt = 0L
             ReadAction.computeBlocking<Unit, RuntimeException> {
-                report(editor, file, state, elapsed)
+                if (!file.isValid) return@computeBlocking
+                val sources = SqlImplUtil.getDataSources(file).take(5)
+                if (sessionEnabled) reportSession(editor, file, sources, state)
+                else state.lastSessionContext = null
+                if (analysisEnabled) report(editor, file, sources, state, elapsed)
+                else state.lastResult = null
             }
         }
     }
 
     override fun daemonCanceled(reason: String, fileEditors: Collection<FileEditor>) {
-        if (!StarRocksDiagnostics.enabled() || project.isDisposed) return
+        if (!StarRocksDiagnostics.enabled(ANALYSIS) || project.isDisposed) return
         for (editor in fileEditors) {
             val state = files[editor.file] ?: continue
             val elapsed = state.startedAt.takeUnless { it == 0L }?.let(StarRocksDiagnostics::elapsedMs)
@@ -78,8 +93,29 @@ class StarRocksAnalysisDiagnostics(private val project: Project) : DaemonCodeAna
             }
         }
 
-    private fun report(editor: TextEditor, file: PsiFile, state: FileAnalysis, elapsed: Long?) {
-        if (!file.isValid) return
+    private fun reportSession(editor: TextEditor, file: PsiFile, sources: List<DbDataSource>, state: FileAnalysis) {
+        val topLevelFile = SqlImplUtil.getTopLevelFile(file) ?: editor.file
+        val console = JdbcConsoleProviderCore.getValidConsole(project, topLevelFile)
+        val source = console?.dataSource?.name?.let(StarRocksDiagnostics::label) ?: "-"
+        val parents = sources.mapNotNull { dataSource ->
+            val ddl = dataSource.delegateDataSource as? SqlDataSource ?: return@mapNotNull null
+            val parent = ddl.parentDataSource?.name?.let(StarRocksDiagnostics::label) ?: "<absent>"
+            "${StarRocksDiagnostics.label(dataSource.name)}->$parent"
+        }.joinToString(",")
+        val context = "sources=[${describeSources(sources)}] parents=[$parents] " +
+            "attached=${console != null} sessionSource=$source searchPath=${StarRocksSessionDiagnostics.describe(console?.searchPath)}"
+        if (state.lastSessionContext == context) return
+        state.lastSessionContext = context
+        StarRocksDiagnostics.log(SESSION, "editorContext file=${StarRocksDiagnostics.label(file.name)} " +
+            "documentStamp=${editor.editor.document.modificationStamp} $context")
+    }
+
+    private fun describeSources(sources: List<DbDataSource>): String = sources.joinToString(",") {
+        val type = if (it.delegateDataSource is SqlDataSource) "ddl" else "db"
+        "$type:${StarRocksDiagnostics.label(it.name)}"
+    }
+
+    private fun report(editor: TextEditor, file: PsiFile, dataSources: List<DbDataSource>, state: FileAnalysis, elapsed: Long?) {
         val document = editor.editor.document
         val syntax = linkedSetOf<String>()
         val references = linkedSetOf<String>()
@@ -97,10 +133,7 @@ class StarRocksAnalysisDiagnostics(private val project: Project) : DaemonCodeAna
             syntax.size < MAX_PROBLEMS || references.size < MAX_PROBLEMS
         }
 
-        val sources = SqlImplUtil.getDataSources(file).take(5).joinToString(",") {
-            val type = if (it.delegateDataSource is SqlDataSource) "ddl" else "db"
-            "$type:${StarRocksDiagnostics.label(it.name)}"
-        }
+        val sources = describeSources(dataSources)
         val problems = (syntax + references).sorted()
         val result = listOf(sources) + problems
         val slow = elapsed != null && elapsed >= SLOW_ANALYSIS_MS
@@ -108,7 +141,7 @@ class StarRocksAnalysisDiagnostics(private val project: Project) : DaemonCodeAna
         if (result == state.lastResult && !repeatedSlow) return
         state.lastResult = result
         state.lastReport = System.nanoTime()
-        val context = "file=${StarRocksDiagnostics.label(file.name)} sources=[$sources]"
+        val context = "file=${StarRocksDiagnostics.label(file.name)} documentStamp=${document.modificationStamp} sources=[$sources]"
         StarRocksDiagnostics.log(ANALYSIS, "status=finished $context elapsedMs=${elapsed ?: "-"} slow=$slow" +
             " syntax=${syntax.size} resolve=${references.size} sampleLimit=$MAX_PROBLEMS")
         problems.forEach { StarRocksDiagnostics.log(ANALYSIS, "problem $context $it") }

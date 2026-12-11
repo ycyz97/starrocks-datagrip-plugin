@@ -152,7 +152,7 @@ public final class StarRocksMetadataWrapper extends DatabaseMetaDataWrapper {
     }
 
     private <T> ClosableIt<T> query(String operation, String object, String sql, RowReader<T> reader) throws SQLException {
-        boolean diagnostics = StarRocksDiagnostics.enabled();
+        boolean diagnostics = StarRocksDiagnostics.enabled(Area.METADATA);
         long start = diagnostics ? System.nanoTime() : 0;
         String context = diagnostics && object != null ? " object=" + StarRocksDiagnostics.label(object) : "";
         List<T> rows = new ArrayList<>();

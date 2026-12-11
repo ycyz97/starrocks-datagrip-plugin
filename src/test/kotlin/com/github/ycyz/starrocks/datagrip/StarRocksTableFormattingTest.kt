@@ -30,6 +30,36 @@ class StarRocksTableFormattingTest : BasePlatformTestCase() {
         }
     }
 
+    fun testAlterTableFormatsEachAddColumnAsAnInstruction() {
+        val sql = """
+            ALTER TABLE sales
+                ADD COLUMN amount DECIMAL(18, 3) COMMENT 'amount' AFTER id,
+                    ADD COLUMN orders INT COMMENT 'orders' AFTER amount,
+                    ADD COLUMN stores INT AFTER orders;
+        """.trimIndent()
+        val file = PsiFileFactory.getInstance(project)
+            .createFileFromText("alter-table.sql", StarRocksDialect.INSTANCE, sql)
+        val settings = CodeStyle.getSettings(file)
+        val style = settings.getCustomSettings(SqlCodeStyleSettings::class.java)
+        style.TABLE_ALTER_INSTRUCTION_WRAP = 1
+        style.TABLE_ALTER_INSTRUCTION_ALIGN = true
+        val indentSize = settings.getIndentOptionsByFile(file).INDENT_SIZE
+
+        for (indentInstructions in listOf(true, false)) {
+            style.TABLE_ALTER_INSTRUCTION_INDENT = indentInstructions
+            WriteCommandAction.runWriteCommandAction(project) {
+                CodeStyleManager.getInstance(project).reformat(file)
+            }
+            val columnIndents = file.text.lineSequence()
+                .filter { it.trimStart().startsWith("ADD COLUMN", ignoreCase = true) }
+                .map { it.length - it.trimStart().length }
+                .toList()
+            val expectedIndent = if (indentInstructions) indentSize else 0
+            assertEquals(file.text, List(3) { expectedIndent }, columnIndents)
+            assertTrue(PsiTreeUtil.findChildrenOfType(file, PsiErrorElement::class.java).isEmpty())
+        }
+    }
+
     fun testOnlineSaleTableFormatting() {
         val sql = """
             CREATE TABLE IF NOT EXISTS dwd.dwd_trade_sale_online_di_v2 (

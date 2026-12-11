@@ -1,5 +1,8 @@
 package com.github.ycyz.starrocks.datagrip.database;
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics;
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area;
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksSessionDiagnostics;
 import com.intellij.database.Dbms;
 import com.intellij.database.dataSource.DatabaseConnectionCore;
 import com.intellij.database.dialects.DatabaseDialect;
@@ -131,13 +134,34 @@ public final class StarRocksDatabaseDialect extends AbstractDatabaseDialect {
 
     @Override
     public SearchPath tryToLoadSearchPath(DatabaseConnectionCore connection) throws SQLException {
+        boolean diagnostics = StarRocksDiagnostics.enabled(Area.SESSION);
+        long start = diagnostics ? System.nanoTime() : 0;
+        String context = "";
+        if (diagnostics) {
+            var source = connection.getConnectionPoint().getDataSource();
+            context = "source=" + StarRocksDiagnostics.label(source.getName()) +
+                " connection=" + Integer.toHexString(System.identityHashCode(connection));
+            StarRocksDiagnostics.log(Area.SESSION, "loadSearchPath status=started " + context);
+        }
         try {
-            return loadSearchPath(sql -> queryScalar(connection, sql));
+            SearchPath path = loadSearchPath(sql -> queryScalar(connection, sql));
+            if (diagnostics) {
+                StarRocksDiagnostics.log(Area.SESSION, "loadSearchPath status=finished " + context +
+                    " searchPath=" + StarRocksSessionDiagnostics.describe(path) +
+                    " elapsedMs=" + StarRocksDiagnostics.elapsedMs(start));
+            }
+            return path;
         }
         catch (ProcessCanceledException error) {
             throw error;
         }
         catch (Exception error) {
+            if (diagnostics) {
+                String state = error instanceof SQLException sqlError ? " sqlState=" + sqlError.getSQLState() : "";
+                StarRocksDiagnostics.log(Area.SESSION, "loadSearchPath status=failed " + context +
+                    " exception=" + error.getClass().getName() + state +
+                    " elapsedMs=" + StarRocksDiagnostics.elapsedMs(start));
+            }
             if (error instanceof SQLException sqlError) throw sqlError;
             throw new SQLException("Unable to read the current StarRocks catalog and database", error);
         }

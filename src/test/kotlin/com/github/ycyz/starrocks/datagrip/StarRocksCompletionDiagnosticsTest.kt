@@ -1,5 +1,6 @@
 package com.github.ycyz.starrocks.datagrip
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Category
 import com.github.ycyz.starrocks.datagrip.completion.StarRocksCompletionDiagnostics
 import com.github.ycyz.starrocks.datagrip.dialect.StarRocksDialect
 import com.github.ycyz.starrocks.datagrip.settings.StarRocksSettings
@@ -11,7 +12,7 @@ import com.intellij.util.FileContentUtil
 class StarRocksCompletionDiagnosticsTest : BasePlatformTestCase() {
     fun testEnabledDiagnosticsPreservePlatformCandidatesAndInsertion() {
         val settings = StarRocksSettings.getInstance()
-        val previous = settings.completionDiagnosticsEnabled
+        val previous = settings.enabledDiagnostics
         try {
             for (query in listOf(
                 "SELECT det<caret> FROM (SELECT 1 AS detail_id, 2 AS detail_other) t",
@@ -19,13 +20,13 @@ class StarRocksCompletionDiagnosticsTest : BasePlatformTestCase() {
                 "SELECT t.det<caret> FROM (SELECT 1 AS detail_id, 2 AS detail_other) t",
                 "SELECT * FROM inner_table t wh<caret>"
             )) {
-                settings.completionDiagnosticsEnabled = false
+                settings.enabledDiagnostics = setOf(Category.SESSION)
                 val baseline = complete(query)
-                settings.completionDiagnosticsEnabled = true
+                settings.enabledDiagnostics = setOf(Category.COMPLETION)
                 assertEquals("Diagnostic forwarding changed completion for $query", baseline, complete(query))
             }
         } finally {
-            settings.completionDiagnosticsEnabled = previous
+            settings.enabledDiagnostics = previous
         }
     }
 

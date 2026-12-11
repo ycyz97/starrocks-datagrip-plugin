@@ -68,6 +68,7 @@ internal object StarRocksElementTypeRegistry {
 
     private fun platformCompositeElementType(name: String): IElementType? = when (name) {
         "SQL_ALTER_CATALOG_STATEMENT" -> SqlCompositeElementTypes.SQL_ALTER_CATALOG_STATEMENT
+        "SQL_ALTER_INSTRUCTION" -> SqlCompositeElementTypes.SQL_ALTER_INSTRUCTION
         "SQL_ALTER_SCHEMA_STATEMENT" -> SqlCompositeElementTypes.SQL_ALTER_SCHEMA_STATEMENT
         "SQL_ALTER_TABLE_STATEMENT" -> SqlCompositeElementTypes.SQL_ALTER_TABLE_STATEMENT
         "SQL_ALTER_VIEW_STATEMENT" -> SqlCompositeElementTypes.SQL_ALTER_VIEW_STATEMENT

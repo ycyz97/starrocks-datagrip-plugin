@@ -1,5 +1,8 @@
 package com.github.ycyz.starrocks.datagrip
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Area
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Category
 import com.github.ycyz.starrocks.datagrip.settings.StarRocksConfigurable
 import com.github.ycyz.starrocks.datagrip.settings.StarRocksSettings
 import com.intellij.openapi.actionSystem.ActionManager
@@ -11,45 +14,58 @@ import javax.swing.JCheckBox
 class StarRocksSettingsTest : BasePlatformTestCase() {
     fun testApplyResetAndUnappliedChanges() {
         val settings = StarRocksSettings.getInstance()
-        val previous = settings.completionDiagnosticsEnabled
+        val previous = settings.enabledDiagnostics
         val configurable = StarRocksConfigurable()
         try {
-            settings.completionDiagnosticsEnabled = false
+            settings.enabledDiagnostics = emptySet()
             val component = configurable.createComponent()
-            fun checkbox(root: Container): JCheckBox = root.components.filterIsInstance<JCheckBox>().firstOrNull()
-                ?: root.components.filterIsInstance<Container>().firstNotNullOf { child ->
-                    runCatching { checkbox(child) }.getOrNull()
+            fun checkboxes(root: Container): List<JCheckBox> = root.components.flatMap {
+                when (it) {
+                    is JCheckBox -> listOf(it)
+                    is Container -> checkboxes(it)
+                    else -> emptyList()
                 }
-            val toggle = checkbox(component as Container)
-            assertFalse(toggle.isSelected)
+            }
+            val controls = checkboxes(component as Container)
+            assertEquals(Category.entries.size, controls.size)
+            assertTrue(controls.none { it.isSelected })
+            val toggle = controls[Category.SESSION.ordinal]
             assertFalse(configurable.isModified())
             toggle.isSelected = true
             assertTrue(configurable.isModified())
-            assertFalse("Editing must not change live settings before Apply", settings.completionDiagnosticsEnabled)
+            assertFalse(StarRocksDiagnostics.enabled(Area.SESSION))
             configurable.reset()
             assertFalse(toggle.isSelected)
             toggle.isSelected = true
             configurable.apply()
-            assertTrue(settings.completionDiagnosticsEnabled)
+            assertEquals(setOf(Category.SESSION), settings.enabledDiagnostics)
+            assertTrue(StarRocksDiagnostics.enabled(Area.SESSION))
+            assertTrue(Area.entries.filter { it != Area.SESSION }.none { StarRocksDiagnostics.enabled(it) })
             assertFalse(configurable.isModified())
             toggle.isSelected = false
             configurable.disposeUIResources()
-            assertTrue("Closing without Apply must preserve the applied value", settings.completionDiagnosticsEnabled)
+            assertTrue("Closing without Apply must preserve the applied value", StarRocksDiagnostics.enabled(Area.SESSION))
         } finally {
             configurable.disposeUIResources()
-            settings.completionDiagnosticsEnabled = previous
+            settings.enabledDiagnostics = previous
         }
     }
 
     fun testDiagnosticStateRoundTripsThroughXml() {
         val settings = StarRocksSettings()
-        assertFalse(settings.completionDiagnosticsEnabled)
-        val options = StarRocksSettings.Options().also { it.completionDiagnosticsEnabled = true }
-        val restored = XmlSerializer.deserialize(XmlSerializer.serialize(options), StarRocksSettings.Options::class.java)
+        assertTrue(settings.enabledDiagnostics.isEmpty())
+        settings.enabledDiagnostics = setOf(Category.SESSION, Category.METADATA)
+        val restored = XmlSerializer.deserialize(XmlSerializer.serialize(settings.getState()), StarRocksSettings.Options::class.java)
         settings.loadState(restored)
-        assertTrue(settings.completionDiagnosticsEnabled)
-        restored.completionDiagnosticsEnabled = false
-        assertTrue("Loaded state must not share the caller's mutable options", settings.completionDiagnosticsEnabled)
+        assertEquals(setOf(Category.SESSION, Category.METADATA), settings.enabledDiagnostics)
+        restored.diagnosticCategories = emptySet()
+        assertEquals(setOf(Category.SESSION, Category.METADATA), settings.enabledDiagnostics)
+    }
+
+    fun testLegacyCheckboxEnablesOnlyCompletionAfterUpgrade() {
+        val settings = StarRocksSettings()
+        settings.loadState(StarRocksSettings.Options().also { it.completionDiagnosticsEnabled = true })
+        assertEquals(setOf(Category.COMPLETION), settings.enabledDiagnostics)
     }
 
     fun testSettingsPageIsRegisteredUnderToolsAndReplacesLegacyAction() {

@@ -1,5 +1,6 @@
 package com.github.ycyz.starrocks.datagrip.settings
 
+import com.github.ycyz.starrocks.datagrip.diagnostics.StarRocksDiagnostics.Category
 import com.intellij.l10n.LocalizationUtil
 import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.ui.components.JBCheckBox
@@ -11,7 +12,7 @@ import javax.swing.JPanel
 
 class StarRocksConfigurable : SearchableConfigurable {
     private var panel: JPanel? = null
-    private var diagnosticLogging: JBCheckBox? = null
+    private val checkboxes = linkedMapOf<Category, JBCheckBox>()
 
     override fun getId(): String = "settings.starrocks"
     override fun getDisplayName(): String = "StarRocks"
@@ -24,31 +25,38 @@ class StarRocksConfigurable : SearchableConfigurable {
             javaClass.classLoader,
             ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES),
         )
-        val checkbox = JBCheckBox(messages.getString("settings.diagnostics.enable"))
-        diagnosticLogging = checkbox
-        reset()
-        return FormBuilder.createFormBuilder()
+        val form = FormBuilder.createFormBuilder()
             .addComponent(JBLabel(messages.getString("settings.diagnostics.title")))
-            .addComponent(checkbox)
             .addComponent(JBLabel(messages.getString("settings.diagnostics.description")))
+        for (category in Category.entries) {
+            val checkbox = JBCheckBox(messages.getString("settings.diagnostics.${category.id}"))
+            checkboxes[category] = checkbox
+            form.addComponent(checkbox)
+        }
+        reset()
+        return form
             .addComponentFillVertically(JPanel(), 0)
             .panel.also { panel = it }
     }
 
-    override fun isModified(): Boolean = diagnosticLogging?.let {
-        it.isSelected != StarRocksSettings.getInstance().completionDiagnosticsEnabled
-    } ?: false
+    private fun selection(): Set<Category> = checkboxes.filterValues { it.isSelected }.keys
+
+    override fun isModified(): Boolean =
+        checkboxes.isNotEmpty() && selection() != StarRocksSettings.getInstance().enabledDiagnostics
 
     override fun apply() {
-        diagnosticLogging?.let { StarRocksSettings.getInstance().completionDiagnosticsEnabled = it.isSelected }
+        if (checkboxes.isNotEmpty()) StarRocksSettings.getInstance().enabledDiagnostics = selection()
     }
 
     override fun reset() {
-        diagnosticLogging?.isSelected = StarRocksSettings.getInstance().completionDiagnosticsEnabled
+        val enabled = StarRocksSettings.getInstance().enabledDiagnostics
+        for ((category, checkbox) in checkboxes) {
+            checkbox.isSelected = category in enabled
+        }
     }
 
     override fun disposeUIResources() {
-        diagnosticLogging = null
+        checkboxes.clear()
         panel = null
     }
 }

@@ -3,6 +3,7 @@ package com.github.ycyz.starrocks.datagrip.format
 import com.github.ycyz.starrocks.datagrip.lang.StarRocksElementTypes
 import com.intellij.psi.tree.IElementType
 import com.intellij.sql.formatter.SqlFormatterHelper
+import com.intellij.sql.formatter.model.SqlAlterTableBlock
 import com.intellij.sql.formatter.model.SqlBlock
 import com.intellij.sql.formatter.model.NodeBlockFactoryRecord
 import com.intellij.sql.formatter.model.SqlCreateTableBlock
@@ -49,7 +50,7 @@ class StarRocksFormatterHelper : SqlFormatterHelper {
             StarRocksElementTypes.SQL_CREATE_SCHEMA_STATEMENT to ::SqlStatementBlock,
             StarRocksElementTypes.SQL_CREATE_INDEX_STATEMENT to ::SqlStatementBlock,
             StarRocksElementTypes.SQL_ALTER_SCHEMA_STATEMENT to ::SqlStatementBlock,
-            StarRocksElementTypes.SQL_ALTER_TABLE_STATEMENT to ::SqlStatementBlock,
+            StarRocksElementTypes.SQL_ALTER_TABLE_STATEMENT to ::SqlAlterTableBlock,
             StarRocksElementTypes.SQL_ALTER_VIEW_STATEMENT to ::SqlStatementBlock,
             StarRocksElementTypes.SQL_ALTER_CATALOG_STATEMENT to ::SqlStatementBlock,
             StarRocksElementTypes.SQL_CALL_STATEMENT to ::SqlStatementBlock,

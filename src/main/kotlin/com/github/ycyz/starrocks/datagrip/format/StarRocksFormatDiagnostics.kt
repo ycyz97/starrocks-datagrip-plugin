@@ -12,12 +12,12 @@ import com.intellij.sql.psi.impl.SqlImplUtil
 
 class StarRocksFormatDiagnostics : PostFormatProcessor {
     override fun processElement(element: PsiElement, settings: CodeStyleSettings): PsiElement {
-        if (StarRocksDiagnostics.enabled()) report(element.containingFile, element.textLength)
+        if (StarRocksDiagnostics.enabled(FORMAT)) report(element.containingFile, element.textLength)
         return element
     }
 
     override fun processText(file: PsiFile, range: TextRange, settings: CodeStyleSettings): TextRange {
-        if (StarRocksDiagnostics.enabled()) report(file, range.length)
+        if (StarRocksDiagnostics.enabled(FORMAT)) report(file, range.length)
         return range
     }
 
